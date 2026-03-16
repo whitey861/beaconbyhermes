@@ -149,7 +149,7 @@ export default function WorkspaceAgentsTab({ workspaceId }: Props) {
               <Select value={newTeam.lead_id || "none"} onValueChange={v => setNewTeam({ ...newTeam, lead_id: v === "none" ? "" : v })}>
                 <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="none">None</SelectItem>
-                  {agents.map(a => <SelectItem key={a.id} value={(a.profile as any)?.id}>{(a.profile as any)?.full_name}</SelectItem>)}
+                  {agents.filter(a => (a.profile as any)?.id).map(a => <SelectItem key={a.id} value={(a.profile as any)?.id}>{(a.profile as any)?.full_name}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
