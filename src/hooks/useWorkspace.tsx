@@ -1,0 +1,54 @@
+import { createContext, useContext, useState, ReactNode, useEffect } from "react";
+import { useAuth } from "./useAuth";
+
+interface WorkspaceContextType {
+  currentWorkspaceId: string | null;
+  currentWorkspaceSlug: string | null;
+  currentWorkspaceName: string | null;
+  currentWorkspaceColour: string | null;
+  currentWorkspaceShortName: string | null;
+  setCurrentWorkspace: (slug: string) => void;
+}
+
+const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefined);
+
+export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const { agentWorkspaces } = useAuth();
+  const [currentSlug, setCurrentSlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (agentWorkspaces.length > 0 && !currentSlug) {
+      const saved = localStorage.getItem("pmhc_workspace");
+      const found = agentWorkspaces.find(w => w.workspace_slug === saved);
+      setCurrentSlug(found ? found.workspace_slug : agentWorkspaces[0].workspace_slug);
+    }
+  }, [agentWorkspaces, currentSlug]);
+
+  const setCurrentWorkspace = (slug: string) => {
+    setCurrentSlug(slug);
+    localStorage.setItem("pmhc_workspace", slug);
+  };
+
+  const current = agentWorkspaces.find(w => w.workspace_slug === currentSlug);
+
+  return (
+    <WorkspaceContext.Provider
+      value={{
+        currentWorkspaceId: current?.workspace_id ?? null,
+        currentWorkspaceSlug: current?.workspace_slug ?? null,
+        currentWorkspaceName: current?.workspace_name ?? null,
+        currentWorkspaceColour: current?.workspace_colour ?? null,
+        currentWorkspaceShortName: current?.workspace_short_name ?? null,
+        setCurrentWorkspace,
+      }}
+    >
+      {children}
+    </WorkspaceContext.Provider>
+  );
+}
+
+export function useWorkspace() {
+  const context = useContext(WorkspaceContext);
+  if (!context) throw new Error("useWorkspace must be used within WorkspaceProvider");
+  return context;
+}
