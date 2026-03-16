@@ -31,8 +31,12 @@ const PRIORITY_COLORS: Record<string, string> = {
 export default function AgentRequestDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { currentWorkspaceId } = useWorkspace();
+  const { user, agentWorkspaces } = useAuth();
+  const { currentWorkspaceId, currentWorkspaceSlug } = useWorkspace();
+
+  const isHR = currentWorkspaceSlug === "hr";
+  const currentAgentWorkspace = agentWorkspaces.find(w => w.workspace_id === currentWorkspaceId);
+  const isWorkspaceAdmin = currentAgentWorkspace?.workspace_role === "workspace_admin";
 
   const [request, setRequest] = useState<any>(null);
   const [transitions, setTransitions] = useState<any[]>([]);
