@@ -12,6 +12,7 @@ interface Profile {
   location_id: string | null;
   avatar_url: string | null;
   job_title: string | null;
+  preferences: Record<string, any> | null;
 }
 
 interface WorkspaceAgent {
