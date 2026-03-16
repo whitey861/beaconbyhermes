@@ -20,6 +20,7 @@ import {
   ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
   Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle,
 } from "lucide-react";
+import { CannedResponsePicker } from "@/components/CannedResponsePicker";
 
 const PRIORITY_COLORS: Record<string, string> = {
   critical: "bg-destructive text-destructive-foreground",
@@ -389,6 +390,13 @@ export default function AgentRequestDetailPage() {
                   <Label className="text-xs">{isInternal ? "Internal Note" : "Public Reply"}</Label>
                 </div>
                 {isInternal && <Badge variant="outline" className="text-[9px] border-warning/30 text-warning"><Lock className="h-2.5 w-2.5 mr-0.5" />Not visible to requester</Badge>}
+                <div className="ml-auto">
+                  <CannedResponsePicker
+                    request={request}
+                    agentName={user?.user_metadata?.full_name ?? "Agent"}
+                    onInsert={(body) => setNoteBody(prev => prev + (prev ? "\n" : "") + body.replace(/<[^>]+>/g, ""))}
+                  />
+                </div>
               </div>
               <Textarea
                 value={noteBody}

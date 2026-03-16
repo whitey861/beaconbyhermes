@@ -33,6 +33,10 @@ import KBArticlePage from "@/pages/KBArticlePage";
 import AgentKBListPage from "@/pages/AgentKBListPage";
 import AgentKBEditorPage from "@/pages/AgentKBEditorPage";
 import AnnouncementManagePage from "@/pages/AnnouncementManagePage";
+import AutomationRulesPage from "@/pages/AutomationRulesPage";
+import CannedResponsesPage from "@/pages/CannedResponsesPage";
+import NotificationsPage from "@/pages/NotificationsPage";
+import NotificationPreferencesPage from "@/pages/NotificationPreferencesPage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import NotFound from "@/pages/NotFound";
 
@@ -88,6 +92,10 @@ function ProtectedRoutes() {
           <Route path="/agent/kb/new" element={<AgentKBEditorPage />} />
           <Route path="/agent/kb/:id" element={<AgentKBEditorPage />} />
           <Route path="/agent/announcements" element={<AnnouncementManagePage />} />
+          <Route path="/agent/automation" element={<AutomationRulesPage />} />
+          <Route path="/agent/canned-responses" element={<CannedResponsesPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/profile/notifications" element={<NotificationPreferencesPage />} />
           <Route path="/agent/incidents" element={<PlaceholderPage />} />
           <Route path="/agent/reports" element={<PlaceholderPage />} />
           <Route path="/admin" element={<PlaceholderPage />} />

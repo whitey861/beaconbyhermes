@@ -2,7 +2,7 @@ import {
   Monitor, Users, Scale, Landmark, Wallet,
   Home, Inbox, BookOpen, BarChart3, Settings,
   AlertTriangle, GitBranch, Bug, HardDrive,
-  ChevronDown, LogOut, Megaphone
+  ChevronDown, LogOut, Megaphone, Zap, MessageSquare, Bell
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
@@ -55,6 +55,8 @@ export function AppSidebar() {
   ];
 
   const adminNav = [
+    { title: "Automation", url: "/agent/automation", icon: Zap },
+    { title: "Canned Responses", url: "/agent/canned-responses", icon: MessageSquare },
     { title: "Reports", url: "/agent/reports", icon: BarChart3 },
     { title: "Admin", url: "/admin", icon: Settings },
   ];

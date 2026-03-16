@@ -1,9 +1,9 @@
-import { Bell, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { Badge } from "@/components/ui/badge";
+import { NotificationBell } from "@/components/NotificationBell";
 
 export function AppHeader() {
   const { currentWorkspaceShortName, currentWorkspaceColour } = useWorkspace();
@@ -39,9 +39,7 @@ export function AppHeader() {
         </div>
       </div>
 
-      <Button variant="ghost" size="icon" className="h-8 w-8 relative">
-        <Bell className="h-4 w-4" />
-      </Button>
+      <NotificationBell />
     </header>
   );
 }
