@@ -131,8 +131,10 @@ export default function MyRequestsPage() {
 
       {/* Request List */}
       {isLoading ? (
-        <div className="text-center py-12">
-          <p className="text-sm text-muted-foreground">Loading...</p>
+        <div className="space-y-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-12 w-full" />
+          ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 space-y-3">
