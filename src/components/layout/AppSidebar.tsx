@@ -58,7 +58,7 @@ export function AppSidebar() {
     { title: "Automation", url: "/agent/automation", icon: Zap },
     { title: "Canned Responses", url: "/agent/canned-responses", icon: MessageSquare },
     { title: "Reports", url: "/agent/reports", icon: BarChart3 },
-    { title: "Admin", url: "/admin", icon: Settings },
+    { title: "Workspace Admin", url: "/agent/admin", icon: Settings },
   ];
 
   const initials = profile?.full_name
@@ -264,6 +264,10 @@ export function AppSidebar() {
             )}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem onClick={() => window.location.href = "/profile"} className="gap-2">
+              <Settings className="h-4 w-4" />
+              Profile & Settings
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={signOut} className="gap-2 text-destructive">
               <LogOut className="h-4 w-4" />
               Sign out

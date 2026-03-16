@@ -39,6 +39,9 @@ import NotificationsPage from "@/pages/NotificationsPage";
 import NotificationPreferencesPage from "@/pages/NotificationPreferencesPage";
 import ReportsPage from "@/pages/ReportsPage";
 import ExecutiveDashboardPage from "@/pages/ExecutiveDashboardPage";
+import PlatformAdminPage from "@/pages/PlatformAdminPage";
+import WorkspaceAdminPage from "@/pages/WorkspaceAdminPage";
+import ProfilePage from "@/pages/ProfilePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import NotFound from "@/pages/NotFound";
 
@@ -101,9 +104,9 @@ function ProtectedRoutes() {
           <Route path="/agent/reports" element={<ReportsPage />} />
           <Route path="/reports/executive" element={<ExecutiveDashboardPage />} />
           <Route path="/agent/incidents" element={<PlaceholderPage />} />
-          <Route path="/agent/reports" element={<PlaceholderPage />} />
-          <Route path="/admin" element={<PlaceholderPage />} />
-          <Route path="/platform-admin" element={<PlaceholderPage />} />
+          <Route path="/agent/admin" element={<WorkspaceAdminPage />} />
+          <Route path="/platform-admin" element={<PlatformAdminPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </AppLayout>
