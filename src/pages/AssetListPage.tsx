@@ -140,6 +140,7 @@ export default function AssetListPage() {
           </Table>
         </CardContent>
       </Card>
+      <PaginationControls page={page} totalItems={filtered.length} onPageChange={setPage} />
     </div>
   );
 }

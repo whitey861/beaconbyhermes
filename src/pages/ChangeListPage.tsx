@@ -157,6 +157,7 @@ export default function ChangeListPage() {
           </Table>
         </CardContent>
       </Card>
+      <PaginationControls page={page} totalItems={filtered.length} onPageChange={setPage} />
     </div>
   );
 }

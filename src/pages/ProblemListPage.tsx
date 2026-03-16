@@ -118,6 +118,7 @@ export default function ProblemListPage() {
           </Table>
         </CardContent>
       </Card>
+      <PaginationControls page={page} totalItems={filtered.length} onPageChange={setPage} />
     </div>
   );
 }

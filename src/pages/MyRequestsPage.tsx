@@ -204,6 +204,7 @@ export default function MyRequestsPage() {
             </div>
           </CardContent>
         </Card>
+        <PaginationControls page={page} totalItems={filtered.length} onPageChange={setPage} />
       )}
     </div>
   );
