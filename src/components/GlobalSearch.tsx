@@ -79,21 +79,21 @@ export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChan
       }
 
       // KB articles
-      promises.push(
-        supabase.from("kb_articles")
+      fetchResults.push(async () => {
+        const { data } = await supabase.from("kb_articles")
           .select("id, title, workspace_id, workspaces:workspace_id(short_name, colour)")
           .eq("status", "published")
           .ilike("title", q)
-          .limit(5)
-          .then(({ data }) => (data ?? []).map((a: any) => ({
-            id: a.id, type: "article" as const,
-            title: a.title,
-            url: `/knowledge/article/${a.id}`,
-            workspace: a.workspaces ? { name: a.workspaces.short_name, colour: a.workspaces.colour } : undefined,
-          })))
-      );
+          .limit(5);
+        return (data ?? []).map((a: any) => ({
+          id: a.id, type: "article" as const,
+          title: a.title,
+          url: `/knowledge/article/${a.id}`,
+          workspace: a.workspaces ? { name: a.workspaces.short_name, colour: a.workspaces.colour } : undefined,
+        }));
+      });
 
-      const all = (await Promise.all(promises)).flat();
+      const all = (await Promise.all(fetchResults.map(fn => fn()))).flat();
       setResults(all);
       setLoading(false);
     }, 250);
