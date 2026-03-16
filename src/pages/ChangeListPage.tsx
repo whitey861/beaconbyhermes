@@ -141,7 +141,7 @@ export default function ChangeListPage() {
                     <p className="text-xs text-muted-foreground mt-1">Create a change request to get started.</p>
                   </TableCell>
                 </TableRow>
-              ) : filtered.map(c => (
+              ) : paginate(filtered, page).map(c => (
                 <TableRow key={c.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/agent/changes/${c.id}`)}>
                   <TableCell className="font-mono text-xs text-muted-foreground">{c.change_number}</TableCell>
                   <TableCell className="text-sm font-medium truncate max-w-[250px]">{c.title}</TableCell>
