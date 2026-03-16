@@ -84,6 +84,10 @@ function ProtectedRoutes() {
           <Route path="/agent/assets" element={<AssetListPage />} />
           <Route path="/agent/assets/new" element={<AssetCreatePage />} />
           <Route path="/agent/assets/:id" element={<AssetDetailPage />} />
+          <Route path="/agent/kb" element={<AgentKBListPage />} />
+          <Route path="/agent/kb/new" element={<AgentKBEditorPage />} />
+          <Route path="/agent/kb/:id" element={<AgentKBEditorPage />} />
+          <Route path="/agent/announcements" element={<AnnouncementManagePage />} />
           <Route path="/agent/incidents" element={<PlaceholderPage />} />
           <Route path="/agent/reports" element={<PlaceholderPage />} />
           <Route path="/admin" element={<PlaceholderPage />} />
