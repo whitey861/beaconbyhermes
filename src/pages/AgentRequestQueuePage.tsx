@@ -13,7 +13,9 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
-  Inbox, Plus, Search, Filter, ChevronLeft, ChevronRight, ShieldAlert, Lock,
+  Inbox, Plus, Search, Filter, ShieldAlert, Lock, CheckCircle2,
+} from "lucide-react";
+import { PaginationControls } from "@/components/PaginationControls";
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
