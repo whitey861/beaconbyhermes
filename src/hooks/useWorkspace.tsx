@@ -30,12 +30,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   const current = agentWorkspaces.find(w => w.workspace_slug === currentSlug);
+  const currentWorkspaceRole = current?.workspace_role ?? null;
 
   return (
     <WorkspaceContext.Provider
       value={{
         currentWorkspaceId: current?.workspace_id ?? null,
         currentWorkspaceSlug: current?.workspace_slug ?? null,
+        currentWorkspaceRole,
         currentWorkspaceName: current?.workspace_name ?? null,
         currentWorkspaceColour: current?.workspace_colour ?? null,
         currentWorkspaceShortName: current?.workspace_short_name ?? null,
