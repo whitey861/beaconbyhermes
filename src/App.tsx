@@ -8,6 +8,11 @@ import { WorkspaceProvider } from "@/hooks/useWorkspace";
 import { AppLayout } from "@/components/layout/AppLayout";
 import AuthPage from "@/pages/AuthPage";
 import PortalPage from "@/pages/PortalPage";
+import WorkspaceCataloguePage from "@/pages/WorkspaceCataloguePage";
+import SubmitRequestPage from "@/pages/SubmitRequestPage";
+import MyRequestsPage from "@/pages/MyRequestsPage";
+import RequestDetailPage from "@/pages/RequestDetailPage";
+import ApprovalResponsePage from "@/pages/ApprovalResponsePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import NotFound from "@/pages/NotFound";
 
@@ -37,7 +42,11 @@ function ProtectedRoutes() {
         <Routes>
           <Route path="/" element={<Navigate to="/portal" replace />} />
           <Route path="/portal" element={<PortalPage />} />
-          <Route path="/my-requests" element={<PlaceholderPage />} />
+          <Route path="/portal/:workspaceSlug" element={<WorkspaceCataloguePage />} />
+          <Route path="/portal/:workspaceSlug/:serviceId/new" element={<SubmitRequestPage />} />
+          <Route path="/portal/requests/:requestId" element={<RequestDetailPage />} />
+          <Route path="/portal/approvals/:approvalId" element={<ApprovalResponsePage />} />
+          <Route path="/my-requests" element={<MyRequestsPage />} />
           <Route path="/knowledge" element={<PlaceholderPage />} />
           <Route path="/agent/dashboard" element={<PlaceholderPage />} />
           <Route path="/agent/requests" element={<PlaceholderPage />} />
