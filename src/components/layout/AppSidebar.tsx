@@ -49,6 +49,11 @@ export function AppSidebar() {
     { title: "Assets", url: "/agent/assets", icon: HardDrive },
   ];
 
+  const kbNav = [
+    { title: "Knowledge Base", url: "/agent/kb", icon: BookOpen },
+    { title: "Announcements", url: "/agent/announcements", icon: Megaphone },
+  ];
+
   const adminNav = [
     { title: "Reports", url: "/agent/reports", icon: BarChart3 },
     { title: "Admin", url: "/admin", icon: Settings },
