@@ -39,6 +39,9 @@ import NotificationsPage from "@/pages/NotificationsPage";
 import NotificationPreferencesPage from "@/pages/NotificationPreferencesPage";
 import ReportsPage from "@/pages/ReportsPage";
 import ExecutiveDashboardPage from "@/pages/ExecutiveDashboardPage";
+import PlatformAdminPage from "@/pages/PlatformAdminPage";
+import WorkspaceAdminPage from "@/pages/WorkspaceAdminPage";
+import ProfilePage from "@/pages/ProfilePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import NotFound from "@/pages/NotFound";
 
