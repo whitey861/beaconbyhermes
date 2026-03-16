@@ -33,6 +33,10 @@ import KBArticlePage from "@/pages/KBArticlePage";
 import AgentKBListPage from "@/pages/AgentKBListPage";
 import AgentKBEditorPage from "@/pages/AgentKBEditorPage";
 import AnnouncementManagePage from "@/pages/AnnouncementManagePage";
+import AutomationRulesPage from "@/pages/AutomationRulesPage";
+import CannedResponsesPage from "@/pages/CannedResponsesPage";
+import NotificationsPage from "@/pages/NotificationsPage";
+import NotificationPreferencesPage from "@/pages/NotificationPreferencesPage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import NotFound from "@/pages/NotFound";
 
