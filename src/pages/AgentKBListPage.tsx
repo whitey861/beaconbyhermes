@@ -21,6 +21,7 @@ export default function AgentKBListPage() {
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterVisibility, setFilterVisibility] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     if (!currentWorkspaceId) return;
