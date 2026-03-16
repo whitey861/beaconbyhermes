@@ -20,6 +20,7 @@ import {
   ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
   Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle,
 } from "lucide-react";
+import { CannedResponsePicker } from "@/components/CannedResponsePicker";
 
 const PRIORITY_COLORS: Record<string, string> = {
   critical: "bg-destructive text-destructive-foreground",
