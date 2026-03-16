@@ -18,7 +18,7 @@ import { SLAProgressBar } from "@/components/SLAProgressBar";
 import { toast } from "sonner";
 import {
   ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
-  Pause, Play, CheckCircle2, Plus,
+  Pause, Play, CheckCircle2, Plus, ShieldAlert,
 } from "lucide-react";
 
 const PRIORITY_COLORS: Record<string, string> = {
