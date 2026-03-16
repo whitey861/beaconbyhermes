@@ -34,6 +34,8 @@ export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChan
     setLoading(true);
     const timer = setTimeout(async () => {
       const q = `%${query}%`;
+      const fetchResults: (() => Promise<SearchResult[]>)[] = [];
+      const q = `%${query}%`;
       const promises: Promise<SearchResult[]>[] = [];
 
       // Requests
