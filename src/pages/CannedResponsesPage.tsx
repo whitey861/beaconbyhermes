@@ -32,7 +32,7 @@ const EXAMPLE_VALUES: Record<string, string> = {
 function substituteMergeFields(body: string, values: Record<string, string>) {
   let result = body;
   for (const [k, v] of Object.entries(values)) {
-    result = result.replaceAll(k, v);
+    result = result.split(k).join(v);
   }
   return result;
 }

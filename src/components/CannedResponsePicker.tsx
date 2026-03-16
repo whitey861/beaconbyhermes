@@ -46,7 +46,7 @@ export function CannedResponsePicker({ request, agentName, onInsert }: CannedRes
     };
     let result = body;
     for (const [k, v] of Object.entries(subs)) {
-      result = result.replaceAll(k, v);
+      result = result.split(k).join(v);
     }
     return result;
   };
