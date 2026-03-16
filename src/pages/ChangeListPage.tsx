@@ -136,8 +136,9 @@ export default function ChangeListPage() {
               ) : filtered.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="text-center py-8">
-                    <Inbox className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                    <GitBranch className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
                     <p className="text-sm text-muted-foreground">No changes found</p>
+                    <p className="text-xs text-muted-foreground mt-1">Create a change request to get started.</p>
                   </TableCell>
                 </TableRow>
               ) : filtered.map(c => (
