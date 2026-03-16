@@ -50,6 +50,20 @@ export default function AuthPage() {
     setIsLoading(false);
   };
 
+  const TEST_ACCOUNTS = [
+    { email: "admin@pmhc.test", password: "Test1234!", label: "Super Admin", color: "bg-destructive text-destructive-foreground" },
+    { email: "it.agent@pmhc.test", password: "Test1234!", label: "IT Agent", color: "bg-[#1B4F8A] text-white" },
+    { email: "hr.agent@pmhc.test", password: "Test1234!", label: "HR Agent", color: "bg-[#7C3AED] text-white" },
+    { email: "staff@pmhc.test", password: "Test1234!", label: "Staff User", color: "bg-secondary text-secondary-foreground" },
+  ];
+
+  const handleTestLogin = async (email: string, password: string) => {
+    setIsLoading(true);
+    const { error } = await signIn(email, password);
+    if (error) toast.error(error.message);
+    setIsLoading(false);
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-md space-y-6">
@@ -60,6 +74,28 @@ export default function AuthPage() {
           <h1 className="text-xl font-semibold text-foreground">PMHC ServiceHub</h1>
           <p className="text-sm text-muted-foreground">One portal for all internal services</p>
         </div>
+
+        {/* Test Quick Login */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Quick Login (Testing)</CardTitle>
+            <CardDescription className="text-xs">Click to sign in as a test user</CardDescription>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 gap-2">
+            {TEST_ACCOUNTS.map((acc) => (
+              <Button
+                key={acc.email}
+                variant="outline"
+                size="sm"
+                className={`${acc.color} border-0 h-9 text-xs font-medium`}
+                disabled={isLoading}
+                onClick={() => handleTestLogin(acc.email, acc.password)}
+              >
+                {acc.label}
+              </Button>
+            ))}
+          </CardContent>
+        </Card>
 
         <Card>
           <Tabs defaultValue="signin">
