@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Search, Inbox, Download } from "lucide-react";
+import { Plus, Search, Inbox, Download, HardDrive } from "lucide-react";
+import { PaginationControls, paginate } from "@/components/PaginationControls";
 
 const STATUS_COLORS: Record<string, string> = {
   active: "bg-accent/10 text-accent",
