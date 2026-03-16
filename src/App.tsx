@@ -27,6 +27,12 @@ import ProblemCreatePage from "@/pages/ProblemCreatePage";
 import AssetListPage from "@/pages/AssetListPage";
 import AssetDetailPage from "@/pages/AssetDetailPage";
 import AssetCreatePage from "@/pages/AssetCreatePage";
+import KnowledgeBasePage from "@/pages/KnowledgeBasePage";
+import KBCategoryPage from "@/pages/KBCategoryPage";
+import KBArticlePage from "@/pages/KBArticlePage";
+import AgentKBListPage from "@/pages/AgentKBListPage";
+import AgentKBEditorPage from "@/pages/AgentKBEditorPage";
+import AnnouncementManagePage from "@/pages/AnnouncementManagePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import NotFound from "@/pages/NotFound";
 
