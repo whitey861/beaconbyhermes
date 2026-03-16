@@ -98,6 +98,8 @@ function ProtectedRoutes() {
           <Route path="/agent/canned-responses" element={<CannedResponsesPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/profile/notifications" element={<NotificationPreferencesPage />} />
+          <Route path="/agent/reports" element={<ReportsPage />} />
+          <Route path="/reports/executive" element={<ExecutiveDashboardPage />} />
           <Route path="/agent/incidents" element={<PlaceholderPage />} />
           <Route path="/agent/reports" element={<PlaceholderPage />} />
           <Route path="/admin" element={<PlaceholderPage />} />

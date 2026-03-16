@@ -77,3 +77,12 @@
     @apply py-1.5 px-3 text-[13px];
   }
 }
+
+/* Print styles for reports */
+@media print {
+  .print\\:hidden { display: none !important; }
+  .print\\:space-y-2 > * + * { margin-top: 0.5rem; }
+  .print\\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  body { font-size: 11px; }
+  .sidebar, header, nav { display: none !important; }
+}
