@@ -44,6 +44,7 @@ export default function ChangeListPage() {
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterType, setFilterType] = useState("all");
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     if (!currentWorkspaceId) return;
