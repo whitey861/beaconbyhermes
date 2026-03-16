@@ -72,6 +72,16 @@ export default function ChangeDetailPage() {
     if (chRes.data) setChange(chRes.data);
     if (apRes.data) setApprovals(apRes.data);
 
+    // Load internal notes
+    if (id) {
+      const { data: notesData } = await supabase
+        .from("itil_change_notes" as any)
+        .select("id, body, created_at, author:author_id(full_name, avatar_url)")
+        .eq("change_id", id)
+        .order("created_at", { ascending: true });
+      setChangeNotes((notesData as any[]) ?? []);
+    }
+
     // Load linked requests
     if (chRes.data?.id) {
       const { data: reqs } = await supabase.from("requests").select("id, request_number, title").eq("parent_request_id", chRes.data.request_id).limit(20);
