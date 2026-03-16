@@ -44,6 +44,7 @@ export default function ProblemDetailPage() {
   const [editValue, setEditValue] = useState("");
   const [searchReq, setSearchReq] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [problemNotes, setProblemNotes] = useState<any[]>([]);
 
   useEffect(() => { if (id) loadData(); }, [id]);
 
