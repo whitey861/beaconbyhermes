@@ -52,16 +52,16 @@ export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChan
       });
 
       // Users
-      promises.push(
-        supabase.from("profiles")
+      fetchResults.push(async () => {
+        const { data } = await supabase.from("profiles")
           .select("id, full_name, email")
           .or(`full_name.ilike.${q},email.ilike.${q}`)
-          .limit(5)
-          .then(({ data }) => (data ?? []).map(u => ({
-            id: u.id, type: "user" as const,
-            title: u.full_name, subtitle: u.email, url: "#",
-          })))
-      );
+          .limit(5);
+        return (data ?? []).map(u => ({
+          id: u.id, type: "user" as const,
+          title: u.full_name, subtitle: u.email, url: "#",
+        }));
+      });
 
       // Assets (agents only)
       if (isAgent) {
