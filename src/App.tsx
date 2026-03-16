@@ -67,7 +67,9 @@ function ProtectedRoutes() {
           <Route path="/portal/requests/:requestId" element={<RequestDetailPage />} />
           <Route path="/portal/approvals/:approvalId" element={<ApprovalResponsePage />} />
           <Route path="/my-requests" element={<MyRequestsPage />} />
-          <Route path="/knowledge" element={<PlaceholderPage />} />
+          <Route path="/knowledge" element={<KnowledgeBasePage />} />
+          <Route path="/knowledge/:categoryId" element={<KBCategoryPage />} />
+          <Route path="/knowledge/article/:articleId" element={<KBArticlePage />} />
           <Route path="/agent/dashboard" element={<AgentDashboardPage />} />
           <Route path="/agent/requests" element={<AgentRequestQueuePage />} />
           <Route path="/agent/requests/new" element={<AgentCreateRequestPage />} />
