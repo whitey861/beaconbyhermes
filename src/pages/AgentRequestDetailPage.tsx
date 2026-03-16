@@ -481,6 +481,28 @@ export default function AgentRequestDetailPage() {
                   <Badge variant="outline" className="text-[10px]">{request.itil_type === "incident" ? "Incident" : "Service Request"}</Badge>
                 </div>
               )}
+              {isHR && (
+                <div className="flex justify-between items-center">
+                  <span className="text-2xs text-muted-foreground">Sensitive</span>
+                  {isWorkspaceAdmin ? (
+                    <Switch
+                      checked={!!request.is_sensitive}
+                      onCheckedChange={async (val) => {
+                        await supabase.from("requests").update({ is_sensitive: val }).eq("id", request.id);
+                        if (val && user) {
+                          await supabase.from("request_history").insert({
+                            request_id: request.id, changed_by: user.id, change_type: "field_change",
+                            field_name: "is_sensitive", old_value: "false", new_value: "true",
+                          });
+                        }
+                        loadRequest();
+                      }}
+                    />
+                  ) : (
+                    <span className="text-xs">{request.is_sensitive ? "Yes" : "No"}</span>
+                  )}
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-2xs text-muted-foreground">Created</span>
                 <span className="text-xs">{new Date(request.created_at).toLocaleDateString("en-AU")}</span>
