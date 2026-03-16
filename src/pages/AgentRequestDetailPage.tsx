@@ -541,10 +541,10 @@ export default function AgentRequestDetailPage() {
               <CardTitle className="text-sm">Assignment</CardTitle>
             </CardHeader>
             <CardContent>
-              <Select value={request.assigned_to_id ?? ""} onValueChange={handleAssign}>
+              <Select value={request.assigned_to_id ?? "__unassigned__"} onValueChange={v => handleAssign(v === "__unassigned__" ? "" : v)}>
                 <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Unassigned" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Unassigned</SelectItem>
+                  <SelectItem value="__unassigned__">Unassigned</SelectItem>
                   {agents.map(a => <SelectItem key={a.id} value={a.id}>{a.full_name}</SelectItem>)}
                 </SelectContent>
               </Select>
