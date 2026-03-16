@@ -59,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const fetchAgentWorkspaces = async (userId: string) => {
+    // First check if user is a workspace agent
     const { data } = await supabase
       .from("workspace_agents")
       .select(`
@@ -69,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq("profile_id", userId)
       .eq("is_active", true);
 
-    if (data) {
+    if (data && data.length > 0) {
       setAgentWorkspaces(
         data.map((d: any) => ({
           workspace_id: d.workspace_id,
@@ -81,6 +82,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           workspace_icon: d.workspaces.icon,
         }))
       );
+      return;
+    }
+
+    // If no agent assignments, check if super admin — give them access to all workspaces
+    const { data: profileData } = await supabase
+      .from("profiles")
+      .select("platform_role")
+      .eq("id", userId)
+      .single();
+
+    if (profileData?.platform_role === "super_admin") {
+      const { data: allWs } = await supabase
+        .from("workspaces")
+        .select("id, slug, name, short_name, colour, icon")
+        .eq("is_active", true)
+        .order("sort_order");
+
+      if (allWs) {
+        setAgentWorkspaces(
+          allWs.map((w: any) => ({
+            workspace_id: w.id,
+            workspace_role: "workspace_admin",
+            workspace_slug: w.slug,
+            workspace_name: w.name,
+            workspace_short_name: w.short_name,
+            workspace_colour: w.colour,
+            workspace_icon: w.icon,
+          }))
+        );
+      }
+    } else {
+      setAgentWorkspaces([]);
     }
   };
 
