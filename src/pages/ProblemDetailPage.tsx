@@ -161,7 +161,6 @@ export default function ProblemDetailPage() {
               </CardContent>
             </Card>
           ))}
-        </div>
 
           {/* Internal Notes */}
           <AgentNotesSection
