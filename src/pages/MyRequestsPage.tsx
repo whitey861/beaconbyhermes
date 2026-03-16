@@ -161,7 +161,7 @@ export default function MyRequestsPage() {
               <span>Updated</span>
             </div>
             <div className="divide-y">
-              {filtered.map(req => {
+              {paginate(filtered, page).map(req => {
                 const ws = wsMap[req.workspace_id];
                 const status = req.workflow_statuses as any;
                 return (
