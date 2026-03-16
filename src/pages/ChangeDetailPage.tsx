@@ -58,6 +58,7 @@ export default function ChangeDetailPage() {
   const [editValue, setEditValue] = useState("");
   const [showApprovalDialog, setShowApprovalDialog] = useState<{ action: string; id: string } | null>(null);
   const [approvalComment, setApprovalComment] = useState("");
+  const [changeNotes, setChangeNotes] = useState<any[]>([]);
 
   useEffect(() => { if (id) loadData(); }, [id]);
 
