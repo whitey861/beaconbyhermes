@@ -7,6 +7,7 @@ interface WorkspaceContextType {
   currentWorkspaceName: string | null;
   currentWorkspaceColour: string | null;
   currentWorkspaceShortName: string | null;
+  currentWorkspaceRole: string | null;
   setCurrentWorkspace: (slug: string) => void;
 }
 
