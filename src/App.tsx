@@ -27,6 +27,12 @@ import ProblemCreatePage from "@/pages/ProblemCreatePage";
 import AssetListPage from "@/pages/AssetListPage";
 import AssetDetailPage from "@/pages/AssetDetailPage";
 import AssetCreatePage from "@/pages/AssetCreatePage";
+import KnowledgeBasePage from "@/pages/KnowledgeBasePage";
+import KBCategoryPage from "@/pages/KBCategoryPage";
+import KBArticlePage from "@/pages/KBArticlePage";
+import AgentKBListPage from "@/pages/AgentKBListPage";
+import AgentKBEditorPage from "@/pages/AgentKBEditorPage";
+import AnnouncementManagePage from "@/pages/AnnouncementManagePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import NotFound from "@/pages/NotFound";
 
@@ -61,7 +67,9 @@ function ProtectedRoutes() {
           <Route path="/portal/requests/:requestId" element={<RequestDetailPage />} />
           <Route path="/portal/approvals/:approvalId" element={<ApprovalResponsePage />} />
           <Route path="/my-requests" element={<MyRequestsPage />} />
-          <Route path="/knowledge" element={<PlaceholderPage />} />
+          <Route path="/knowledge" element={<KnowledgeBasePage />} />
+          <Route path="/knowledge/:categoryId" element={<KBCategoryPage />} />
+          <Route path="/knowledge/article/:articleId" element={<KBArticlePage />} />
           <Route path="/agent/dashboard" element={<AgentDashboardPage />} />
           <Route path="/agent/requests" element={<AgentRequestQueuePage />} />
           <Route path="/agent/requests/new" element={<AgentCreateRequestPage />} />
@@ -76,6 +84,10 @@ function ProtectedRoutes() {
           <Route path="/agent/assets" element={<AssetListPage />} />
           <Route path="/agent/assets/new" element={<AssetCreatePage />} />
           <Route path="/agent/assets/:id" element={<AssetDetailPage />} />
+          <Route path="/agent/kb" element={<AgentKBListPage />} />
+          <Route path="/agent/kb/new" element={<AgentKBEditorPage />} />
+          <Route path="/agent/kb/:id" element={<AgentKBEditorPage />} />
+          <Route path="/agent/announcements" element={<AnnouncementManagePage />} />
           <Route path="/agent/incidents" element={<PlaceholderPage />} />
           <Route path="/agent/reports" element={<PlaceholderPage />} />
           <Route path="/admin" element={<PlaceholderPage />} />

@@ -2,7 +2,7 @@ import {
   Monitor, Users, Scale, Landmark, Wallet,
   Home, Inbox, BookOpen, BarChart3, Settings,
   AlertTriangle, GitBranch, Bug, HardDrive,
-  ChevronDown, LogOut
+  ChevronDown, LogOut, Megaphone
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
@@ -47,6 +47,11 @@ export function AppSidebar() {
     { title: "Changes", url: "/agent/changes", icon: GitBranch },
     { title: "Problems", url: "/agent/problems", icon: Bug },
     { title: "Assets", url: "/agent/assets", icon: HardDrive },
+  ];
+
+  const kbNav = [
+    { title: "Knowledge Base", url: "/agent/kb", icon: BookOpen },
+    { title: "Announcements", url: "/agent/announcements", icon: Megaphone },
   ];
 
   const adminNav = [
@@ -166,6 +171,20 @@ export function AppSidebar() {
                     </SidebarMenuItem>
                   ))}
                   {isIT && itilNav.map(item => (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton asChild>
+                        <NavLink
+                          to={item.url}
+                          className="text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                          activeClassName="bg-sidebar-accent text-sidebar-foreground font-medium"
+                        >
+                          <item.icon className="h-4 w-4" />
+                          {!collapsed && <span>{item.title}</span>}
+                        </NavLink>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                  {kbNav.map(item => (
                     <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton asChild>
                         <NavLink
