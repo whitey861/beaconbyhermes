@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Search, Eye, ThumbsDown } from "lucide-react";
+import { Plus, Search, Eye, ThumbsDown, BookOpen } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { PaginationControls, paginate } from "@/components/PaginationControls";
 
 export default function AgentKBListPage() {
   const { currentWorkspaceId, currentWorkspaceShortName } = useWorkspace();
