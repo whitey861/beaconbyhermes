@@ -13,8 +13,9 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
-  Inbox, Plus, Search, Filter, ChevronLeft, ChevronRight, ShieldAlert, Lock,
+  Inbox, Plus, Search, Filter, ShieldAlert, Lock, CheckCircle2,
 } from "lucide-react";
+import { PaginationControls } from "@/components/PaginationControls";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
@@ -198,8 +199,8 @@ export default function AgentRequestQueuePage() {
                 ))}</TableRow>
               )) : paged.length === 0 ? (
                 <TableRow><TableCell colSpan={9} className="text-center py-8">
-                  <Inbox className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">No requests found</p>
+                  <CheckCircle2 className="h-8 w-8 text-accent/50 mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">No open requests. Great work!</p>
                 </TableCell></TableRow>
               ) : paged.map(r => (
                 <TableRow key={r.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/agent/requests/${r.id}`)}>
@@ -244,15 +245,7 @@ export default function AgentRequestQueuePage() {
         </CardContent>
       </Card>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filtered.length)} of {filtered.length}</span>
-          <div className="flex gap-1">
-            <Button variant="outline" size="icon" className="h-7 w-7" disabled={page === 0} onClick={() => setPage(p => p - 1)}><ChevronLeft className="h-3.5 w-3.5" /></Button>
-            <Button variant="outline" size="icon" className="h-7 w-7" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}><ChevronRight className="h-3.5 w-3.5" /></Button>
-          </div>
-        </div>
-      )}
+      <PaginationControls page={page} totalItems={filtered.length} onPageChange={setPage} />
     </div>
   );
 }

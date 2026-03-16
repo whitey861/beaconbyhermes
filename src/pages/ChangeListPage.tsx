@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Search, Inbox, Calendar } from "lucide-react";
+import { Plus, Search, Inbox, Calendar, GitBranch } from "lucide-react";
+import { PaginationControls, paginate } from "@/components/PaginationControls";
 
 const TYPE_COLORS: Record<string, string> = {
   standard: "bg-accent/10 text-accent",
@@ -43,6 +44,7 @@ export default function ChangeListPage() {
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterType, setFilterType] = useState("all");
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     if (!currentWorkspaceId) return;
@@ -134,11 +136,12 @@ export default function ChangeListPage() {
               ) : filtered.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="text-center py-8">
-                    <Inbox className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                    <GitBranch className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
                     <p className="text-sm text-muted-foreground">No changes found</p>
+                    <p className="text-xs text-muted-foreground mt-1">Create a change request to get started.</p>
                   </TableCell>
                 </TableRow>
-              ) : filtered.map(c => (
+              ) : paginate(filtered, page).map(c => (
                 <TableRow key={c.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/agent/changes/${c.id}`)}>
                   <TableCell className="font-mono text-xs text-muted-foreground">{c.change_number}</TableCell>
                   <TableCell className="text-sm font-medium truncate max-w-[250px]">{c.title}</TableCell>
@@ -154,6 +157,7 @@ export default function ChangeListPage() {
           </Table>
         </CardContent>
       </Card>
+      <PaginationControls page={page} totalItems={filtered.length} onPageChange={setPage} />
     </div>
   );
 }

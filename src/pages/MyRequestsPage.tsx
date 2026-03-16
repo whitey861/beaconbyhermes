@@ -7,8 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Inbox } from "lucide-react";
+import { Search, Inbox, CheckCircle2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { PaginationControls, paginate, PAGE_SIZE } from "@/components/PaginationControls";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface RequestRow {
   id: string;
@@ -38,6 +40,7 @@ export default function MyRequestsPage() {
   const [filterStatus, setFilterStatus] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     supabase
@@ -124,12 +127,14 @@ export default function MyRequestsPage() {
 
       {/* Request List */}
       {isLoading ? (
-        <div className="text-center py-12">
-          <p className="text-sm text-muted-foreground">Loading...</p>
+        <div className="space-y-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-12 w-full" />
+          ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 space-y-3">
-          <Inbox className="h-10 w-10 mx-auto text-muted-foreground/40" />
+          <CheckCircle2 className="h-10 w-10 mx-auto text-accent/50" />
           <p className="text-sm text-muted-foreground">
             {requests.length === 0 ? "You haven't submitted any requests yet." : "No requests match your filters."}
           </p>
@@ -140,61 +145,64 @@ export default function MyRequestsPage() {
           )}
         </div>
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            {/* Header */}
-            <div className="grid grid-cols-[120px_1fr_80px_100px_80px_100px] gap-2 px-4 py-2 border-b bg-muted/30 text-2xs font-medium text-muted-foreground uppercase tracking-wider">
-              <span>Number</span>
-              <span>Title</span>
-              <span>Dept</span>
-              <span>Status</span>
-              <span>Priority</span>
-              <span>Updated</span>
-            </div>
-            <div className="divide-y">
-              {filtered.map(req => {
-                const ws = wsMap[req.workspace_id];
-                const status = req.workflow_statuses as any;
-                return (
-                  <button
-                    key={req.id}
-                    className="w-full grid grid-cols-[120px_1fr_80px_100px_80px_100px] gap-2 px-4 py-2.5 hover:bg-muted/30 transition-colors text-left items-center"
-                    onClick={() => navigate(`/portal/requests/${req.id}`)}
-                  >
-                    <Badge
-                      variant="secondary"
-                      className="text-2xs font-mono w-fit"
-                      style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}
+        <>
+          <Card>
+            <CardContent className="p-0">
+              {/* Header */}
+              <div className="grid grid-cols-[120px_1fr_80px_100px_80px_100px] gap-2 px-4 py-2 border-b bg-muted/30 text-2xs font-medium text-muted-foreground uppercase tracking-wider">
+                <span>Number</span>
+                <span>Title</span>
+                <span>Dept</span>
+                <span>Status</span>
+                <span>Priority</span>
+                <span>Updated</span>
+              </div>
+              <div className="divide-y">
+                {paginate(filtered, page).map(req => {
+                  const ws = wsMap[req.workspace_id];
+                  const status = req.workflow_statuses as any;
+                  return (
+                    <button
+                      key={req.id}
+                      className="w-full grid grid-cols-[120px_1fr_80px_100px_80px_100px] gap-2 px-4 py-2.5 hover:bg-muted/30 transition-colors text-left items-center"
+                      onClick={() => navigate(`/portal/requests/${req.id}`)}
                     >
-                      {req.request_number}
-                    </Badge>
-                    <span className="text-sm truncate">{req.title}</span>
-                    <span className="text-xs text-muted-foreground">{ws?.short_name}</span>
-                    {status && (
                       <Badge
-                        variant="outline"
-                        className="text-2xs w-fit"
-                        style={{ color: status.colour, borderColor: `${status.colour}40` }}
+                        variant="secondary"
+                        className="text-2xs font-mono w-fit"
+                        style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}
                       >
-                        {status.name}
+                        {req.request_number}
                       </Badge>
-                    )}
-                    <Badge
-                      variant="secondary"
-                      className="text-2xs capitalize w-fit"
-                      style={{ color: PRIORITY_COLOURS[req.priority] }}
-                    >
-                      {req.priority}
-                    </Badge>
-                    <span className="text-2xs text-muted-foreground">
-                      {req.updated_at && formatDistanceToNow(new Date(req.updated_at), { addSuffix: true })}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
+                      <span className="text-sm truncate">{req.title}</span>
+                      <span className="text-xs text-muted-foreground">{ws?.short_name}</span>
+                      {status && (
+                        <Badge
+                          variant="outline"
+                          className="text-2xs w-fit"
+                          style={{ color: status.colour, borderColor: `${status.colour}40` }}
+                        >
+                          {status.name}
+                        </Badge>
+                      )}
+                      <Badge
+                        variant="secondary"
+                        className="text-2xs capitalize w-fit"
+                        style={{ color: PRIORITY_COLOURS[req.priority] }}
+                      >
+                        {req.priority}
+                      </Badge>
+                      <span className="text-2xs text-muted-foreground">
+                        {req.updated_at && formatDistanceToNow(new Date(req.updated_at), { addSuffix: true })}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+          <PaginationControls page={page} totalItems={filtered.length} onPageChange={setPage} />
+        </>
       )}
     </div>
   );

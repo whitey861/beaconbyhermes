@@ -1,16 +1,15 @@
 import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { Badge } from "@/components/ui/badge";
 import { NotificationBell } from "@/components/NotificationBell";
 
-export function AppHeader() {
+export function AppHeader({ onSearchOpen }: { onSearchOpen?: () => void }) {
   const { currentWorkspaceShortName, currentWorkspaceColour } = useWorkspace();
 
   return (
     <header className="h-12 flex items-center gap-3 border-b bg-card px-4 flex-shrink-0">
-      <SidebarTrigger className="-ml-1" />
+      <SidebarTrigger className="-ml-1" aria-label="Toggle sidebar" />
 
       <div className="flex items-center gap-2">
         <span className="text-sm font-semibold text-foreground">ServiceHub</span>
@@ -30,13 +29,16 @@ export function AppHeader() {
       </div>
 
       <div className="flex-1 max-w-md mx-auto">
-        <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <Input
-            placeholder="Search... ⌘K"
-            className="h-8 pl-8 text-sm bg-muted/50 border-0 focus-visible:ring-1"
-          />
-        </div>
+        <button
+          type="button"
+          onClick={onSearchOpen}
+          className="w-full relative flex items-center h-8 rounded-md bg-muted/50 px-3 text-sm text-muted-foreground hover:bg-muted transition-colors"
+          aria-label="Open global search"
+        >
+          <Search className="h-3.5 w-3.5 mr-2" />
+          <span>Search…</span>
+          <kbd className="ml-auto text-[10px] border rounded px-1 py-0.5 bg-background font-mono">⌘K</kbd>
+        </button>
       </div>
 
       <NotificationBell />
