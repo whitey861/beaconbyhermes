@@ -42,14 +42,14 @@ export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChan
         const { data } = await supabase.from("requests")
           .select("id, request_number, title, workspace_id, workspaces:workspace_id(short_name, colour)")
           .or(`request_number.ilike.${q},title.ilike.${q}`)
-          .limit(8)
-          .then(({ data }) => (data ?? []).map((r: any) => ({
-            id: r.id, type: "request" as const,
-            title: `${r.request_number} — ${r.title}`,
-            url: isAgent ? `/agent/requests/${r.id}` : `/portal/requests/${r.id}`,
-            workspace: r.workspaces ? { name: r.workspaces.short_name, colour: r.workspaces.colour } : undefined,
-          })))
-      );
+          .limit(8);
+        return (data ?? []).map((r: any) => ({
+          id: r.id, type: "request" as const,
+          title: `${r.request_number} — ${r.title}`,
+          url: isAgent ? `/agent/requests/${r.id}` : `/portal/requests/${r.id}`,
+          workspace: r.workspaces ? { name: r.workspaces.short_name, colour: r.workspaces.colour } : undefined,
+        }));
+      });
 
       // Users
       promises.push(
