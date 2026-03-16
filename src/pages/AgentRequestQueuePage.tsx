@@ -200,8 +200,8 @@ export default function AgentRequestQueuePage() {
                 ))}</TableRow>
               )) : paged.length === 0 ? (
                 <TableRow><TableCell colSpan={9} className="text-center py-8">
-                  <Inbox className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">No requests found</p>
+                  <CheckCircle2 className="h-8 w-8 text-accent/50 mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">No open requests. Great work!</p>
                 </TableCell></TableRow>
               ) : paged.map(r => (
                 <TableRow key={r.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/agent/requests/${r.id}`)}>
