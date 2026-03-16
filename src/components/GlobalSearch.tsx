@@ -36,11 +36,10 @@ export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChan
       const q = `%${query}%`;
       const fetchResults: (() => Promise<SearchResult[]>)[] = [];
       const q = `%${query}%`;
-      const promises: Promise<SearchResult[]>[] = [];
 
       // Requests
-      promises.push(
-        supabase.from("requests")
+      fetchResults.push(async () => {
+        const { data } = await supabase.from("requests")
           .select("id, request_number, title, workspace_id, workspaces:workspace_id(short_name, colour)")
           .or(`request_number.ilike.${q},title.ilike.${q}`)
           .limit(8)
