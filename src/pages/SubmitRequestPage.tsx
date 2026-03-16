@@ -268,6 +268,9 @@ export default function SubmitRequestPage() {
       const num = (count ?? 0) + 1;
       const requestNumber = `${prefix}-${String(num).padStart(5, "0")}`;
 
+      // Determine if this is a sensitive request (e.g., Grievance Lodgement)
+      const isSensitive = service.name?.toLowerCase().includes("grievance");
+
       const { data: newReq, error } = await supabase
         .from("requests")
         .insert({
@@ -284,6 +287,8 @@ export default function SubmitRequestPage() {
           org_department_id: profile?.department_id,
           location_id: profile?.location_id,
           approval_status: service.requires_approval ? "pending" : "not_required",
+          is_sensitive: isSensitive,
+          is_confidential: isSensitive,
         })
         .select("id, request_number")
         .single();

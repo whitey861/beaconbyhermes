@@ -18,7 +18,7 @@ import { SLAProgressBar } from "@/components/SLAProgressBar";
 import { toast } from "sonner";
 import {
   ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
-  Pause, Play, CheckCircle2, Plus,
+  Pause, Play, CheckCircle2, Plus, ShieldAlert,
 } from "lucide-react";
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -31,8 +31,12 @@ const PRIORITY_COLORS: Record<string, string> = {
 export default function AgentRequestDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { currentWorkspaceId } = useWorkspace();
+  const { user, agentWorkspaces } = useAuth();
+  const { currentWorkspaceId, currentWorkspaceSlug } = useWorkspace();
+
+  const isHR = currentWorkspaceSlug === "hr";
+  const currentAgentWorkspace = agentWorkspaces.find(w => w.workspace_id === currentWorkspaceId);
+  const isWorkspaceAdmin = currentAgentWorkspace?.workspace_role === "workspace_admin";
 
   const [request, setRequest] = useState<any>(null);
   const [transitions, setTransitions] = useState<any[]>([]);
@@ -243,6 +247,11 @@ export default function AgentRequestDetailPage() {
         }}>
           {request.request_number}
         </Badge>
+        {request.is_sensitive && (
+          <Badge variant="destructive" className="text-[10px] px-1.5">
+            <ShieldAlert className="h-3 w-3 mr-0.5" /> Sensitive
+          </Badge>
+        )}
         <h1 className="text-lg font-semibold flex-1 truncate">{request.title}</h1>
       </div>
 
@@ -470,6 +479,28 @@ export default function AgentRequestDetailPage() {
                 <div className="flex justify-between">
                   <span className="text-2xs text-muted-foreground">Type</span>
                   <Badge variant="outline" className="text-[10px]">{request.itil_type === "incident" ? "Incident" : "Service Request"}</Badge>
+                </div>
+              )}
+              {isHR && (
+                <div className="flex justify-between items-center">
+                  <span className="text-2xs text-muted-foreground">Sensitive</span>
+                  {isWorkspaceAdmin ? (
+                    <Switch
+                      checked={!!request.is_sensitive}
+                      onCheckedChange={async (val) => {
+                        await supabase.from("requests").update({ is_sensitive: val }).eq("id", request.id);
+                        if (val && user) {
+                          await supabase.from("request_history").insert({
+                            request_id: request.id, changed_by: user.id, change_type: "field_change",
+                            field_name: "is_sensitive", old_value: "false", new_value: "true",
+                          });
+                        }
+                        loadRequest();
+                      }}
+                    />
+                  ) : (
+                    <span className="text-xs">{request.is_sensitive ? "Yes" : "No"}</span>
+                  )}
                 </div>
               )}
               <div className="flex justify-between">

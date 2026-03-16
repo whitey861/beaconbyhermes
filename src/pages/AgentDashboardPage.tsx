@@ -5,7 +5,6 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { SLAProgressBar } from "@/components/SLAProgressBar";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -13,6 +12,7 @@ import {
 } from "recharts";
 import {
   Inbox, CheckCircle2, AlertTriangle, Clock, Users, TrendingUp,
+  ShieldAlert, UserPlus, ClipboardCheck,
 } from "lucide-react";
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -20,18 +20,25 @@ const PRIORITY_COLORS: Record<string, string> = {
 };
 
 export default function AgentDashboardPage() {
-  const { currentWorkspaceId, currentWorkspaceShortName } = useWorkspace();
-  const { user } = useAuth();
+  const { currentWorkspaceId, currentWorkspaceShortName, currentWorkspaceSlug } = useWorkspace();
+  const { user, agentWorkspaces } = useAuth();
   const navigate = useNavigate();
+
+  const isHR = currentWorkspaceSlug === "hr";
+  const currentAgentWorkspace = agentWorkspaces.find(w => w.workspace_id === currentWorkspaceId);
+  const isTeamLeadOrAdmin = currentAgentWorkspace?.workspace_role === "team_lead" || currentAgentWorkspace?.workspace_role === "workspace_admin";
 
   const [stats, setStats] = useState({
     open: 0, createdToday: 0, resolvedToday: 0, unassigned: 0, breached: 0, avgResolution: 0,
   });
+  const [hrStats, setHrStats] = useState({ onboarding: 0, sensitive: 0, pendingApproval: 0 });
   const [byStatus, setByStatus] = useState<{ name: string; value: number; color: string }[]>([]);
   const [byPriority, setByPriority] = useState<{ name: string; value: number; color: string }[]>([]);
+  const [byCatalogueGroup, setByCatalogueGroup] = useState<{ name: string; value: number }[]>([]);
   const [volumeByDay, setVolumeByDay] = useState<{ date: string; count: number }[]>([]);
   const [breachedRequests, setBreachedRequests] = useState<any[]>([]);
   const [myRequests, setMyRequests] = useState<any[]>([]);
+  const [onboardingRequests, setOnboardingRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -47,10 +54,9 @@ export default function AgentDashboardPage() {
     today.setHours(0, 0, 0, 0);
     const todayISO = today.toISOString();
 
-    // Fetch all workspace requests with status info
     const { data: requests } = await supabase
       .from("requests")
-      .select("id, title, request_number, priority, status_id, assigned_to_id, created_at, resolved_at, response_due_at, resolution_due_at, sla_response_breached, sla_resolution_breached, workflow_statuses:status_id(name, slug, colour, is_closed, is_resolved, is_cancelled)")
+      .select("id, title, request_number, priority, status_id, assigned_to_id, created_at, resolved_at, response_due_at, resolution_due_at, sla_response_breached, sla_resolution_breached, is_sensitive, approval_status, service_id, workflow_statuses:status_id(name, slug, colour, is_closed, is_resolved, is_cancelled), service:service_id(name, group_id, catalogue_groups:group_id(name))")
       .eq("workspace_id", currentWorkspaceId)
       .order("created_at", { ascending: false });
 
@@ -67,7 +73,6 @@ export default function AgentDashboardPage() {
     const unassigned = activeReqs.filter((r: any) => !r.assigned_to_id).length;
     const breached = activeReqs.filter((r: any) => r.sla_response_breached || r.sla_resolution_breached).length;
 
-    // Avg resolution (last 30 days)
     const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString();
     const resolved = requests.filter((r: any) => r.resolved_at && r.resolved_at >= thirtyDaysAgo);
     const avgMs = resolved.length > 0
@@ -76,6 +81,19 @@ export default function AgentDashboardPage() {
     const avgResolution = Math.round(avgMs / 3600000);
 
     setStats({ open: openCount, createdToday, resolvedToday, unassigned, breached, avgResolution });
+
+    // HR-specific stats
+    if (isHR) {
+      const onboardingReqs = activeReqs.filter((r: any) =>
+        r.service?.name?.toLowerCase().includes("onboarding") || r.service?.name?.toLowerCase().includes("new starter")
+      );
+      setHrStats({
+        onboarding: onboardingReqs.length,
+        sensitive: activeReqs.filter((r: any) => r.is_sensitive).length,
+        pendingApproval: activeReqs.filter((r: any) => r.approval_status === "pending").length,
+      });
+      setOnboardingRequests(onboardingReqs.slice(0, 5));
+    }
 
     // By status
     const statusMap: Record<string, { count: number; color: string }> = {};
@@ -96,6 +114,19 @@ export default function AgentDashboardPage() {
       color: PRIORITY_COLORS[name] ?? "#6B7280",
     })));
 
+    // By catalogue group
+    const groupMap: Record<string, number> = {};
+    activeReqs.forEach((r: any) => {
+      const groupName = r.service?.catalogue_groups?.name ?? "Uncategorised";
+      groupMap[groupName] = (groupMap[groupName] || 0) + 1;
+    });
+    setByCatalogueGroup(
+      Object.entries(groupMap)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([name, value]) => ({ name, value }))
+    );
+
     // Volume by day (last 14 days)
     const days: Record<string, number> = {};
     for (let i = 13; i >= 0; i--) {
@@ -111,13 +142,11 @@ export default function AgentDashboardPage() {
       count,
     })));
 
-    // Breached/at-risk
     setBreachedRequests(activeReqs.filter((r: any) =>
       r.sla_response_breached || r.sla_resolution_breached ||
       (r.resolution_due_at && new Date(r.resolution_due_at).getTime() - Date.now() < 3600000)
     ).slice(0, 10));
 
-    // My assigned
     setMyRequests(activeReqs.filter((r: any) => r.assigned_to_id === user?.id).slice(0, 10));
 
     setLoading(false);
@@ -164,6 +193,41 @@ export default function AgentDashboardPage() {
         ))}
       </div>
 
+      {/* HR-specific KPI row */}
+      {isHR && (
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-2xs text-muted-foreground uppercase tracking-wide">Onboarding</span>
+                <UserPlus className="h-4 w-4 text-accent" />
+              </div>
+              <p className="text-xl font-bold">{hrStats.onboarding}</p>
+            </CardContent>
+          </Card>
+          {isTeamLeadOrAdmin && (
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-2xs text-muted-foreground uppercase tracking-wide">Sensitive Matters</span>
+                  <ShieldAlert className="h-4 w-4 text-destructive" />
+                </div>
+                <p className="text-xl font-bold">{hrStats.sensitive}</p>
+              </CardContent>
+            </Card>
+          )}
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-2xs text-muted-foreground uppercase tracking-wide">Pending Approval</span>
+                <ClipboardCheck className="h-4 w-4 text-warning" />
+              </div>
+              <p className="text-xl font-bold">{hrStats.pendingApproval}</p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="lg:col-span-2">
@@ -176,7 +240,7 @@ export default function AgentDashboardPage() {
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="count" fill="hsl(213, 66%, 32%)" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="count" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -219,6 +283,25 @@ export default function AgentDashboardPage() {
         </div>
       </div>
 
+      {/* By Catalogue Group (shown for all workspaces, especially useful for HR) */}
+      {byCatalogueGroup.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">By Catalogue Group</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={Math.max(120, byCatalogueGroup.length * 28)}>
+              <BarChart data={byCatalogueGroup} layout="vertical" margin={{ left: 100 }}>
+                <XAxis type="number" tick={{ fontSize: 10 }} allowDecimals={false} />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={100} />
+                <Tooltip />
+                <Bar dataKey="value" fill="hsl(var(--primary))" radius={[0, 3, 3, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Attention Lists */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
@@ -241,11 +324,7 @@ export default function AgentDashboardPage() {
                   >
                     <span className="text-xs font-mono text-muted-foreground w-20 shrink-0">{r.request_number}</span>
                     <span className="text-sm truncate flex-1">{r.title}</span>
-                    <SLAProgressBar
-                      createdAt={r.created_at}
-                      dueAt={r.resolution_due_at}
-                      compact
-                    />
+                    <SLAProgressBar createdAt={r.created_at} dueAt={r.resolution_due_at} compact />
                   </div>
                 ))}
               </div>
@@ -287,6 +366,39 @@ export default function AgentDashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* HR: Onboarding in progress */}
+      {isHR && onboardingRequests.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <UserPlus className="h-4 w-4 text-accent" />
+              Onboarding In Progress
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {onboardingRequests.map((r: any) => (
+                <div
+                  key={r.id}
+                  className="flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 cursor-pointer transition-colors"
+                  onClick={() => navigate(`/agent/requests/${r.id}`)}
+                >
+                  <span className="text-xs font-mono text-muted-foreground w-20 shrink-0">{r.request_number}</span>
+                  <span className="text-sm truncate flex-1">{r.title}</span>
+                  <Badge
+                    variant="secondary"
+                    className="text-2xs shrink-0"
+                    style={{ backgroundColor: `${r.workflow_statuses?.colour}20`, color: r.workflow_statuses?.colour }}
+                  >
+                    {r.workflow_statuses?.name}
+                  </Badge>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
