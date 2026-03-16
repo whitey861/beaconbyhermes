@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { ArrowLeft, Plus, X, Search } from "lucide-react";
+import { AgentNotesSection } from "@/components/AgentNotesSection";
 
 const STATUS_FLOW: Record<string, string[]> = {
   open: ["investigating"],
