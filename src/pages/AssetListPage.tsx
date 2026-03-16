@@ -26,6 +26,7 @@ export default function AssetListPage() {
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterType, setFilterType] = useState("all");
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     Promise.all([
