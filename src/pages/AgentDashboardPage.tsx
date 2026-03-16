@@ -12,8 +12,23 @@ import {
 } from "recharts";
 import {
   Inbox, CheckCircle2, AlertTriangle, Clock, Users, TrendingUp,
-  ShieldAlert, UserPlus, ClipboardCheck,
+  ShieldAlert, UserPlus, ClipboardCheck, CalendarDays,
 } from "lucide-react";
+
+// Payroll pay period helper
+function getPayPeriod(): { start: string; end: string } {
+  const cycleStart = new Date("2024-01-08");
+  const now = new Date();
+  const diffMs = now.getTime() - cycleStart.getTime();
+  const daysDiff = Math.floor(diffMs / 86400000);
+  const periodsElapsed = Math.floor(daysDiff / 14);
+  const currentStart = new Date(cycleStart.getTime() + periodsElapsed * 14 * 86400000);
+  const currentEnd = new Date(currentStart.getTime() + 13 * 86400000);
+  return {
+    start: currentStart.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }),
+    end: currentEnd.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }),
+  };
+}
 
 const PRIORITY_COLORS: Record<string, string> = {
   critical: "#EF4444", high: "#F59E0B", medium: "#3B82F6", low: "#6B7280",
@@ -25,6 +40,8 @@ export default function AgentDashboardPage() {
   const navigate = useNavigate();
 
   const isHR = currentWorkspaceSlug === "hr";
+  const isPayroll = currentWorkspaceSlug === "payroll";
+  const payPeriod = isPayroll ? getPayPeriod() : null;
   const currentAgentWorkspace = agentWorkspaces.find(w => w.workspace_id === currentWorkspaceId);
   const isTeamLeadOrAdmin = currentAgentWorkspace?.workspace_role === "team_lead" || currentAgentWorkspace?.workspace_role === "workspace_admin";
 

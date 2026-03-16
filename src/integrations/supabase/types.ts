@@ -1623,6 +1623,7 @@ export type Database = {
           csat_rating: number | null
           csat_submitted_at: string | null
           custom_fields: Json | null
+          delegation_level: string | null
           description: string
           first_responded_at: string | null
           hold_reason: string | null
@@ -1632,6 +1633,7 @@ export type Database = {
           is_sensitive: boolean | null
           itil_type: string | null
           location_id: string | null
+          matter_reference: string | null
           on_hold: boolean | null
           org_department_id: string | null
           parent_request_id: string | null
@@ -1665,6 +1667,7 @@ export type Database = {
           csat_rating?: number | null
           csat_submitted_at?: string | null
           custom_fields?: Json | null
+          delegation_level?: string | null
           description: string
           first_responded_at?: string | null
           hold_reason?: string | null
@@ -1674,6 +1677,7 @@ export type Database = {
           is_sensitive?: boolean | null
           itil_type?: string | null
           location_id?: string | null
+          matter_reference?: string | null
           on_hold?: boolean | null
           org_department_id?: string | null
           parent_request_id?: string | null
@@ -1707,6 +1711,7 @@ export type Database = {
           csat_rating?: number | null
           csat_submitted_at?: string | null
           custom_fields?: Json | null
+          delegation_level?: string | null
           description?: string
           first_responded_at?: string | null
           hold_reason?: string | null
@@ -1716,6 +1721,7 @@ export type Database = {
           is_sensitive?: boolean | null
           itil_type?: string | null
           location_id?: string | null
+          matter_reference?: string | null
           on_hold?: boolean | null
           org_department_id?: string | null
           parent_request_id?: string | null

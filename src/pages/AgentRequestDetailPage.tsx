@@ -18,7 +18,7 @@ import { SLAProgressBar } from "@/components/SLAProgressBar";
 import { toast } from "sonner";
 import {
   ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
-  Pause, Play, CheckCircle2, Plus, ShieldAlert,
+  Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle,
 } from "lucide-react";
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -35,6 +35,8 @@ export default function AgentRequestDetailPage() {
   const { currentWorkspaceId, currentWorkspaceSlug } = useWorkspace();
 
   const isHR = currentWorkspaceSlug === "hr";
+  const isLegal = currentWorkspaceSlug === "legal";
+  const isFinance = currentWorkspaceSlug === "finance";
   const currentAgentWorkspace = agentWorkspaces.find(w => w.workspace_id === currentWorkspaceId);
   const isWorkspaceAdmin = currentAgentWorkspace?.workspace_role === "workspace_admin";
 
@@ -44,6 +46,7 @@ export default function AgentRequestDetailPage() {
   const [history, setHistory] = useState<any[]>([]);
   const [agents, setAgents] = useState<any[]>([]);
   const [timeEntries, setTimeEntries] = useState<any[]>([]);
+  const [approvals, setApprovals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Composer
@@ -71,7 +74,7 @@ export default function AgentRequestDetailPage() {
     if (!id) return;
     setLoading(true);
 
-    const [reqRes, notesRes, histRes, timeRes] = await Promise.all([
+    const [reqRes, notesRes, histRes, timeRes, approvalsRes] = await Promise.all([
       supabase.from("requests").select(`
         *, requester:requester_id(id, full_name, email, job_title, avatar_url, department:department_id(name), location:location_id(name)),
         assigned_to:assigned_to_id(id, full_name, avatar_url),
@@ -82,11 +85,11 @@ export default function AgentRequestDetailPage() {
       supabase.from("request_notes").select("*, author:author_id(id, full_name, avatar_url)").eq("request_id", id).order("created_at"),
       supabase.from("request_history").select("*, changed_by_profile:changed_by(full_name)").eq("request_id", id).order("created_at"),
       supabase.from("time_entries").select("*, agent:agent_id(full_name)").eq("request_id", id).order("logged_at", { ascending: false }),
+      supabase.from("approval_instances").select("*, approver:approver_id(full_name, email)").eq("request_id", id).order("step_number"),
     ]);
 
     if (reqRes.data) {
       setRequest(reqRes.data);
-      // Load transitions
       if (reqRes.data.workflow_statuses?.workflow_id) {
         const { data: tr } = await supabase
           .from("workflow_transitions")
@@ -99,8 +102,8 @@ export default function AgentRequestDetailPage() {
     if (notesRes.data) setNotes(notesRes.data);
     if (histRes.data) setHistory(histRes.data);
     if (timeRes.data) setTimeEntries(timeRes.data);
+    if (approvalsRes.data) setApprovals(approvalsRes.data);
 
-    // Load agents for assignment
     if (currentWorkspaceId) {
       const { data: agentData } = await supabase
         .from("workspace_agents")
@@ -166,13 +169,10 @@ export default function AgentRequestDetailPage() {
 
   const handleResolve = async () => {
     if (!request || !user) return;
-    // Find resolved status
     const { data: resolvedStatus } = await supabase
-      .from("workflow_statuses")
-      .select("id, name")
+      .from("workflow_statuses").select("id, name")
       .eq("workflow_id", request.workflow_statuses?.workflow_id)
-      .eq("is_resolved", true)
-      .single();
+      .eq("is_resolved", true).single();
     if (!resolvedStatus) { toast.error("No resolved status found"); return; }
     const { error } = await supabase.from("requests").update({
       status_id: resolvedStatus.id, resolution_notes: resolutionNotes, closure_code: closureCode, resolved_at: new Date().toISOString(),
@@ -215,6 +215,53 @@ export default function AgentRequestDetailPage() {
     loadRequest();
   };
 
+  const handleApprovalDecision = async (approvalId: string, decision: "approved" | "rejected") => {
+    if (!user) return;
+    const { error } = await supabase.from("approval_instances").update({
+      status: decision, decided_at: new Date().toISOString(),
+    }).eq("id", approvalId);
+    if (error) { toast.error(error.message); return; }
+
+    await supabase.from("request_history").insert({
+      request_id: request.id, changed_by: user.id, change_type: decision,
+      note: `Request ${decision} by approver`,
+    });
+
+    // Check if all approvals are done
+    const { data: allApprovals } = await supabase.from("approval_instances")
+      .select("status").eq("request_id", request.id);
+    
+    if (allApprovals) {
+      const allDecided = allApprovals.every(a => a.status !== "pending");
+      const anyRejected = allApprovals.some(a => a.status === "rejected");
+      
+      if (anyRejected) {
+        await supabase.from("requests").update({ approval_status: "rejected" }).eq("id", request.id);
+      } else if (allDecided) {
+        await supabase.from("requests").update({ approval_status: "approved" }).eq("id", request.id);
+      }
+    }
+
+    toast.success(`Approval ${decision}`);
+    loadRequest();
+  };
+
+  const handleMatterReferenceChange = async (val: string) => {
+    if (!request || !user) return;
+    await supabase.from("requests").update({ matter_reference: val } as any).eq("id", request.id);
+    loadRequest();
+  };
+
+  const handleDelegationLevelChange = async (val: string) => {
+    if (!request || !user) return;
+    await supabase.from("requests").update({ delegation_level: val } as any).eq("id", request.id);
+    await supabase.from("request_history").insert({
+      request_id: request.id, changed_by: user.id, change_type: "field_change",
+      field_name: "delegation_level", new_value: val,
+    });
+    loadRequest();
+  };
+
   const initials = (name: string | undefined) => name?.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2) ?? "?";
 
   if (loading || !request) {
@@ -225,7 +272,6 @@ export default function AgentRequestDetailPage() {
     );
   }
 
-  // Build activity timeline
   const timeline = [
     ...notes.map(n => ({ type: "note" as const, data: n, at: n.created_at })),
     ...history.map(h => ({ type: "event" as const, data: h, at: h.created_at })),
@@ -250,6 +296,16 @@ export default function AgentRequestDetailPage() {
         {request.is_sensitive && (
           <Badge variant="destructive" className="text-[10px] px-1.5">
             <ShieldAlert className="h-3 w-3 mr-0.5" /> Sensitive
+          </Badge>
+        )}
+        {request.is_confidential && (
+          <Badge variant="outline" className="text-[10px] px-1.5 border-warning/50 text-warning">
+            <Lock className="h-3 w-3 mr-0.5" /> Confidential
+          </Badge>
+        )}
+        {isLegal && (request as any).matter_reference && (
+          <Badge variant="outline" className="text-[10px] px-1.5 font-mono">
+            <FileText className="h-3 w-3 mr-0.5" /> {(request as any).matter_reference}
           </Badge>
         )}
         <h1 className="text-lg font-semibold flex-1 truncate">{request.title}</h1>
@@ -302,7 +358,7 @@ export default function AgentRequestDetailPage() {
                   );
                 }
                 const h = item.data;
-                if (h.change_type === "note_added") return null; // already shown via notes
+                if (h.change_type === "note_added") return null;
                 return (
                   <div key={`h-${h.id}`} className="flex items-center gap-2 py-1.5 px-3 rounded bg-muted/30 text-xs text-muted-foreground">
                     <Clock className="h-3 w-3 shrink-0" />
@@ -313,6 +369,8 @@ export default function AgentRequestDetailPage() {
                       {h.change_type === "created" && `Request created`}
                       {h.change_type === "hold" && `Put on hold: ${h.note}`}
                       {h.change_type === "unhold" && `Removed from hold`}
+                      {h.change_type === "approved" && `✅ ${h.note}`}
+                      {h.change_type === "rejected" && `❌ ${h.note}`}
                     </span>
                     <span className="ml-auto">{h.changed_by_profile?.full_name}</span>
                     <span>{new Date(h.created_at).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
@@ -399,6 +457,62 @@ export default function AgentRequestDetailPage() {
             </CardContent>
           </Card>
 
+          {/* Approval Panel */}
+          {approvals.length > 0 && (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">Approvals</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Badge variant="secondary" className={`text-[10px] px-1.5 ${
+                  request.approval_status === "approved" ? "bg-accent/10 text-accent" :
+                  request.approval_status === "rejected" ? "bg-destructive/10 text-destructive" :
+                  "bg-warning/10 text-warning"
+                }`}>
+                  {request.approval_status === "approved" ? "Approved" :
+                   request.approval_status === "rejected" ? "Rejected" : "Pending Approval"}
+                </Badge>
+                {approvals.map((a: any) => (
+                  <div key={a.id} className="border rounded-md p-2.5 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] text-muted-foreground">Step {a.step_number}</span>
+                        <span className="text-xs font-medium">{a.approver?.full_name}</span>
+                      </div>
+                      <Badge variant="outline" className={`text-[9px] ${
+                        a.status === "approved" ? "border-accent/30 text-accent" :
+                        a.status === "rejected" ? "border-destructive/30 text-destructive" :
+                        "border-warning/30 text-warning"
+                      }`}>
+                        {a.status}
+                      </Badge>
+                    </div>
+                    {a.step_name && <p className="text-2xs text-muted-foreground">{a.step_name}</p>}
+                    {a.comments && <p className="text-xs bg-muted/30 p-1.5 rounded">{a.comments}</p>}
+                    {a.decided_at && (
+                      <p className="text-2xs text-muted-foreground">
+                        Decided: {new Date(a.decided_at).toLocaleDateString("en-AU")}
+                      </p>
+                    )}
+                    {/* Show approve/reject buttons if this user is the approver and status is pending */}
+                    {a.status === "pending" && a.approver_id === user?.id && (
+                      <div className="flex gap-1.5 pt-1">
+                        <Button size="sm" variant="outline" className="text-xs h-7 flex-1 text-destructive border-destructive/30"
+                          onClick={() => handleApprovalDecision(a.id, "rejected")}>
+                          <XCircle className="h-3 w-3 mr-1" /> Reject
+                        </Button>
+                        <Button size="sm" className="text-xs h-7 flex-1"
+                          onClick={() => handleApprovalDecision(a.id, "approved")}>
+                          <CheckCircle2 className="h-3 w-3 mr-1" /> Approve
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
           {/* SLA */}
           <Card>
             <CardHeader className="pb-2">
@@ -479,6 +593,38 @@ export default function AgentRequestDetailPage() {
                 <div className="flex justify-between">
                   <span className="text-2xs text-muted-foreground">Type</span>
                   <Badge variant="outline" className="text-[10px]">{request.itil_type === "incident" ? "Incident" : "Service Request"}</Badge>
+                </div>
+              )}
+              {/* Legal: Matter Reference */}
+              {isLegal && (
+                <div className="space-y-1">
+                  <span className="text-2xs text-muted-foreground">Matter Reference</span>
+                  <Input
+                    value={(request as any).matter_reference ?? ""}
+                    onChange={e => handleMatterReferenceChange(e.target.value)}
+                    placeholder="e.g. 2026/MAT/0042"
+                    className="h-7 text-xs"
+                  />
+                </div>
+              )}
+              {/* Finance: Delegation Level */}
+              {isFinance && isWorkspaceAdmin && (
+                <div className="flex justify-between items-center">
+                  <span className="text-2xs text-muted-foreground">Delegation Level</span>
+                  <Select value={(request as any).delegation_level ?? ""} onValueChange={handleDelegationLevelChange}>
+                    <SelectTrigger className="h-6 w-28 text-[10px] border-0 p-0 justify-end"><SelectValue placeholder="Set level" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low (&lt;$5k)</SelectItem>
+                      <SelectItem value="medium">Medium ($5k-$50k)</SelectItem>
+                      <SelectItem value="high">High (&gt;$50k)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              {isFinance && !isWorkspaceAdmin && (request as any).delegation_level && (
+                <div className="flex justify-between">
+                  <span className="text-2xs text-muted-foreground">Delegation Level</span>
+                  <Badge variant="outline" className="text-[10px] capitalize">{(request as any).delegation_level}</Badge>
                 </div>
               )}
               {isHR && (

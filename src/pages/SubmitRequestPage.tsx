@@ -270,6 +270,8 @@ export default function SubmitRequestPage() {
 
       // Determine if this is a sensitive request (e.g., Grievance Lodgement)
       const isSensitive = service.name?.toLowerCase().includes("grievance");
+      // Legal workspace: all requests default to confidential
+      const isLegalWs = ws?.slug === "legal";
 
       const { data: newReq, error } = await supabase
         .from("requests")
@@ -288,7 +290,7 @@ export default function SubmitRequestPage() {
           location_id: profile?.location_id,
           approval_status: service.requires_approval ? "pending" : "not_required",
           is_sensitive: isSensitive,
-          is_confidential: isSensitive,
+          is_confidential: isSensitive || isLegalWs,
         })
         .select("id, request_number")
         .single();
