@@ -58,6 +58,14 @@ export default function ProblemDetailPage() {
     const { data: links } = await supabase.from("itil_problem_requests").select("request_id, requests:request_id(id, request_number, title, priority)").eq("problem_id", id);
     setLinkedRequests(links?.map((l: any) => l.requests) ?? []);
 
+    // Internal notes
+    const { data: notesData } = await supabase
+      .from("itil_problem_notes" as any)
+      .select("id, body, created_at, author:author_id(full_name, avatar_url)")
+      .eq("problem_id", id)
+      .order("created_at", { ascending: true });
+    setProblemNotes((notesData as any[]) ?? []);
+
     if (currentWorkspaceId) {
       const { data: agentData } = await supabase.from("workspace_agents").select("profiles:profile_id(id, full_name)").eq("workspace_id", currentWorkspaceId).eq("is_active", true);
       if (agentData) setAgents(agentData.map((a: any) => a.profiles));
