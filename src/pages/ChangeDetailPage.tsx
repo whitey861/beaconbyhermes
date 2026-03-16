@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCircle2, XCircle, Calendar } from "lucide-react";
+import { AgentNotesSection } from "@/components/AgentNotesSection";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarWidget } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
@@ -57,6 +58,7 @@ export default function ChangeDetailPage() {
   const [editValue, setEditValue] = useState("");
   const [showApprovalDialog, setShowApprovalDialog] = useState<{ action: string; id: string } | null>(null);
   const [approvalComment, setApprovalComment] = useState("");
+  const [changeNotes, setChangeNotes] = useState<any[]>([]);
 
   useEffect(() => { if (id) loadData(); }, [id]);
 
@@ -69,6 +71,16 @@ export default function ChangeDetailPage() {
     ]);
     if (chRes.data) setChange(chRes.data);
     if (apRes.data) setApprovals(apRes.data);
+
+    // Load internal notes
+    if (id) {
+      const { data: notesData } = await supabase
+        .from("itil_change_notes" as any)
+        .select("id, body, created_at, author:author_id(full_name, avatar_url)")
+        .eq("change_id", id)
+        .order("created_at", { ascending: true });
+      setChangeNotes((notesData as any[]) ?? []);
+    }
 
     // Load linked requests
     if (chRes.data?.id) {
@@ -183,6 +195,14 @@ export default function ChangeDetailPage() {
             </Card>
           ))}
 
+          {/* Internal Notes */}
+          <AgentNotesSection
+            notes={changeNotes}
+            entityType="change"
+            entityId={id!}
+            onNoteAdded={loadData}
+          />
+
           {/* Linked Requests */}
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm">Linked Requests</CardTitle></CardHeader>
@@ -288,10 +308,10 @@ export default function ChangeDetailPage() {
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm">Assigned To</CardTitle></CardHeader>
             <CardContent>
-              <Select value={change.assigned_to_id ?? ""} onValueChange={handleAssign}>
+              <Select value={change.assigned_to_id ?? "__unassigned__"} onValueChange={v => handleAssign(v === "__unassigned__" ? "" : v)}>
                 <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Unassigned" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Unassigned</SelectItem>
+                  <SelectItem value="__unassigned__">Unassigned</SelectItem>
                   {agents.map(a => <SelectItem key={a.id} value={a.id}>{a.full_name}</SelectItem>)}
                 </SelectContent>
               </Select>

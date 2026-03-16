@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { ArrowLeft, Plus, X, Search } from "lucide-react";
+import { AgentNotesSection } from "@/components/AgentNotesSection";
 
 const STATUS_FLOW: Record<string, string[]> = {
   open: ["investigating"],
@@ -43,6 +44,7 @@ export default function ProblemDetailPage() {
   const [editValue, setEditValue] = useState("");
   const [searchReq, setSearchReq] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [problemNotes, setProblemNotes] = useState<any[]>([]);
 
   useEffect(() => { if (id) loadData(); }, [id]);
 
@@ -55,6 +57,14 @@ export default function ProblemDetailPage() {
     // Linked requests
     const { data: links } = await supabase.from("itil_problem_requests").select("request_id, requests:request_id(id, request_number, title, priority)").eq("problem_id", id);
     setLinkedRequests(links?.map((l: any) => l.requests) ?? []);
+
+    // Internal notes
+    const { data: notesData } = await supabase
+      .from("itil_problem_notes" as any)
+      .select("id, body, created_at, author:author_id(full_name, avatar_url)")
+      .eq("problem_id", id)
+      .order("created_at", { ascending: true });
+    setProblemNotes((notesData as any[]) ?? []);
 
     if (currentWorkspaceId) {
       const { data: agentData } = await supabase.from("workspace_agents").select("profiles:profile_id(id, full_name)").eq("workspace_id", currentWorkspaceId).eq("is_active", true);
@@ -151,6 +161,14 @@ export default function ProblemDetailPage() {
               </CardContent>
             </Card>
           ))}
+
+          {/* Internal Notes */}
+          <AgentNotesSection
+            notes={problemNotes}
+            entityType="problem"
+            entityId={id!}
+            onNoteAdded={loadData}
+          />
         </div>
 
         {/* RIGHT */}
@@ -188,9 +206,9 @@ export default function ProblemDetailPage() {
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm">Assigned To</CardTitle></CardHeader>
             <CardContent>
-              <Select value={problem.assigned_to_id ?? ""} onValueChange={handleAssign}>
+              <Select value={problem.assigned_to_id ?? "__unassigned__"} onValueChange={v => handleAssign(v === "__unassigned__" ? "" : v)}>
                 <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Unassigned" /></SelectTrigger>
-                <SelectContent><SelectItem value="">Unassigned</SelectItem>{agents.map(a => <SelectItem key={a.id} value={a.id}>{a.full_name}</SelectItem>)}</SelectContent>
+                <SelectContent><SelectItem value="__unassigned__">Unassigned</SelectItem>{agents.map(a => <SelectItem key={a.id} value={a.id}>{a.full_name}</SelectItem>)}</SelectContent>
               </Select>
             </CardContent>
           </Card>
