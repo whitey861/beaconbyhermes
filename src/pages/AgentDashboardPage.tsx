@@ -12,8 +12,23 @@ import {
 } from "recharts";
 import {
   Inbox, CheckCircle2, AlertTriangle, Clock, Users, TrendingUp,
-  ShieldAlert, UserPlus, ClipboardCheck,
+  ShieldAlert, UserPlus, ClipboardCheck, CalendarDays,
 } from "lucide-react";
+
+// Payroll pay period helper
+function getPayPeriod(): { start: string; end: string } {
+  const cycleStart = new Date("2024-01-08");
+  const now = new Date();
+  const diffMs = now.getTime() - cycleStart.getTime();
+  const daysDiff = Math.floor(diffMs / 86400000);
+  const periodsElapsed = Math.floor(daysDiff / 14);
+  const currentStart = new Date(cycleStart.getTime() + periodsElapsed * 14 * 86400000);
+  const currentEnd = new Date(currentStart.getTime() + 13 * 86400000);
+  return {
+    start: currentStart.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }),
+    end: currentEnd.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }),
+  };
+}
 
 const PRIORITY_COLORS: Record<string, string> = {
   critical: "#EF4444", high: "#F59E0B", medium: "#3B82F6", low: "#6B7280",
