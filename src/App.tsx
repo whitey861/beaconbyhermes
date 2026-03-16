@@ -13,6 +13,10 @@ import SubmitRequestPage from "@/pages/SubmitRequestPage";
 import MyRequestsPage from "@/pages/MyRequestsPage";
 import RequestDetailPage from "@/pages/RequestDetailPage";
 import ApprovalResponsePage from "@/pages/ApprovalResponsePage";
+import AgentDashboardPage from "@/pages/AgentDashboardPage";
+import AgentRequestQueuePage from "@/pages/AgentRequestQueuePage";
+import AgentRequestDetailPage from "@/pages/AgentRequestDetailPage";
+import AgentCreateRequestPage from "@/pages/AgentCreateRequestPage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import NotFound from "@/pages/NotFound";
 
@@ -48,8 +52,10 @@ function ProtectedRoutes() {
           <Route path="/portal/approvals/:approvalId" element={<ApprovalResponsePage />} />
           <Route path="/my-requests" element={<MyRequestsPage />} />
           <Route path="/knowledge" element={<PlaceholderPage />} />
-          <Route path="/agent/dashboard" element={<PlaceholderPage />} />
-          <Route path="/agent/requests" element={<PlaceholderPage />} />
+          <Route path="/agent/dashboard" element={<AgentDashboardPage />} />
+          <Route path="/agent/requests" element={<AgentRequestQueuePage />} />
+          <Route path="/agent/requests/new" element={<AgentCreateRequestPage />} />
+          <Route path="/agent/requests/:id" element={<AgentRequestDetailPage />} />
           <Route path="/agent/incidents" element={<PlaceholderPage />} />
           <Route path="/agent/changes" element={<PlaceholderPage />} />
           <Route path="/agent/problems" element={<PlaceholderPage />} />

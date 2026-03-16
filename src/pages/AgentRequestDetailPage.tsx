@@ -1,0 +1,578 @@
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { SLAProgressBar } from "@/components/SLAProgressBar";
+import { toast } from "sonner";
+import {
+  ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
+  Pause, Play, CheckCircle2, Plus,
+} from "lucide-react";
+
+const PRIORITY_COLORS: Record<string, string> = {
+  critical: "bg-destructive text-destructive-foreground",
+  high: "bg-warning text-warning-foreground",
+  medium: "bg-primary/10 text-primary",
+  low: "bg-muted text-muted-foreground",
+};
+
+export default function AgentRequestDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { currentWorkspaceId } = useWorkspace();
+
+  const [request, setRequest] = useState<any>(null);
+  const [transitions, setTransitions] = useState<any[]>([]);
+  const [notes, setNotes] = useState<any[]>([]);
+  const [history, setHistory] = useState<any[]>([]);
+  const [agents, setAgents] = useState<any[]>([]);
+  const [timeEntries, setTimeEntries] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Composer
+  const [noteBody, setNoteBody] = useState("");
+  const [isInternal, setIsInternal] = useState(false);
+  const [sendingNote, setSendingNote] = useState(false);
+
+  // Modals
+  const [showResolve, setShowResolve] = useState(false);
+  const [resolutionNotes, setResolutionNotes] = useState("");
+  const [closureCode, setClosureCode] = useState("resolved");
+
+  const [showHold, setShowHold] = useState(false);
+  const [holdReason, setHoldReason] = useState("");
+
+  const [showTimeEntry, setShowTimeEntry] = useState(false);
+  const [timeMinutes, setTimeMinutes] = useState("");
+  const [timeDescription, setTimeDescription] = useState("");
+
+  useEffect(() => {
+    if (id) loadRequest();
+  }, [id]);
+
+  const loadRequest = async () => {
+    if (!id) return;
+    setLoading(true);
+
+    const [reqRes, notesRes, histRes, timeRes] = await Promise.all([
+      supabase.from("requests").select(`
+        *, requester:requester_id(id, full_name, email, job_title, avatar_url, department:department_id(name), location:location_id(name)),
+        assigned_to:assigned_to_id(id, full_name, avatar_url),
+        service:service_id(name, catalogue_groups:group_id(name)),
+        workflow_statuses:status_id(id, name, slug, colour, is_closed, is_resolved, is_cancelled, workflow_id),
+        sla_policy:sla_policy_id(name)
+      `).eq("id", id).single(),
+      supabase.from("request_notes").select("*, author:author_id(id, full_name, avatar_url)").eq("request_id", id).order("created_at"),
+      supabase.from("request_history").select("*, changed_by_profile:changed_by(full_name)").eq("request_id", id).order("created_at"),
+      supabase.from("time_entries").select("*, agent:agent_id(full_name)").eq("request_id", id).order("logged_at", { ascending: false }),
+    ]);
+
+    if (reqRes.data) {
+      setRequest(reqRes.data);
+      // Load transitions
+      if (reqRes.data.workflow_statuses?.workflow_id) {
+        const { data: tr } = await supabase
+          .from("workflow_transitions")
+          .select("id, label, to_status:to_status_id(id, name, slug, colour)")
+          .eq("workflow_id", reqRes.data.workflow_statuses.workflow_id)
+          .eq("from_status_id", reqRes.data.status_id);
+        if (tr) setTransitions(tr);
+      }
+    }
+    if (notesRes.data) setNotes(notesRes.data);
+    if (histRes.data) setHistory(histRes.data);
+    if (timeRes.data) setTimeEntries(timeRes.data);
+
+    // Load agents for assignment
+    if (currentWorkspaceId) {
+      const { data: agentData } = await supabase
+        .from("workspace_agents")
+        .select("profile_id, profiles:profile_id(id, full_name)")
+        .eq("workspace_id", currentWorkspaceId)
+        .eq("is_active", true);
+      if (agentData) setAgents(agentData.map((a: any) => a.profiles));
+    }
+
+    setLoading(false);
+  };
+
+  const handleStatusChange = async (toStatusId: string, toStatusName: string) => {
+    if (!request || !user) return;
+    const { error } = await supabase.from("requests").update({ status_id: toStatusId }).eq("id", request.id);
+    if (error) { toast.error(error.message); return; }
+    await supabase.from("request_history").insert({
+      request_id: request.id, changed_by: user.id, change_type: "status_change",
+      field_name: "status", old_value: request.workflow_statuses?.name, new_value: toStatusName,
+    });
+    toast.success(`Status changed to ${toStatusName}`);
+    loadRequest();
+  };
+
+  const handleAddNote = async () => {
+    if (!request || !user || !noteBody.trim()) return;
+    setSendingNote(true);
+    const { error } = await supabase.from("request_notes").insert({
+      request_id: request.id, author_id: user.id, body: noteBody, is_internal: isInternal,
+    });
+    if (error) { toast.error(error.message); setSendingNote(false); return; }
+    await supabase.from("request_history").insert({
+      request_id: request.id, changed_by: user.id, change_type: "note_added",
+      note: isInternal ? "Internal note added" : "Public reply added",
+    });
+    setNoteBody("");
+    setSendingNote(false);
+    loadRequest();
+  };
+
+  const handleAssign = async (agentId: string) => {
+    if (!request || !user) return;
+    const { error } = await supabase.from("requests").update({ assigned_to_id: agentId || null }).eq("id", request.id);
+    if (error) { toast.error(error.message); return; }
+    await supabase.from("request_history").insert({
+      request_id: request.id, changed_by: user.id, change_type: "assignment",
+      field_name: "assigned_to", new_value: agentId,
+    });
+    toast.success("Assignment updated");
+    loadRequest();
+  };
+
+  const handlePriorityChange = async (newPriority: string) => {
+    if (!request || !user) return;
+    const { error } = await supabase.from("requests").update({ priority: newPriority }).eq("id", request.id);
+    if (error) { toast.error(error.message); return; }
+    await supabase.from("request_history").insert({
+      request_id: request.id, changed_by: user.id, change_type: "field_change",
+      field_name: "priority", old_value: request.priority, new_value: newPriority,
+    });
+    loadRequest();
+  };
+
+  const handleResolve = async () => {
+    if (!request || !user) return;
+    // Find resolved status
+    const { data: resolvedStatus } = await supabase
+      .from("workflow_statuses")
+      .select("id, name")
+      .eq("workflow_id", request.workflow_statuses?.workflow_id)
+      .eq("is_resolved", true)
+      .single();
+    if (!resolvedStatus) { toast.error("No resolved status found"); return; }
+    const { error } = await supabase.from("requests").update({
+      status_id: resolvedStatus.id, resolution_notes: resolutionNotes, closure_code: closureCode, resolved_at: new Date().toISOString(),
+    }).eq("id", request.id);
+    if (error) { toast.error(error.message); return; }
+    await supabase.from("request_history").insert({
+      request_id: request.id, changed_by: user.id, change_type: "status_change",
+      field_name: "status", old_value: request.workflow_statuses?.name, new_value: resolvedStatus.name,
+      note: resolutionNotes,
+    });
+    setShowResolve(false);
+    toast.success("Request resolved");
+    loadRequest();
+  };
+
+  const handleToggleHold = async () => {
+    if (!request || !user) return;
+    if (request.on_hold) {
+      await supabase.from("requests").update({ on_hold: false, hold_reason: null, hold_started_at: null }).eq("id", request.id);
+      await supabase.from("request_history").insert({ request_id: request.id, changed_by: user.id, change_type: "unhold" });
+      toast.success("Hold removed");
+    } else {
+      await supabase.from("requests").update({ on_hold: true, hold_reason: holdReason, hold_started_at: new Date().toISOString() }).eq("id", request.id);
+      await supabase.from("request_history").insert({ request_id: request.id, changed_by: user.id, change_type: "hold", note: holdReason });
+      setShowHold(false);
+      toast.success("Request on hold");
+    }
+    loadRequest();
+  };
+
+  const handleLogTime = async () => {
+    if (!request || !user || !timeMinutes) return;
+    const { error } = await supabase.from("time_entries").insert({
+      request_id: request.id, agent_id: user.id, minutes_spent: parseInt(timeMinutes), description: timeDescription,
+    });
+    if (error) { toast.error(error.message); return; }
+    setShowTimeEntry(false);
+    setTimeMinutes("");
+    setTimeDescription("");
+    loadRequest();
+  };
+
+  const initials = (name: string | undefined) => name?.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2) ?? "?";
+
+  if (loading || !request) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <p className="text-sm text-muted-foreground">Loading request...</p>
+      </div>
+    );
+  }
+
+  // Build activity timeline
+  const timeline = [
+    ...notes.map(n => ({ type: "note" as const, data: n, at: n.created_at })),
+    ...history.map(h => ({ type: "event" as const, data: h, at: h.created_at })),
+  ].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
+
+  const totalMinutes = timeEntries.reduce((sum, t) => sum + t.minutes_spent, 0);
+
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="icon" onClick={() => navigate("/agent/requests")}>
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <Badge variant="secondary" className="text-xs font-mono" style={{
+          backgroundColor: `${request.workflow_statuses?.colour}15`,
+          color: request.workflow_statuses?.colour,
+          borderColor: request.workflow_statuses?.colour,
+        }}>
+          {request.request_number}
+        </Badge>
+        <h1 className="text-lg font-semibold flex-1 truncate">{request.title}</h1>
+      </div>
+
+      {/* Two-column layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4">
+        {/* LEFT COLUMN */}
+        <div className="space-y-4">
+          {/* Description */}
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-sm whitespace-pre-wrap">{request.description}</p>
+              {request.custom_fields && Object.keys(request.custom_fields).length > 0 && (
+                <div className="mt-4 pt-4 border-t space-y-2">
+                  {Object.entries(request.custom_fields).map(([key, value]) => (
+                    <div key={key} className="flex gap-2">
+                      <span className="text-xs text-muted-foreground min-w-[120px]">{key}:</span>
+                      <span className="text-sm">{String(value)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Activity Timeline */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Activity</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {timeline.map((item, i) => {
+                if (item.type === "note") {
+                  const n = item.data;
+                  return (
+                    <div key={`n-${n.id}`} className={`p-3 rounded-md border ${n.is_internal ? "bg-warning/5 border-warning/20" : "bg-card"}`}>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <Avatar className="h-5 w-5">
+                          <AvatarFallback className="text-[9px] bg-muted">{initials(n.author?.full_name)}</AvatarFallback>
+                        </Avatar>
+                        <span className="text-xs font-medium">{n.author?.full_name}</span>
+                        {n.is_internal && <Badge variant="outline" className="text-[9px] px-1 border-warning/30 text-warning"><Lock className="h-2.5 w-2.5 mr-0.5" />Internal</Badge>}
+                        <span className="text-2xs text-muted-foreground ml-auto">
+                          {new Date(n.created_at).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                        </span>
+                      </div>
+                      <p className="text-sm whitespace-pre-wrap">{n.body}</p>
+                    </div>
+                  );
+                }
+                const h = item.data;
+                if (h.change_type === "note_added") return null; // already shown via notes
+                return (
+                  <div key={`h-${h.id}`} className="flex items-center gap-2 py-1.5 px-3 rounded bg-muted/30 text-xs text-muted-foreground">
+                    <Clock className="h-3 w-3 shrink-0" />
+                    <span>
+                      {h.change_type === "status_change" && `Status: ${h.old_value} → ${h.new_value}`}
+                      {h.change_type === "field_change" && `${h.field_name}: ${h.old_value} → ${h.new_value}`}
+                      {h.change_type === "assignment" && `Assigned`}
+                      {h.change_type === "created" && `Request created`}
+                      {h.change_type === "hold" && `Put on hold: ${h.note}`}
+                      {h.change_type === "unhold" && `Removed from hold`}
+                    </span>
+                    <span className="ml-auto">{h.changed_by_profile?.full_name}</span>
+                    <span>{new Date(h.created_at).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+
+          {/* Note Composer */}
+          <Card>
+            <CardContent className="p-4 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <Switch checked={isInternal} onCheckedChange={setIsInternal} />
+                  <Label className="text-xs">{isInternal ? "Internal Note" : "Public Reply"}</Label>
+                </div>
+                {isInternal && <Badge variant="outline" className="text-[9px] border-warning/30 text-warning"><Lock className="h-2.5 w-2.5 mr-0.5" />Not visible to requester</Badge>}
+              </div>
+              <Textarea
+                value={noteBody}
+                onChange={e => setNoteBody(e.target.value)}
+                placeholder={isInternal ? "Add an internal note..." : "Reply to the requester..."}
+                className="text-sm min-h-[80px]"
+              />
+              <div className="flex justify-end">
+                <Button size="sm" disabled={!noteBody.trim() || sendingNote} onClick={handleAddNote}>
+                  <MessageSquare className="h-3.5 w-3.5 mr-1" />
+                  {sendingNote ? "Sending..." : isInternal ? "Add Note" : "Send Reply"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* RIGHT COLUMN */}
+        <div className="space-y-4">
+          {/* Status & Transitions */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Status</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Badge className="text-xs" style={{
+                backgroundColor: `${request.workflow_statuses?.colour}20`,
+                color: request.workflow_statuses?.colour,
+              }}>
+                {request.workflow_statuses?.name}
+              </Badge>
+              {transitions.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {transitions.map((t: any) => (
+                    <Button
+                      key={t.id}
+                      size="sm"
+                      variant="outline"
+                      className="text-xs h-7"
+                      onClick={() => handleStatusChange(t.to_status.id, t.to_status.name)}
+                    >
+                      {t.label || t.to_status.name}
+                    </Button>
+                  ))}
+                </div>
+              )}
+              <div className="flex gap-1.5">
+                {request.on_hold ? (
+                  <Button size="sm" variant="outline" className="text-xs h-7" onClick={handleToggleHold}>
+                    <Play className="h-3 w-3 mr-1" /> Remove Hold
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => setShowHold(true)}>
+                    <Pause className="h-3 w-3 mr-1" /> Put On Hold
+                  </Button>
+                )}
+                <Button size="sm" variant="outline" className="text-xs h-7 text-accent" onClick={() => setShowResolve(true)}>
+                  <CheckCircle2 className="h-3 w-3 mr-1" /> Resolve
+                </Button>
+              </div>
+              {request.on_hold && (
+                <div className="text-xs text-warning bg-warning/10 p-2 rounded">
+                  <strong>On Hold:</strong> {request.hold_reason}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* SLA */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">SLA</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <SLAProgressBar createdAt={request.created_at} dueAt={request.response_due_at} label="Response" />
+              <SLAProgressBar createdAt={request.created_at} dueAt={request.resolution_due_at} label="Resolution" />
+              {request.sla_policy && (
+                <p className="text-2xs text-muted-foreground">Policy: {request.sla_policy.name}</p>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Assignment */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Assignment</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Select value={request.assigned_to_id ?? ""} onValueChange={handleAssign}>
+                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Unassigned" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Unassigned</SelectItem>
+                  {agents.map(a => <SelectItem key={a.id} value={a.id}>{a.full_name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </CardContent>
+          </Card>
+
+          {/* Requester */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Requester</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-3">
+                <Avatar className="h-8 w-8">
+                  <AvatarFallback className="text-xs bg-muted">{initials(request.requester?.full_name)}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium truncate">{request.requester?.full_name}</p>
+                  <p className="text-2xs text-muted-foreground truncate">{request.requester?.email}</p>
+                  {request.requester?.job_title && <p className="text-2xs text-muted-foreground">{request.requester.job_title}</p>}
+                  {request.requester?.department && <p className="text-2xs text-muted-foreground">{request.requester.department.name}</p>}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Details */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Details</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="text-2xs text-muted-foreground">Priority</span>
+                <Select value={request.priority} onValueChange={handlePriorityChange}>
+                  <SelectTrigger className="h-6 w-24 text-[10px] border-0 p-0 justify-end"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="critical">Critical</SelectItem>
+                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="low">Low</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-2xs text-muted-foreground">Service</span>
+                <span className="text-xs">{request.service?.name ?? "—"}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-2xs text-muted-foreground">Source</span>
+                <span className="text-xs capitalize">{request.source}</span>
+              </div>
+              {request.itil_type && (
+                <div className="flex justify-between">
+                  <span className="text-2xs text-muted-foreground">Type</span>
+                  <Badge variant="outline" className="text-[10px]">{request.itil_type === "incident" ? "Incident" : "Service Request"}</Badge>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-2xs text-muted-foreground">Created</span>
+                <span className="text-xs">{new Date(request.created_at).toLocaleDateString("en-AU")}</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Time Tracking */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm flex items-center justify-between">
+                Time Tracking
+                <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => setShowTimeEntry(true)}>
+                  <Plus className="h-3 w-3 mr-1" /> Log
+                </Button>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-lg font-bold">{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m</p>
+              {timeEntries.length > 0 && (
+                <div className="mt-2 space-y-1">
+                  {timeEntries.slice(0, 5).map(t => (
+                    <div key={t.id} className="flex justify-between text-xs text-muted-foreground">
+                      <span>{t.description || "Time logged"}</span>
+                      <span>{t.minutes_spent}m</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Resolve Dialog */}
+      <Dialog open={showResolve} onOpenChange={setShowResolve}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Resolve Request</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs">Resolution Notes</Label>
+              <Textarea value={resolutionNotes} onChange={e => setResolutionNotes(e.target.value)} className="text-sm min-h-[80px]" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Closure Code</Label>
+              <Select value={closureCode} onValueChange={setClosureCode}>
+                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="resolved">Resolved</SelectItem>
+                  <SelectItem value="resolved_by_user">Resolved by User</SelectItem>
+                  <SelectItem value="workaround_provided">Workaround Provided</SelectItem>
+                  <SelectItem value="no_fault_found">No Fault Found</SelectItem>
+                  <SelectItem value="duplicate">Duplicate</SelectItem>
+                  <SelectItem value="not_reproducible">Not Reproducible</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowResolve(false)}>Cancel</Button>
+            <Button onClick={handleResolve}>Resolve</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Hold Dialog */}
+      <Dialog open={showHold} onOpenChange={setShowHold}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Put On Hold</DialogTitle></DialogHeader>
+          <div className="space-y-1.5">
+            <Label className="text-xs">Reason</Label>
+            <Textarea value={holdReason} onChange={e => setHoldReason(e.target.value)} className="text-sm" placeholder="Why is this request on hold?" />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowHold(false)}>Cancel</Button>
+            <Button onClick={handleToggleHold} disabled={!holdReason.trim()}>Confirm Hold</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Time Entry Dialog */}
+      <Dialog open={showTimeEntry} onOpenChange={setShowTimeEntry}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Log Time</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs">Minutes</Label>
+              <Input type="number" value={timeMinutes} onChange={e => setTimeMinutes(e.target.value)} className="h-9 text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Description</Label>
+              <Input value={timeDescription} onChange={e => setTimeDescription(e.target.value)} className="h-9 text-sm" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowTimeEntry(false)}>Cancel</Button>
+            <Button onClick={handleLogTime} disabled={!timeMinutes}>Log Time</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
