@@ -123,7 +123,7 @@ export default function AssetListPage() {
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => <TableRow key={i}>{Array.from({ length: 8 }).map((_, j) => <TableCell key={j}><div className="h-4 bg-muted rounded animate-pulse" /></TableCell>)}</TableRow>)
               ) : filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={8} className="text-center py-8"><Inbox className="h-8 w-8 text-muted-foreground mx-auto mb-2" /><p className="text-sm text-muted-foreground">No assets found</p></TableCell></TableRow>
+                <TableRow><TableCell colSpan={8} className="text-center py-8"><HardDrive className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" /><p className="text-sm text-muted-foreground">No assets found</p><p className="text-xs text-muted-foreground mt-1">Add your first asset to start tracking inventory.</p></TableCell></TableRow>
               ) : filtered.map(a => (
                 <TableRow key={a.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/agent/assets/${a.id}`)}>
                   <TableCell className="font-mono text-xs text-muted-foreground">{a.asset_tag ?? "—"}</TableCell>
