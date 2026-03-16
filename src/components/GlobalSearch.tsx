@@ -65,17 +65,17 @@ export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChan
 
       // Assets (agents only)
       if (isAgent) {
-        promises.push(
-          supabase.from("assets")
+        fetchResults.push(async () => {
+          const { data } = await supabase.from("assets")
             .select("id, name, asset_tag, serial_number")
             .or(`name.ilike.${q},asset_tag.ilike.${q},serial_number.ilike.${q}`)
-            .limit(5)
-            .then(({ data }) => (data ?? []).map(a => ({
-              id: a.id, type: "asset" as const,
-              title: a.name, subtitle: a.asset_tag ?? a.serial_number ?? undefined,
-              url: `/agent/assets/${a.id}`,
-            })))
-        );
+            .limit(5);
+          return (data ?? []).map(a => ({
+            id: a.id, type: "asset" as const,
+            title: a.name, subtitle: a.asset_tag ?? a.serial_number ?? undefined,
+            url: `/agent/assets/${a.id}`,
+          }));
+        });
       }
 
       // KB articles
