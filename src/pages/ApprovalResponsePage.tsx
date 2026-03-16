@@ -126,13 +126,13 @@ export default function ApprovalResponsePage() {
       </div>
 
       {alreadyDecided && (
-        <div className={`rounded-lg p-4 flex items-center gap-3 ${
-          approval.status === "approved" ? "bg-green-50 border border-green-200" : "bg-red-50 border border-red-200"
+        <div className={`rounded-lg p-4 flex items-center gap-3 border ${
+          approval.status === "approved" ? "bg-accent/10 border-accent/30" : "bg-destructive/10 border-destructive/30"
         }`}>
           {approval.status === "approved" ? (
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <CheckCircle2 className="h-5 w-5 text-accent" />
           ) : (
-            <XCircle className="h-5 w-5 text-red-600" />
+            <XCircle className="h-5 w-5 text-destructive" />
           )}
           <div>
             <p className="text-sm font-medium capitalize">{approval.status}</p>
