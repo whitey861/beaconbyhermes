@@ -13,7 +13,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
-  Inbox, Plus, Search, Filter, Download, ChevronLeft, ChevronRight,
+  Inbox, Plus, Search, Filter, Download, ChevronLeft, ChevronRight, ShieldAlert,
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -28,8 +28,8 @@ const PRIORITY_COLORS: Record<string, string> = {
 const PAGE_SIZE = 25;
 
 export default function AgentRequestQueuePage() {
-  const { currentWorkspaceId, currentWorkspaceShortName } = useWorkspace();
-  const { user } = useAuth();
+  const { currentWorkspaceId, currentWorkspaceShortName, currentWorkspaceSlug } = useWorkspace();
+  const { user, agentWorkspaces } = useAuth();
   const navigate = useNavigate();
 
   const [requests, setRequests] = useState<any[]>([]);
@@ -42,6 +42,10 @@ export default function AgentRequestQueuePage() {
   const [page, setPage] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
 
+  const isHR = currentWorkspaceSlug === "hr";
+  const currentAgentWorkspace = agentWorkspaces.find(w => w.workspace_id === currentWorkspaceId);
+  const isTeamLeadOrAdmin = currentAgentWorkspace?.workspace_role === "team_lead" || currentAgentWorkspace?.workspace_role === "workspace_admin";
+
   useEffect(() => {
     if (!currentWorkspaceId) return;
     loadData();
@@ -51,7 +55,6 @@ export default function AgentRequestQueuePage() {
     if (!currentWorkspaceId) return;
     setLoading(true);
 
-    // Load statuses for this workspace
     const { data: wfs } = await supabase
       .from("request_workflows")
       .select("id")
@@ -67,14 +70,13 @@ export default function AgentRequestQueuePage() {
       if (sts) setStatuses(sts);
     }
 
-    // Load requests
     const { data } = await supabase
       .from("requests")
       .select(`
         id, request_number, title, priority, created_at, updated_at,
         assigned_to_id, itil_type, source, response_due_at, resolution_due_at,
         sla_response_breached, sla_resolution_breached, approval_status,
-        status_id,
+        is_sensitive, status_id,
         requester:requester_id(id, full_name, avatar_url),
         assigned_to:assigned_to_id(id, full_name, avatar_url),
         service:service_id(name, group_id, catalogue_groups:group_id(name)),
@@ -96,6 +98,7 @@ export default function AgentRequestQueuePage() {
     if (tab === "breached") result = result.filter(r => r.sla_response_breached || r.sla_resolution_breached);
     if (tab === "approval") result = result.filter(r => r.approval_status === "pending");
     if (tab === "recent") result = result.slice(0, 50);
+    if (tab === "sensitive") result = result.filter(r => r.is_sensitive);
 
     // Filters
     if (filterStatus !== "all") result = result.filter(r => r.workflow_statuses?.id === filterStatus);
@@ -120,7 +123,6 @@ export default function AgentRequestQueuePage() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">{currentWorkspaceShortName} Requests</h1>
         <Button size="sm" onClick={() => navigate("/agent/requests/new")}>
@@ -128,7 +130,6 @@ export default function AgentRequestQueuePage() {
         </Button>
       </div>
 
-      {/* Tabs */}
       <Tabs value={tab} onValueChange={v => { setTab(v); setPage(0); }}>
         <TabsList className="h-8">
           <TabsTrigger value="all" className="text-xs h-7">All</TabsTrigger>
@@ -137,10 +138,14 @@ export default function AgentRequestQueuePage() {
           <TabsTrigger value="breached" className="text-xs h-7">SLA Breached</TabsTrigger>
           <TabsTrigger value="approval" className="text-xs h-7">Awaiting Approval</TabsTrigger>
           <TabsTrigger value="recent" className="text-xs h-7">Recent</TabsTrigger>
+          {isHR && isTeamLeadOrAdmin && (
+            <TabsTrigger value="sensitive" className="text-xs h-7">
+              <ShieldAlert className="h-3 w-3 mr-1" /> Sensitive
+            </TabsTrigger>
+          )}
         </TabsList>
       </Tabs>
 
-      {/* Search + Filter Bar */}
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
@@ -160,24 +165,17 @@ export default function AgentRequestQueuePage() {
         </Button>
       </div>
 
-      {/* Filters */}
       {showFilters && (
         <div className="flex gap-3 flex-wrap">
           <Select value={filterStatus} onValueChange={v => { setFilterStatus(v); setPage(0); }}>
-            <SelectTrigger className="w-[160px] h-8 text-xs">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
+            <SelectTrigger className="w-[160px] h-8 text-xs"><SelectValue placeholder="Status" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Statuses</SelectItem>
-              {statuses.map(s => (
-                <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
-              ))}
+              {statuses.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={filterPriority} onValueChange={v => { setFilterPriority(v); setPage(0); }}>
-            <SelectTrigger className="w-[130px] h-8 text-xs">
-              <SelectValue placeholder="Priority" />
-            </SelectTrigger>
+            <SelectTrigger className="w-[130px] h-8 text-xs"><SelectValue placeholder="Priority" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Priorities</SelectItem>
               <SelectItem value="critical">Critical</SelectItem>
@@ -189,7 +187,6 @@ export default function AgentRequestQueuePage() {
         </div>
       )}
 
-      {/* Table */}
       <Card>
         <CardContent className="p-0">
           <Table>
@@ -236,7 +233,12 @@ export default function AgentRequestQueuePage() {
                       </Badge>
                     )}
                   </TableCell>
-                  <TableCell className="text-sm font-medium truncate max-w-[250px]">{r.title}</TableCell>
+                  <TableCell className="text-sm font-medium truncate max-w-[250px]">
+                    <span className="flex items-center gap-1.5">
+                      {r.is_sensitive && <ShieldAlert className="h-3.5 w-3.5 text-destructive shrink-0" />}
+                      {r.title}
+                    </span>
+                  </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1.5">
                       <Avatar className="h-5 w-5">
@@ -285,7 +287,6 @@ export default function AgentRequestQueuePage() {
         </CardContent>
       </Card>
 
-      {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
           <span className="text-xs text-muted-foreground">
