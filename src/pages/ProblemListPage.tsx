@@ -102,8 +102,8 @@ export default function ProblemListPage() {
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => <TableRow key={i}>{Array.from({ length: 7 }).map((_, j) => <TableCell key={j}><div className="h-4 bg-muted rounded animate-pulse" /></TableCell>)}</TableRow>)
               ) : filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={7} className="text-center py-8"><Inbox className="h-8 w-8 text-muted-foreground mx-auto mb-2" /><p className="text-sm text-muted-foreground">No problems found</p></TableCell></TableRow>
-              ) : filtered.map(p => (
+                <TableRow><TableCell colSpan={7} className="text-center py-8"><Bug className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" /><p className="text-sm text-muted-foreground">No problems found</p><p className="text-xs text-muted-foreground mt-1">That's a good thing!</p></TableCell></TableRow>
+              ) : paginate(filtered, page).map(p => (
                 <TableRow key={p.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/agent/problems/${p.id}`)}>
                   <TableCell className="font-mono text-xs text-muted-foreground">{p.problem_number}</TableCell>
                   <TableCell className="text-sm font-medium truncate max-w-[250px]">{p.title}</TableCell>
