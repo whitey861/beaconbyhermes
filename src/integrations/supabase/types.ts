@@ -1954,6 +1954,7 @@ export type Database = {
           is_closed: boolean | null
           is_initial: boolean | null
           is_resolved: boolean | null
+          label: string | null
           name: string
           requires_note: boolean | null
           slug: string
@@ -1968,6 +1969,7 @@ export type Database = {
           is_closed?: boolean | null
           is_initial?: boolean | null
           is_resolved?: boolean | null
+          label?: string | null
           name: string
           requires_note?: boolean | null
           slug: string
@@ -1982,6 +1984,7 @@ export type Database = {
           is_closed?: boolean | null
           is_initial?: boolean | null
           is_resolved?: boolean | null
+          label?: string | null
           name?: string
           requires_note?: boolean | null
           slug?: string
