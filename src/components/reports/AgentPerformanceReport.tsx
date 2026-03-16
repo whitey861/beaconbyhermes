@@ -21,7 +21,7 @@ export default function AgentPerformanceReport({ workspaceId, dateRange }: Props
 
     Promise.all([
       supabase.from("requests")
-        .select("id, assigned_to_id, resolved_at, created_at, sla_response_breached, sla_resolution_breached, csat_rating, assigned_to:assigned_to_id(full_name)")
+        .select("id, assigned_to_id, resolved_at, created_at, sla_response_breached, sla_resolution_breached, csat_rating, assigned_to:profiles!requests_assigned_to_id_fkey(full_name)")
         .eq("workspace_id", workspaceId)
         .gte("created_at", dateRange.from.toISOString())
         .lte("created_at", dateRange.to.toISOString())
