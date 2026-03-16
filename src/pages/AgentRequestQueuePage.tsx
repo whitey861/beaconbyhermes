@@ -13,7 +13,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
-  Inbox, Plus, Search, Filter, Download, ChevronLeft, ChevronRight, ShieldAlert,
+  Inbox, Plus, Search, Filter, ChevronLeft, ChevronRight, ShieldAlert, Lock,
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -26,6 +26,20 @@ const PRIORITY_COLORS: Record<string, string> = {
 };
 
 const PAGE_SIZE = 25;
+
+function getPayPeriod(): { start: string; end: string } {
+  const cycleStart = new Date("2024-01-08");
+  const now = new Date();
+  const diffMs = now.getTime() - cycleStart.getTime();
+  const daysDiff = Math.floor(diffMs / 86400000);
+  const periodsElapsed = Math.floor(daysDiff / 14);
+  const currentStart = new Date(cycleStart.getTime() + periodsElapsed * 14 * 86400000);
+  const currentEnd = new Date(currentStart.getTime() + 13 * 86400000);
+  return {
+    start: currentStart.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }),
+    end: currentEnd.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }),
+  };
+}
 
 export default function AgentRequestQueuePage() {
   const { currentWorkspaceId, currentWorkspaceShortName, currentWorkspaceSlug } = useWorkspace();
@@ -43,6 +57,7 @@ export default function AgentRequestQueuePage() {
   const [showFilters, setShowFilters] = useState(false);
 
   const isHR = currentWorkspaceSlug === "hr";
+  const isPayroll = currentWorkspaceSlug === "payroll";
   const currentAgentWorkspace = agentWorkspaces.find(w => w.workspace_id === currentWorkspaceId);
   const isTeamLeadOrAdmin = currentAgentWorkspace?.workspace_role === "team_lead" || currentAgentWorkspace?.workspace_role === "workspace_admin";
 
@@ -55,35 +70,24 @@ export default function AgentRequestQueuePage() {
     if (!currentWorkspaceId) return;
     setLoading(true);
 
-    const { data: wfs } = await supabase
-      .from("request_workflows")
-      .select("id")
-      .eq("workspace_id", currentWorkspaceId);
-    
+    const { data: wfs } = await supabase.from("request_workflows").select("id").eq("workspace_id", currentWorkspaceId);
     if (wfs && wfs.length > 0) {
-      const wfIds = wfs.map(w => w.id);
-      const { data: sts } = await supabase
-        .from("workflow_statuses")
+      const { data: sts } = await supabase.from("workflow_statuses")
         .select("id, name, slug, colour, is_closed, is_resolved, is_cancelled")
-        .in("workflow_id", wfIds)
-        .order("sort_order");
+        .in("workflow_id", wfs.map(w => w.id)).order("sort_order");
       if (sts) setStatuses(sts);
     }
 
-    const { data } = await supabase
-      .from("requests")
-      .select(`
-        id, request_number, title, priority, created_at, updated_at,
-        assigned_to_id, itil_type, source, response_due_at, resolution_due_at,
-        sla_response_breached, sla_resolution_breached, approval_status,
-        is_sensitive, status_id,
-        requester:requester_id(id, full_name, avatar_url),
-        assigned_to:assigned_to_id(id, full_name, avatar_url),
-        service:service_id(name, group_id, catalogue_groups:group_id(name)),
-        workflow_statuses:status_id(id, name, slug, colour, is_closed, is_cancelled)
-      `)
-      .eq("workspace_id", currentWorkspaceId)
-      .order("created_at", { ascending: false });
+    const { data } = await supabase.from("requests").select(`
+      id, request_number, title, priority, created_at, updated_at,
+      assigned_to_id, itil_type, source, response_due_at, resolution_due_at,
+      sla_response_breached, sla_resolution_breached, approval_status,
+      is_sensitive, is_confidential, status_id,
+      requester:requester_id(id, full_name, avatar_url),
+      assigned_to:assigned_to_id(id, full_name, avatar_url),
+      service:service_id(name, group_id, catalogue_groups:group_id(name)),
+      workflow_statuses:status_id(id, name, slug, colour, is_closed, is_cancelled)
+    `).eq("workspace_id", currentWorkspaceId).order("created_at", { ascending: false });
 
     if (data) setRequests(data);
     setLoading(false);
@@ -91,44 +95,39 @@ export default function AgentRequestQueuePage() {
 
   const filtered = useMemo(() => {
     let result = requests;
-
-    // Tab filter
     if (tab === "mine") result = result.filter(r => r.assigned_to_id === user?.id);
     if (tab === "unassigned") result = result.filter(r => !r.assigned_to_id);
     if (tab === "breached") result = result.filter(r => r.sla_response_breached || r.sla_resolution_breached);
     if (tab === "approval") result = result.filter(r => r.approval_status === "pending");
     if (tab === "recent") result = result.slice(0, 50);
     if (tab === "sensitive") result = result.filter(r => r.is_sensitive);
-
-    // Filters
     if (filterStatus !== "all") result = result.filter(r => r.workflow_statuses?.id === filterStatus);
     if (filterPriority !== "all") result = result.filter(r => r.priority === filterPriority);
     if (search) {
       const s = search.toLowerCase();
-      result = result.filter(r =>
-        r.title?.toLowerCase().includes(s) ||
-        r.request_number?.toLowerCase().includes(s) ||
-        r.requester?.full_name?.toLowerCase().includes(s)
-      );
+      result = result.filter(r => r.title?.toLowerCase().includes(s) || r.request_number?.toLowerCase().includes(s) || r.requester?.full_name?.toLowerCase().includes(s));
     }
-
     return result;
   }, [requests, tab, filterStatus, filterPriority, search, user]);
 
   const paged = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
-
-  const initials = (name: string | undefined) =>
-    name?.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2) ?? "?";
+  const initials = (name: string | undefined) => name?.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2) ?? "?";
+  const payPeriod = isPayroll ? getPayPeriod() : null;
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">{currentWorkspaceShortName} Requests</h1>
-        <Button size="sm" onClick={() => navigate("/agent/requests/new")}>
-          <Plus className="h-4 w-4 mr-1" /> New Request
-        </Button>
+        <Button size="sm" onClick={() => navigate("/agent/requests/new")}><Plus className="h-4 w-4 mr-1" /> New Request</Button>
       </div>
+
+      {isPayroll && payPeriod && (
+        <div className="bg-primary/5 border border-primary/20 rounded-lg px-4 py-2.5 flex items-center gap-2">
+          <span className="text-xs font-medium text-primary">Current Pay Period:</span>
+          <span className="text-xs">{payPeriod.start} — {payPeriod.end}</span>
+        </div>
+      )}
 
       <Tabs value={tab} onValueChange={v => { setTab(v); setPage(0); }}>
         <TabsList className="h-8">
@@ -139,9 +138,7 @@ export default function AgentRequestQueuePage() {
           <TabsTrigger value="approval" className="text-xs h-7">Awaiting Approval</TabsTrigger>
           <TabsTrigger value="recent" className="text-xs h-7">Recent</TabsTrigger>
           {isHR && isTeamLeadOrAdmin && (
-            <TabsTrigger value="sensitive" className="text-xs h-7">
-              <ShieldAlert className="h-3 w-3 mr-1" /> Sensitive
-            </TabsTrigger>
+            <TabsTrigger value="sensitive" className="text-xs h-7"><ShieldAlert className="h-3 w-3 mr-1" /> Sensitive</TabsTrigger>
           )}
         </TabsList>
       </Tabs>
@@ -149,18 +146,9 @@ export default function AgentRequestQueuePage() {
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <Input
-            placeholder="Search requests..."
-            value={search}
-            onChange={e => { setSearch(e.target.value); setPage(0); }}
-            className="pl-8 h-8 text-sm"
-          />
+          <Input placeholder="Search requests..." value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} className="pl-8 h-8 text-sm" />
         </div>
-        <Button
-          variant={showFilters ? "secondary" : "outline"}
-          size="sm"
-          onClick={() => setShowFilters(!showFilters)}
-        >
+        <Button variant={showFilters ? "secondary" : "outline"} size="sm" onClick={() => setShowFilters(!showFilters)}>
           <Filter className="h-3.5 w-3.5 mr-1" /> Filters
         </Button>
       </div>
@@ -204,46 +192,31 @@ export default function AgentRequestQueuePage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {loading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <TableRow key={i}>
-                    {Array.from({ length: 9 }).map((_, j) => (
-                      <TableCell key={j}><div className="h-4 bg-muted rounded animate-pulse" /></TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              ) : paged.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8">
-                    <Inbox className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground">No requests found</p>
-                  </TableCell>
-                </TableRow>
+              {loading ? Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>{Array.from({ length: 9 }).map((_, j) => (
+                  <TableCell key={j}><div className="h-4 bg-muted rounded animate-pulse" /></TableCell>
+                ))}</TableRow>
+              )) : paged.length === 0 ? (
+                <TableRow><TableCell colSpan={9} className="text-center py-8">
+                  <Inbox className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">No requests found</p>
+                </TableCell></TableRow>
               ) : paged.map(r => (
-                <TableRow
-                  key={r.id}
-                  className="cursor-pointer hover:bg-muted/50"
-                  onClick={() => navigate(`/agent/requests/${r.id}`)}
-                >
+                <TableRow key={r.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/agent/requests/${r.id}`)}>
                   <TableCell className="font-mono text-xs text-muted-foreground">
                     {r.request_number}
-                    {r.itil_type && (
-                      <Badge variant="outline" className="ml-1 text-[10px] px-1">
-                        {r.itil_type === "incident" ? "INC" : "SR"}
-                      </Badge>
-                    )}
+                    {r.itil_type && <Badge variant="outline" className="ml-1 text-[10px] px-1">{r.itil_type === "incident" ? "INC" : "SR"}</Badge>}
                   </TableCell>
                   <TableCell className="text-sm font-medium truncate max-w-[250px]">
                     <span className="flex items-center gap-1.5">
                       {r.is_sensitive && <ShieldAlert className="h-3.5 w-3.5 text-destructive shrink-0" />}
+                      {r.is_confidential && <Lock className="h-3.5 w-3.5 text-warning shrink-0" />}
                       {r.title}
                     </span>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1.5">
-                      <Avatar className="h-5 w-5">
-                        <AvatarFallback className="text-[9px] bg-muted">{initials(r.requester?.full_name)}</AvatarFallback>
-                      </Avatar>
+                      <Avatar className="h-5 w-5"><AvatarFallback className="text-[9px] bg-muted">{initials(r.requester?.full_name)}</AvatarFallback></Avatar>
                       <span className="text-xs truncate">{r.requester?.full_name}</span>
                     </div>
                   </TableCell>
@@ -251,35 +224,19 @@ export default function AgentRequestQueuePage() {
                   <TableCell>
                     {r.assigned_to ? (
                       <div className="flex items-center gap-1.5">
-                        <Avatar className="h-5 w-5">
-                          <AvatarFallback className="text-[9px] bg-muted">{initials(r.assigned_to?.full_name)}</AvatarFallback>
-                        </Avatar>
+                        <Avatar className="h-5 w-5"><AvatarFallback className="text-[9px] bg-muted">{initials(r.assigned_to?.full_name)}</AvatarFallback></Avatar>
                         <span className="text-xs truncate">{r.assigned_to?.full_name}</span>
                       </div>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    )}
+                    ) : <span className="text-xs text-muted-foreground">—</span>}
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant="secondary"
-                      className="text-[10px] px-1.5"
-                      style={{ backgroundColor: `${r.workflow_statuses?.colour}20`, color: r.workflow_statuses?.colour }}
-                    >
+                    <Badge variant="secondary" className="text-[10px] px-1.5" style={{ backgroundColor: `${r.workflow_statuses?.colour}20`, color: r.workflow_statuses?.colour }}>
                       {r.workflow_statuses?.name}
                     </Badge>
                   </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={`text-[10px] px-1.5 ${PRIORITY_COLORS[r.priority]}`}>
-                      {r.priority}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <SLAProgressBar createdAt={r.created_at} dueAt={r.resolution_due_at} compact />
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">
-                    {new Date(r.updated_at).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}
-                  </TableCell>
+                  <TableCell><Badge variant="secondary" className={`text-[10px] px-1.5 ${PRIORITY_COLORS[r.priority]}`}>{r.priority}</Badge></TableCell>
+                  <TableCell><SLAProgressBar createdAt={r.created_at} dueAt={r.resolution_due_at} compact /></TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{new Date(r.updated_at).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -289,16 +246,10 @@ export default function AgentRequestQueuePage() {
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">
-            Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filtered.length)} of {filtered.length}
-          </span>
+          <span className="text-xs text-muted-foreground">Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filtered.length)} of {filtered.length}</span>
           <div className="flex gap-1">
-            <Button variant="outline" size="icon" className="h-7 w-7" disabled={page === 0} onClick={() => setPage(p => p - 1)}>
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </Button>
-            <Button variant="outline" size="icon" className="h-7 w-7" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Button>
+            <Button variant="outline" size="icon" className="h-7 w-7" disabled={page === 0} onClick={() => setPage(p => p - 1)}><ChevronLeft className="h-3.5 w-3.5" /></Button>
+            <Button variant="outline" size="icon" className="h-7 w-7" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}><ChevronRight className="h-3.5 w-3.5" /></Button>
           </div>
         </div>
       )}
