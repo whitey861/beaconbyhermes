@@ -195,6 +195,14 @@ export default function ChangeDetailPage() {
             </Card>
           ))}
 
+          {/* Internal Notes */}
+          <AgentNotesSection
+            notes={changeNotes}
+            entityType="change"
+            entityId={id!}
+            onNoteAdded={loadData}
+          />
+
           {/* Linked Requests */}
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm">Linked Requests</CardTitle></CardHeader>

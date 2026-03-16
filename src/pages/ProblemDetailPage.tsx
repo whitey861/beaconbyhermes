@@ -163,6 +163,15 @@ export default function ProblemDetailPage() {
           ))}
         </div>
 
+          {/* Internal Notes */}
+          <AgentNotesSection
+            notes={problemNotes}
+            entityType="problem"
+            entityId={id!}
+            onNoteAdded={loadData}
+          />
+        </div>
+
         {/* RIGHT */}
         <div className="space-y-4">
           <Card>
