@@ -247,6 +247,11 @@ export default function AgentRequestDetailPage() {
         }}>
           {request.request_number}
         </Badge>
+        {request.is_sensitive && (
+          <Badge variant="destructive" className="text-[10px] px-1.5">
+            <ShieldAlert className="h-3 w-3 mr-0.5" /> Sensitive
+          </Badge>
+        )}
         <h1 className="text-lg font-semibold flex-1 truncate">{request.title}</h1>
       </div>
 
