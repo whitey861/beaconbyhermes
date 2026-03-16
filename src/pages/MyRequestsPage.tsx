@@ -11,7 +11,6 @@ import { Search, Inbox, CheckCircle2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { PaginationControls, paginate, PAGE_SIZE } from "@/components/PaginationControls";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDistanceToNow } from "date-fns";
 
 interface RequestRow {
   id: string;
