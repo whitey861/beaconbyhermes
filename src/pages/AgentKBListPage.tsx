@@ -142,8 +142,8 @@ export default function AgentKBListPage() {
               {loading ? Array.from({ length: 3 }).map((_, i) => (
                 <TableRow key={i}>{Array.from({ length: 6 }).map((_, j) => <TableCell key={j}><div className="h-4 bg-muted rounded animate-pulse" /></TableCell>)}</TableRow>
               )) : filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-8 text-sm text-muted-foreground">No articles found</TableCell></TableRow>
-              ) : filtered.map(a => (
+                <TableRow><TableCell colSpan={6} className="text-center py-8"><BookOpen className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" /><p className="text-sm text-muted-foreground">No articles yet</p><p className="text-xs text-muted-foreground mt-1">Create your first article to build your knowledge base.</p></TableCell></TableRow>
+              ) : paginate(filtered, page).map(a => (
                 <TableRow key={a.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/agent/kb/${a.id}`)}>
                   <TableCell className="text-sm font-medium truncate max-w-[250px]">{a.title}</TableCell>
                   <TableCell className="text-xs text-muted-foreground">{a.category?.name ?? "—"}</TableCell>
