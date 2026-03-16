@@ -138,7 +138,7 @@ export default function MyRequestsPage() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 space-y-3">
-          <Inbox className="h-10 w-10 mx-auto text-muted-foreground/40" />
+          <CheckCircle2 className="h-10 w-10 mx-auto text-accent/50" />
           <p className="text-sm text-muted-foreground">
             {requests.length === 0 ? "You haven't submitted any requests yet." : "No requests match your filters."}
           </p>
