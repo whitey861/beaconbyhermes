@@ -758,6 +758,48 @@ export type Database = {
           },
         ]
       }
+      itil_change_notes: {
+        Row: {
+          author_id: string
+          body: string
+          change_id: string
+          created_at: string | null
+          id: string
+          updated_at: string | null
+        }
+        Insert: {
+          author_id: string
+          body: string
+          change_id: string
+          created_at?: string | null
+          id?: string
+          updated_at?: string | null
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          change_id?: string
+          created_at?: string | null
+          id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itil_change_notes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itil_change_notes_change_id_fkey"
+            columns: ["change_id"]
+            isOneToOne: false
+            referencedRelation: "itil_changes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       itil_changes: {
         Row: {
           actual_end: string | null
@@ -867,6 +909,48 @@ export type Database = {
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      itil_problem_notes: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string | null
+          id: string
+          problem_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string | null
+          id?: string
+          problem_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string | null
+          id?: string
+          problem_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itil_problem_notes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itil_problem_notes_problem_id_fkey"
+            columns: ["problem_id"]
+            isOneToOne: false
+            referencedRelation: "itil_problems"
             referencedColumns: ["id"]
           },
         ]
