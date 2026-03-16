@@ -149,62 +149,64 @@ export default function MyRequestsPage() {
           )}
         </div>
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            {/* Header */}
-            <div className="grid grid-cols-[120px_1fr_80px_100px_80px_100px] gap-2 px-4 py-2 border-b bg-muted/30 text-2xs font-medium text-muted-foreground uppercase tracking-wider">
-              <span>Number</span>
-              <span>Title</span>
-              <span>Dept</span>
-              <span>Status</span>
-              <span>Priority</span>
-              <span>Updated</span>
-            </div>
-            <div className="divide-y">
-              {paginate(filtered, page).map(req => {
-                const ws = wsMap[req.workspace_id];
-                const status = req.workflow_statuses as any;
-                return (
-                  <button
-                    key={req.id}
-                    className="w-full grid grid-cols-[120px_1fr_80px_100px_80px_100px] gap-2 px-4 py-2.5 hover:bg-muted/30 transition-colors text-left items-center"
-                    onClick={() => navigate(`/portal/requests/${req.id}`)}
-                  >
-                    <Badge
-                      variant="secondary"
-                      className="text-2xs font-mono w-fit"
-                      style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}
+        <>
+          <Card>
+            <CardContent className="p-0">
+              {/* Header */}
+              <div className="grid grid-cols-[120px_1fr_80px_100px_80px_100px] gap-2 px-4 py-2 border-b bg-muted/30 text-2xs font-medium text-muted-foreground uppercase tracking-wider">
+                <span>Number</span>
+                <span>Title</span>
+                <span>Dept</span>
+                <span>Status</span>
+                <span>Priority</span>
+                <span>Updated</span>
+              </div>
+              <div className="divide-y">
+                {paginate(filtered, page).map(req => {
+                  const ws = wsMap[req.workspace_id];
+                  const status = req.workflow_statuses as any;
+                  return (
+                    <button
+                      key={req.id}
+                      className="w-full grid grid-cols-[120px_1fr_80px_100px_80px_100px] gap-2 px-4 py-2.5 hover:bg-muted/30 transition-colors text-left items-center"
+                      onClick={() => navigate(`/portal/requests/${req.id}`)}
                     >
-                      {req.request_number}
-                    </Badge>
-                    <span className="text-sm truncate">{req.title}</span>
-                    <span className="text-xs text-muted-foreground">{ws?.short_name}</span>
-                    {status && (
                       <Badge
-                        variant="outline"
-                        className="text-2xs w-fit"
-                        style={{ color: status.colour, borderColor: `${status.colour}40` }}
+                        variant="secondary"
+                        className="text-2xs font-mono w-fit"
+                        style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}
                       >
-                        {status.name}
+                        {req.request_number}
                       </Badge>
-                    )}
-                    <Badge
-                      variant="secondary"
-                      className="text-2xs capitalize w-fit"
-                      style={{ color: PRIORITY_COLOURS[req.priority] }}
-                    >
-                      {req.priority}
-                    </Badge>
-                    <span className="text-2xs text-muted-foreground">
-                      {req.updated_at && formatDistanceToNow(new Date(req.updated_at), { addSuffix: true })}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-        <PaginationControls page={page} totalItems={filtered.length} onPageChange={setPage} />
+                      <span className="text-sm truncate">{req.title}</span>
+                      <span className="text-xs text-muted-foreground">{ws?.short_name}</span>
+                      {status && (
+                        <Badge
+                          variant="outline"
+                          className="text-2xs w-fit"
+                          style={{ color: status.colour, borderColor: `${status.colour}40` }}
+                        >
+                          {status.name}
+                        </Badge>
+                      )}
+                      <Badge
+                        variant="secondary"
+                        className="text-2xs capitalize w-fit"
+                        style={{ color: PRIORITY_COLOURS[req.priority] }}
+                      >
+                        {req.priority}
+                      </Badge>
+                      <span className="text-2xs text-muted-foreground">
+                        {req.updated_at && formatDistanceToNow(new Date(req.updated_at), { addSuffix: true })}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+          <PaginationControls page={page} totalItems={filtered.length} onPageChange={setPage} />
+        </>
       )}
     </div>
   );
