@@ -17,6 +17,16 @@ import AgentDashboardPage from "@/pages/AgentDashboardPage";
 import AgentRequestQueuePage from "@/pages/AgentRequestQueuePage";
 import AgentRequestDetailPage from "@/pages/AgentRequestDetailPage";
 import AgentCreateRequestPage from "@/pages/AgentCreateRequestPage";
+import ChangeListPage from "@/pages/ChangeListPage";
+import ChangeDetailPage from "@/pages/ChangeDetailPage";
+import ChangeCreatePage from "@/pages/ChangeCreatePage";
+import ChangeCalendarPage from "@/pages/ChangeCalendarPage";
+import ProblemListPage from "@/pages/ProblemListPage";
+import ProblemDetailPage from "@/pages/ProblemDetailPage";
+import ProblemCreatePage from "@/pages/ProblemCreatePage";
+import AssetListPage from "@/pages/AssetListPage";
+import AssetDetailPage from "@/pages/AssetDetailPage";
+import AssetCreatePage from "@/pages/AssetCreatePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import NotFound from "@/pages/NotFound";
 
@@ -56,10 +66,17 @@ function ProtectedRoutes() {
           <Route path="/agent/requests" element={<AgentRequestQueuePage />} />
           <Route path="/agent/requests/new" element={<AgentCreateRequestPage />} />
           <Route path="/agent/requests/:id" element={<AgentRequestDetailPage />} />
+          <Route path="/agent/changes" element={<ChangeListPage />} />
+          <Route path="/agent/changes/new" element={<ChangeCreatePage />} />
+          <Route path="/agent/changes/calendar" element={<ChangeCalendarPage />} />
+          <Route path="/agent/changes/:id" element={<ChangeDetailPage />} />
+          <Route path="/agent/problems" element={<ProblemListPage />} />
+          <Route path="/agent/problems/new" element={<ProblemCreatePage />} />
+          <Route path="/agent/problems/:id" element={<ProblemDetailPage />} />
+          <Route path="/agent/assets" element={<AssetListPage />} />
+          <Route path="/agent/assets/new" element={<AssetCreatePage />} />
+          <Route path="/agent/assets/:id" element={<AssetDetailPage />} />
           <Route path="/agent/incidents" element={<PlaceholderPage />} />
-          <Route path="/agent/changes" element={<PlaceholderPage />} />
-          <Route path="/agent/problems" element={<PlaceholderPage />} />
-          <Route path="/agent/assets" element={<PlaceholderPage />} />
           <Route path="/agent/reports" element={<PlaceholderPage />} />
           <Route path="/admin" element={<PlaceholderPage />} />
           <Route path="/platform-admin" element={<PlaceholderPage />} />
