@@ -26,6 +26,7 @@ export default function ProblemListPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     if (!currentWorkspaceId) return;
