@@ -37,6 +37,8 @@ import AutomationRulesPage from "@/pages/AutomationRulesPage";
 import CannedResponsesPage from "@/pages/CannedResponsesPage";
 import NotificationsPage from "@/pages/NotificationsPage";
 import NotificationPreferencesPage from "@/pages/NotificationPreferencesPage";
+import ReportsPage from "@/pages/ReportsPage";
+import ExecutiveDashboardPage from "@/pages/ExecutiveDashboardPage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import NotFound from "@/pages/NotFound";
 
