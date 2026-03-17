@@ -156,6 +156,10 @@ export default function UserManagementTab() {
                       ))}
                     </td>
                     <td className="text-center">
+                      <Switch checked={u.reporting_access ?? false} onCheckedChange={() => toggleReportingAccess(u)} className="scale-75" />
+                      {u.reporting_access && <Badge variant="outline" className="text-[8px] ml-0.5" style={{ color: "#D97706", borderColor: "#D97706" }}>Reporting</Badge>}
+                    </td>
+                    <td className="text-center">
                       <Switch checked={u.is_active ?? true} onCheckedChange={() => toggleActive(u)} className="scale-75" />
                     </td>
                     <td className="text-right">
