@@ -302,18 +302,20 @@ export default function PortalPage() {
               <Card
                 key={ws.id}
                 className="cursor-pointer hover:shadow-md transition-all border group"
-                style={{ borderTopColor: ws.colour, borderTopWidth: 3 }}
+                style={{ borderLeftColor: ws.colour, borderLeftWidth: 4 }}
                 onClick={() => navigate(`/portal/${ws.slug}`)}
               >
-                <CardContent className="p-4 text-center">
+                <CardContent className="p-3 md:p-4 flex items-center gap-3 md:flex-col md:text-center">
                   <div
-                    className="h-10 w-10 rounded-lg flex items-center justify-center mx-auto mb-2 transition-transform group-hover:scale-110"
+                    className="h-8 w-8 md:h-10 md:w-10 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 md:mx-auto md:mb-1"
                     style={{ backgroundColor: `${ws.colour}12` }}
                   >
-                    <Icon className="h-5 w-5" style={{ color: ws.colour }} />
+                    <Icon className="h-4 w-4 md:h-5 md:w-5" style={{ color: ws.colour }} />
                   </div>
-                  <p className="text-sm font-medium">{ws.short_name}</p>
-                  <p className="text-2xs text-muted-foreground mt-0.5 line-clamp-2">{ws.name}</p>
+                  <div className="min-w-0 md:w-full">
+                    <p className="text-sm font-medium truncate">{ws.short_name}</p>
+                    <p className="text-2xs text-muted-foreground line-clamp-1 md:line-clamp-2 md:mt-0.5">{ws.name}</p>
+                  </div>
                 </CardContent>
               </Card>
             );
