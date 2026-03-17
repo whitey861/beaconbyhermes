@@ -117,10 +117,30 @@ export default function HelpArticlePage() {
         <ArrowLeft className="h-4 w-4" /> Back to {article.help_sections?.title || "Section"}
       </Button>
 
+      {/* Mobile TOC disclosure */}
+      {headings.length > 0 && (
+        <details className="md:hidden mb-4 border rounded-lg">
+          <summary className="px-3 py-2.5 text-sm font-medium cursor-pointer min-h-[44px] flex items-center">
+            Jump to section
+          </summary>
+          <nav className="px-3 pb-3 space-y-1 border-t pt-2">
+            {headings.map((h, i) => (
+              <a
+                key={i}
+                href={`#${h}`}
+                className="block text-sm text-muted-foreground hover:text-foreground transition-colors py-1.5 min-h-[44px] flex items-center"
+              >
+                {h}
+              </a>
+            ))}
+          </nav>
+        </details>
+      )}
+
       <div className="flex gap-8">
         {/* Main Content */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4 flex-wrap">
             <Clock className="h-3.5 w-3.5" />
             <span>{readingTime} min read</span>
             <span>·</span>
@@ -128,8 +148,8 @@ export default function HelpArticlePage() {
             <span>{article.views || 0} views</span>
             {article.last_reviewed_at && (
               <>
-                <span>·</span>
-                <span>Reviewed {new Date(article.last_reviewed_at).toLocaleDateString()}</span>
+                <span className="hidden md:inline">·</span>
+                <span className="hidden md:inline">Reviewed {new Date(article.last_reviewed_at).toLocaleDateString()}</span>
               </>
             )}
           </div>
@@ -141,7 +161,7 @@ export default function HelpArticlePage() {
           )}
 
           <div
-            className="prose prose-sm max-w-none"
+            className="prose prose-sm max-w-none [&_table]:block [&_table]:overflow-x-auto [&_img]:w-full [&_img]:rounded-lg [&_img]:border"
             dangerouslySetInnerHTML={{ __html: renderedContent }}
           />
 
@@ -155,7 +175,7 @@ export default function HelpArticlePage() {
                   size="sm"
                   onClick={() => handleFeedback("up")}
                   disabled={!!feedback}
-                  className="gap-1"
+                  className="gap-1 min-h-[44px] min-w-[80px] md:min-h-0 md:min-w-0"
                 >
                   <ThumbsUp className="h-4 w-4" /> Yes
                 </Button>
@@ -164,7 +184,7 @@ export default function HelpArticlePage() {
                   size="sm"
                   onClick={() => handleFeedback("down")}
                   disabled={!!feedback}
-                  className="gap-1"
+                  className="gap-1 min-h-[44px] min-w-[80px] md:min-h-0 md:min-w-0"
                 >
                   <ThumbsDown className="h-4 w-4" /> No
                 </Button>
@@ -177,7 +197,7 @@ export default function HelpArticlePage() {
                     onChange={(e) => setFeedbackText(e.target.value)}
                     rows={2}
                   />
-                  <Button size="sm" variant="secondary" onClick={() => toast.success("Feedback submitted")}>
+                  <Button size="sm" variant="secondary" className="w-full md:w-auto" onClick={() => toast.success("Feedback submitted")}>
                     Submit feedback
                   </Button>
                 </div>
