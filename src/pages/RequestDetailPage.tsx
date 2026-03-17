@@ -195,7 +195,7 @@ export default function RequestDetailPage() {
 
       {/* SLA info */}
       {(request.response_due_at || request.resolution_due_at) && (
-        <div className="flex gap-4 text-xs">
+        <div className="flex flex-col md:flex-row gap-2 md:gap-4 text-xs">
           {request.response_due_at && (
             <div className="flex items-center gap-1">
               <Clock className="h-3 w-3 text-muted-foreground" />
