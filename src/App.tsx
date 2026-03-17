@@ -103,6 +103,7 @@ function ProtectedRoutes() {
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/profile/notifications" element={<NotificationPreferencesPage />} />
           <Route path="/agent/reports" element={<ReportsPage />} />
+          <Route path="/director-reports" element={<DirectorReportsPage />} />
           <Route path="/reports/executive" element={<ExecutiveDashboardPage />} />
           <Route path="/agent/incidents" element={<PlaceholderPage />} />
           <Route path="/agent/admin" element={<WorkspaceAdminPage />} />

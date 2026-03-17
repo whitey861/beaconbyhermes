@@ -221,6 +221,33 @@ export function AppSidebar() {
           </>
         )}
 
+        {hasReportingAccess && (
+          <>
+            <Separator className="bg-sidebar-border mx-3" />
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-sidebar-foreground/50 text-2xs uppercase tracking-wider">
+                Executive
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild>
+                      <NavLink
+                        to="/director-reports"
+                        className="text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                        activeClassName="bg-sidebar-accent text-sidebar-foreground font-medium"
+                      >
+                        <TrendingUp className="h-4 w-4" style={{ color: "#D97706" }} />
+                        {!collapsed && <span style={{ color: "#D97706" }}>Director Reports</span>}
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        )}
+
         {isSuperAdmin && (
           <>
             <Separator className="bg-sidebar-border mx-3" />
