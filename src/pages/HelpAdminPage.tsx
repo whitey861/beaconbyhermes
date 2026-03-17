@@ -341,10 +341,10 @@ function SearchAnalyticsTab() {
     if (l.clicked_article_id) acc[q].clicks++;
     if (l.results_count === 0) acc[q].zeroResults++;
     return acc;
-  }, {});
+  }, {} as Record<string, { count: number; clicks: number; zeroResults: number }>);
 
   const sorted = Object.entries(queryStats)
-    .map(([query, stats]) => ({ query, ...stats }))
+    .map(([query, stats]: [string, { count: number; clicks: number; zeroResults: number }]) => ({ query, ...stats }))
     .sort((a, b) => b.count - a.count)
     .slice(0, 30);
 
