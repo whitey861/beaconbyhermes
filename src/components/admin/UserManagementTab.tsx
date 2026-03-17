@@ -140,6 +140,7 @@ export default function UserManagementTab() {
                 <th className="text-left text-xs font-medium text-muted-foreground">Email</th>
                 <th className="text-left text-xs font-medium text-muted-foreground">Role</th>
                 <th className="text-left text-xs font-medium text-muted-foreground">Workspaces</th>
+                <th className="text-center text-xs font-medium text-muted-foreground">Reporting</th>
                 <th className="text-center text-xs font-medium text-muted-foreground">Active</th>
                 <th className="text-right text-xs font-medium text-muted-foreground">Actions</th>
               </tr></thead>
