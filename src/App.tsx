@@ -47,6 +47,8 @@ import PlaceholderPage from "@/pages/PlaceholderPage";
 import HelpCentrePage from "@/pages/HelpCentrePage";
 import HelpSectionPage from "@/pages/HelpSectionPage";
 import HelpArticlePage from "@/pages/HelpArticlePage";
+import HelpManualPage from "@/pages/HelpManualPage";
+import HelpAdminPage from "@/pages/HelpAdminPage";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -113,8 +115,10 @@ function ProtectedRoutes() {
           <Route path="/platform-admin" element={<PlatformAdminPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/help" element={<HelpCentrePage />} />
+          <Route path="/help/manuals/:slug" element={<HelpManualPage />} />
           <Route path="/help/:sectionSlug" element={<HelpSectionPage />} />
           <Route path="/help/:sectionSlug/:articleSlug" element={<HelpArticlePage />} />
+          <Route path="/admin/help" element={<HelpAdminPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </AppLayout>

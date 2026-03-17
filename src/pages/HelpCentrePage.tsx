@@ -17,7 +17,7 @@ function getAudienceForProfile(profile: any): string[] {
 }
 
 export default function HelpCentrePage() {
-  const { profile } = useAuth();
+  const { profile, agentWorkspaces } = useAuth();
   const navigate = useNavigate();
   const [sections, setSections] = useState<any[]>([]);
   const [articles, setArticles] = useState<any[]>([]);
@@ -206,11 +206,20 @@ export default function HelpCentrePage() {
       {/* Manual Download Banner */}
       <div className="rounded-lg p-6 text-center" style={{ backgroundColor: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" }}>
         <h2 className="text-lg font-semibold mb-1">New to ServiceHub?</h2>
-        <p className="text-sm opacity-90 mb-3">Download your comprehensive guide to get started quickly.</p>
-        <p className="text-xs opacity-70">Downloadable manuals coming soon in Part 2</p>
+        <p className="text-sm opacity-90 mb-4">Download your comprehensive guide to get started quickly.</p>
+        <div className="flex flex-wrap gap-2 justify-center">
+          <button onClick={() => window.open("/help/manuals/staff", "_blank")} className="px-4 py-2 rounded-md text-sm font-medium bg-white/20 hover:bg-white/30 transition-colors">📘 Staff Guide</button>
+          {(profile?.platform_role === "super_admin" || agentWorkspaces.length > 0) && (
+            <button onClick={() => window.open("/help/manuals/agent", "_blank")} className="px-4 py-2 rounded-md text-sm font-medium bg-white/20 hover:bg-white/30 transition-colors">📗 Agent Guide</button>
+          )}
+          {(profile?.platform_role === "super_admin" || agentWorkspaces.some((w: any) => w.workspace_role === "workspace_admin")) && (
+            <button onClick={() => window.open("/help/manuals/workspace-admin", "_blank")} className="px-4 py-2 rounded-md text-sm font-medium bg-white/20 hover:bg-white/30 transition-colors">📙 Admin Guide</button>
+          )}
+          {profile?.platform_role === "super_admin" && (
+            <button onClick={() => window.open("/help/manuals/platform-admin", "_blank")} className="px-4 py-2 rounded-md text-sm font-medium bg-white/20 hover:bg-white/30 transition-colors">📕 Platform Admin Guide</button>
+          )}
+        </div>
       </div>
-
-      {/* Recent Updates */}
       {recentArticles.length > 0 && (
         <div>
           <h2 className="text-lg font-semibold mb-3">Recently Updated Articles</h2>

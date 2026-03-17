@@ -1,14 +1,12 @@
 import { Search, HelpCircle } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/NotificationBell";
 
-export function AppHeader({ onSearchOpen }: { onSearchOpen?: () => void }) {
+export function AppHeader({ onSearchOpen, onHelpToggle }: { onSearchOpen?: () => void; onHelpToggle?: () => void }) {
   const { currentWorkspaceShortName, currentWorkspaceColour } = useWorkspace();
-  const navigate = useNavigate();
 
   return (
     <header className="h-12 flex items-center gap-3 border-b bg-card px-4 flex-shrink-0">
@@ -44,7 +42,7 @@ export function AppHeader({ onSearchOpen }: { onSearchOpen?: () => void }) {
         </button>
       </div>
 
-      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate("/help")} aria-label="Help">
+      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onHelpToggle} aria-label="Help">
         <HelpCircle className="h-4 w-4" />
       </Button>
       <NotificationBell />
