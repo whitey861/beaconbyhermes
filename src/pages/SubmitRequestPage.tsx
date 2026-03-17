@@ -322,7 +322,7 @@ export default function SubmitRequestPage() {
   // Success screen
   if (submitted) {
     return (
-      <div className="max-w-lg mx-auto text-center space-y-6 py-12">
+      <div className="max-w-lg mx-auto text-center space-y-6 py-8 md:py-12 px-4">
         <div className="h-14 w-14 rounded-full bg-accent/10 flex items-center justify-center mx-auto">
           <Check className="h-7 w-7 text-accent" />
         </div>
@@ -338,9 +338,9 @@ export default function SubmitRequestPage() {
             <span>Expected response within {formatMinutes(sla.response_medium)}</span>
           </div>
         )}
-        <div className="flex gap-3 justify-center">
-          <Button variant="outline" onClick={() => navigate("/my-requests")}>Track your request</Button>
-          <Button onClick={() => navigate(`/portal/${workspaceSlug}`)}>Submit another</Button>
+        <div className="flex flex-col md:flex-row gap-3 justify-center">
+          <Button variant="outline" className="w-full md:w-auto" onClick={() => navigate("/my-requests")}>Track your request</Button>
+          <Button className="w-full md:w-auto" onClick={() => navigate(`/portal/${workspaceSlug}`)}>Submit another</Button>
         </div>
       </div>
     );
