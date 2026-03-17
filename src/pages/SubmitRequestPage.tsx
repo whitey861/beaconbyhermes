@@ -132,7 +132,7 @@ export default function SubmitRequestPage() {
             placeholder={field.placeholder ?? ""}
             value={customValues[field.field_key] ?? ""}
             onChange={e => setCustomField(field.field_key, e.target.value)}
-            className="h-9 text-sm"
+            className="h-10 md:h-9 text-sm"
           />
         )}
         {field.field_type === "textarea" && (
