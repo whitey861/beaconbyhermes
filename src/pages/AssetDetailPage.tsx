@@ -54,8 +54,9 @@ export default function AssetDetailPage() {
     const { error } = await supabase.from("assets").update({
       name: form.name, asset_tag: form.asset_tag, serial_number: form.serial_number,
       asset_type_id: form.asset_type_id, make: form.make, model: form.model,
-      status: form.status, assigned_to_id: form.assigned_to_id || null,
-      org_department_id: form.org_department_id || null, location_id: form.location_id || null,
+      status: form.status, assigned_to_id: (form.assigned_to_id && form.assigned_to_id !== "__none__") ? form.assigned_to_id : null,
+      org_department_id: (form.org_department_id && form.org_department_id !== "__none__") ? form.org_department_id : null,
+      location_id: (form.location_id && form.location_id !== "__none__") ? form.location_id : null,
       operating_system: form.operating_system, os_version: form.os_version,
       vendor: form.vendor, purchase_date: form.purchase_date || null,
       purchase_cost: form.purchase_cost ? parseFloat(form.purchase_cost) : null,
