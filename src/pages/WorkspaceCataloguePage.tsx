@@ -131,21 +131,21 @@ export default function WorkspaceCataloguePage() {
   const Icon = WS_ICONS[workspace.icon ?? ""] ?? Monitor;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="max-w-5xl mx-auto space-y-4 md:space-y-6">
       {/* Header */}
-      <div className="flex items-start gap-4">
-        <Button variant="ghost" size="icon" className="mt-0.5" onClick={() => navigate("/portal")}>
+      <div className="flex items-start gap-3">
+        <Button variant="ghost" size="icon" className="mt-0.5 h-8 w-8 md:h-10 md:w-10" onClick={() => navigate("/portal")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div
-          className="h-12 w-12 rounded-xl flex items-center justify-center flex-shrink-0"
+          className="h-10 w-10 md:h-12 md:w-12 rounded-xl flex items-center justify-center flex-shrink-0"
           style={{ backgroundColor: `${workspace.colour}15` }}
         >
-          <Icon className="h-6 w-6" style={{ color: workspace.colour }} />
+          <Icon className="h-5 w-5 md:h-6 md:w-6" style={{ color: workspace.colour }} />
         </div>
-        <div>
-          <h1 className="text-lg font-semibold">{workspace.name}</h1>
-          <p className="text-sm text-muted-foreground">{workspace.description ?? `Browse and request ${workspace.short_name} services`}</p>
+        <div className="min-w-0">
+          <h1 className="text-base md:text-lg font-semibold">{workspace.name}</h1>
+          <p className="text-xs md:text-sm text-muted-foreground line-clamp-2 md:line-clamp-none">{workspace.description ?? `Browse and request ${workspace.short_name} services`}</p>
         </div>
       </div>
 
