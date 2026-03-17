@@ -219,8 +219,8 @@ export default function PortalPage() {
     <div className="max-w-5xl mx-auto space-y-6 md:space-y-8">
       {/* Welcome */}
       <div>
-        <h1 className="text-xl font-semibold">{greeting}, {firstName}</h1>
-        <p className="text-sm text-muted-foreground">What do you need help with today?</p>
+        <h1 className="text-lg md:text-xl font-semibold">{greeting}, {firstName}</h1>
+        <p className="text-xs md:text-sm text-muted-foreground">What do you need help with today?</p>
       </div>
 
       {/* Announcements */}
