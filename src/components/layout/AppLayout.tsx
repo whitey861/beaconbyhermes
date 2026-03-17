@@ -26,7 +26,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
         <div className="flex-1 flex flex-col min-w-0">
           {/* Mobile header */}
-          {isMobile && <MobileHeader onMoreOpen={() => setMoreOpen(true)} />}
+          {isMobile && <MobileHeader />}
           {/* Desktop/Tablet header */}
           {!isMobile && (
             <AppHeader onSearchOpen={() => setSearchOpen(true)} onHelpToggle={() => setHelpOpen((v) => !v)} />
