@@ -17,6 +17,22 @@ function getAudienceForProfile(profile: any): string[] {
 }
 
 export default function HelpCentrePage() {
+  const { profile, agentWorkspaces } = useAuth();
+import { Search, BookOpen, ExternalLink } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { icons } from "lucide-react";
+
+function getAudienceForProfile(profile: any): string[] {
+  const audiences = ["staff"];
+  if (profile?.platform_role === "super_admin") {
+    audiences.push("agent", "workspace_admin", "super_admin");
+  }
+  return audiences;
+}
+
+export default function HelpCentrePage() {
   const { profile } = useAuth();
   const navigate = useNavigate();
   const [sections, setSections] = useState<any[]>([]);
