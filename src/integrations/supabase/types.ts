@@ -973,6 +973,218 @@ export type Database = {
           },
         ]
       }
+      help_articles: {
+        Row: {
+          audience: string[] | null
+          content: string
+          created_at: string | null
+          helpful_count: number | null
+          id: string
+          is_featured: boolean | null
+          is_published: boolean | null
+          last_reviewed_at: string | null
+          not_helpful_count: number | null
+          related_article_ids: string[] | null
+          reviewed_by: string | null
+          section_id: string | null
+          slug: string
+          sort_order: number | null
+          summary: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string | null
+          video_thumbnail_url: string | null
+          video_url: string | null
+          views: number | null
+        }
+        Insert: {
+          audience?: string[] | null
+          content: string
+          created_at?: string | null
+          helpful_count?: number | null
+          id?: string
+          is_featured?: boolean | null
+          is_published?: boolean | null
+          last_reviewed_at?: string | null
+          not_helpful_count?: number | null
+          related_article_ids?: string[] | null
+          reviewed_by?: string | null
+          section_id?: string | null
+          slug: string
+          sort_order?: number | null
+          summary?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string | null
+          video_thumbnail_url?: string | null
+          video_url?: string | null
+          views?: number | null
+        }
+        Update: {
+          audience?: string[] | null
+          content?: string
+          created_at?: string | null
+          helpful_count?: number | null
+          id?: string
+          is_featured?: boolean | null
+          is_published?: boolean | null
+          last_reviewed_at?: string | null
+          not_helpful_count?: number | null
+          related_article_ids?: string[] | null
+          reviewed_by?: string | null
+          section_id?: string | null
+          slug?: string
+          sort_order?: number | null
+          summary?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string | null
+          video_thumbnail_url?: string | null
+          video_url?: string | null
+          views?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_articles_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "help_articles_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "help_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      help_search_log: {
+        Row: {
+          clicked_article_id: string | null
+          created_at: string | null
+          id: string
+          profile_id: string | null
+          query: string
+          results_count: number | null
+        }
+        Insert: {
+          clicked_article_id?: string | null
+          created_at?: string | null
+          id?: string
+          profile_id?: string | null
+          query: string
+          results_count?: number | null
+        }
+        Update: {
+          clicked_article_id?: string | null
+          created_at?: string | null
+          id?: string
+          profile_id?: string | null
+          query?: string
+          results_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_search_log_clicked_article_id_fkey"
+            columns: ["clicked_article_id"]
+            isOneToOne: false
+            referencedRelation: "help_articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "help_search_log_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      help_sections: {
+        Row: {
+          audience: string[] | null
+          colour: string | null
+          created_at: string | null
+          description: string | null
+          icon: string | null
+          id: string
+          is_published: boolean | null
+          slug: string
+          sort_order: number | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          audience?: string[] | null
+          colour?: string | null
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_published?: boolean | null
+          slug: string
+          sort_order?: number | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          audience?: string[] | null
+          colour?: string | null
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_published?: boolean | null
+          slug?: string
+          sort_order?: number | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      help_tooltips: {
+        Row: {
+          body: string
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          linked_article_id: string | null
+          page_key: string
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          linked_article_id?: string | null
+          page_key: string
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          linked_article_id?: string | null
+          page_key?: string
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_tooltips_linked_article_id_fkey"
+            columns: ["linked_article_id"]
+            isOneToOne: false
+            referencedRelation: "help_articles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       itil_change_approvals: {
         Row: {
           approver_id: string
@@ -1501,6 +1713,35 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      manual_downloads: {
+        Row: {
+          created_at: string | null
+          downloaded_by: string | null
+          id: string
+          manual_slug: string
+        }
+        Insert: {
+          created_at?: string | null
+          downloaded_by?: string | null
+          id?: string
+          manual_slug: string
+        }
+        Update: {
+          created_at?: string | null
+          downloaded_by?: string | null
+          id?: string
+          manual_slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manual_downloads_downloaded_by_fkey"
+            columns: ["downloaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {

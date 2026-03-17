@@ -2,7 +2,7 @@ import {
   Monitor, Users, Scale, Landmark, Wallet,
   Home, Inbox, BookOpen, BarChart3, Settings,
   AlertTriangle, GitBranch, Bug, HardDrive,
-  ChevronDown, LogOut, Megaphone, Zap, MessageSquare, Bell, TrendingUp
+  ChevronDown, LogOut, Megaphone, Zap, MessageSquare, Bell, TrendingUp, LifeBuoy
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
@@ -274,6 +274,25 @@ export function AppSidebar() {
             </SidebarGroup>
           </>
         )}
+        <Separator className="bg-sidebar-border mx-3" />
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <NavLink
+                    to="/help"
+                    className="text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                    activeClassName="bg-sidebar-accent text-sidebar-foreground font-medium"
+                  >
+                    <LifeBuoy className="h-4 w-4" />
+                    {!collapsed && <span>Help</span>}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="bg-sidebar p-3">
