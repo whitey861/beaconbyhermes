@@ -38,6 +38,7 @@ import CannedResponsesPage from "@/pages/CannedResponsesPage";
 import NotificationsPage from "@/pages/NotificationsPage";
 import NotificationPreferencesPage from "@/pages/NotificationPreferencesPage";
 import ReportsPage from "@/pages/ReportsPage";
+import DirectorReportsPage from "@/pages/DirectorReportsPage";
 import ExecutiveDashboardPage from "@/pages/ExecutiveDashboardPage";
 import PlatformAdminPage from "@/pages/PlatformAdminPage";
 import WorkspaceAdminPage from "@/pages/WorkspaceAdminPage";
