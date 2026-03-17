@@ -34,7 +34,7 @@ export default function UserManagementTab() {
 
   const fetchUsers = async () => {
     const { data } = await supabase.from("profiles")
-      .select("id, email, full_name, platform_role, is_active, job_title, department_id, location_id, display_name, phone, mobile, employee_id")
+      .select("id, email, full_name, platform_role, is_active, job_title, department_id, location_id, display_name, phone, mobile, employee_id, reporting_access")
       .order("full_name");
     setUsers(data ?? []);
   };
