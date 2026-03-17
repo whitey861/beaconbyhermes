@@ -54,8 +54,9 @@ export default function AssetDetailPage() {
     const { error } = await supabase.from("assets").update({
       name: form.name, asset_tag: form.asset_tag, serial_number: form.serial_number,
       asset_type_id: form.asset_type_id, make: form.make, model: form.model,
-      status: form.status, assigned_to_id: form.assigned_to_id || null,
-      org_department_id: form.org_department_id || null, location_id: form.location_id || null,
+      status: form.status, assigned_to_id: (form.assigned_to_id && form.assigned_to_id !== "__none__") ? form.assigned_to_id : null,
+      org_department_id: (form.org_department_id && form.org_department_id !== "__none__") ? form.org_department_id : null,
+      location_id: (form.location_id && form.location_id !== "__none__") ? form.location_id : null,
       operating_system: form.operating_system, os_version: form.os_version,
       vendor: form.vendor, purchase_date: form.purchase_date || null,
       purchase_cost: form.purchase_cost ? parseFloat(form.purchase_cost) : null,
@@ -154,15 +155,15 @@ export default function AssetDetailPage() {
             <CardContent className="space-y-3">
               <div className="space-y-1.5">
                 <Label className="text-xs">Assigned To</Label>
-                <Select value={form.assigned_to_id ?? ""} onValueChange={v => up("assigned_to_id", v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="">None</SelectItem>{profiles.map(p => <SelectItem key={p.id} value={p.id}>{p.full_name}</SelectItem>)}</SelectContent></Select>
+                <Select value={form.assigned_to_id ?? "__none__"} onValueChange={v => up("assigned_to_id", v === "__none__" ? null : v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="__none__">None</SelectItem>{profiles.map(p => <SelectItem key={p.id} value={p.id}>{p.full_name}</SelectItem>)}</SelectContent></Select>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Department</Label>
-                <Select value={form.org_department_id ?? ""} onValueChange={v => up("org_department_id", v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="">None</SelectItem>{departments.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent></Select>
+                <Select value={form.org_department_id ?? "__none__"} onValueChange={v => up("org_department_id", v === "__none__" ? null : v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="__none__">None</SelectItem>{departments.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent></Select>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Location</Label>
-                <Select value={form.location_id ?? ""} onValueChange={v => up("location_id", v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="">None</SelectItem>{locations.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent></Select>
+                <Select value={form.location_id ?? "__none__"} onValueChange={v => up("location_id", v === "__none__" ? null : v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="__none__">None</SelectItem>{locations.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent></Select>
               </div>
             </CardContent>
           </Card>
