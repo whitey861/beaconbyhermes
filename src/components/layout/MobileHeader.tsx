@@ -1,13 +1,7 @@
-import { Menu, Bell } from "lucide-react";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { NotificationBell } from "@/components/NotificationBell";
-import { Badge } from "@/components/ui/badge";
-
-interface MobileHeaderProps {
-  onMoreOpen: () => void;
-}
 
 export function MobileHeader({ onMoreOpen }: MobileHeaderProps) {
   const { currentWorkspaceShortName, currentWorkspaceColour } = useWorkspace();
