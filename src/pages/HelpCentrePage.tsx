@@ -18,7 +18,6 @@ function getAudienceForProfile(profile: any): string[] {
 
 export default function HelpCentrePage() {
   const { profile, agentWorkspaces } = useAuth();
-  const { profile } = useAuth();
   const navigate = useNavigate();
   const [sections, setSections] = useState<any[]>([]);
   const [articles, setArticles] = useState<any[]>([]);
