@@ -47,6 +47,8 @@ import PlaceholderPage from "@/pages/PlaceholderPage";
 import HelpCentrePage from "@/pages/HelpCentrePage";
 import HelpSectionPage from "@/pages/HelpSectionPage";
 import HelpArticlePage from "@/pages/HelpArticlePage";
+import HelpManualPage from "@/pages/HelpManualPage";
+import HelpAdminPage from "@/pages/HelpAdminPage";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
