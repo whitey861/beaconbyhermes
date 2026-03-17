@@ -149,17 +149,17 @@ export default function HelpCentrePage() {
       {/* Featured Articles */}
       {featuredArticles.length > 0 && (
         <div>
-          <h2 className="text-lg font-semibold mb-3">Featured Articles</h2>
-          <div className="flex gap-3 overflow-x-auto pb-2">
+          <h2 className="text-base md:text-lg font-semibold mb-3">Featured Articles</h2>
+          <div className="space-y-2 md:space-y-0 md:flex md:gap-3 md:overflow-x-auto md:pb-2">
             {featuredArticles.map((a) => (
               <Card
                 key={a.id}
-                className="min-w-[260px] max-w-[300px] cursor-pointer hover:shadow-md transition-shadow flex-shrink-0"
+                className="md:min-w-[260px] md:max-w-[300px] cursor-pointer hover:shadow-md transition-shadow md:flex-shrink-0"
                 onClick={() => navigateToArticle(a)}
               >
-                <CardContent className="p-4 space-y-2">
+                <CardContent className="p-3 md:p-4 space-y-1 md:space-y-2">
                   <div className="flex items-center gap-2">
-                    <BookOpen className="h-4 w-4 text-primary" />
+                    <BookOpen className="h-4 w-4 text-primary flex-shrink-0" />
                     <h3 className="text-sm font-medium line-clamp-1">{a.title}</h3>
                   </div>
                   {a.summary && <p className="text-xs text-muted-foreground line-clamp-2">{a.summary}</p>}
