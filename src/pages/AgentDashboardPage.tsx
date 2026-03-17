@@ -340,10 +340,10 @@ export default function AgentDashboardPage() {
                 {breachedRequests.map((r: any) => (
                   <div
                     key={r.id}
-                    className="flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 cursor-pointer transition-colors"
+                    className="flex items-center gap-2 md:gap-3 p-2 rounded-md hover:bg-muted/50 active:bg-muted/60 cursor-pointer transition-colors min-h-[44px]"
                     onClick={() => navigate(`/agent/requests/${r.id}`)}
                   >
-                    <span className="text-xs font-mono text-muted-foreground w-20 shrink-0">{r.request_number}</span>
+                    <span className="text-xs font-mono text-muted-foreground shrink-0 hidden md:inline w-20">{r.request_number}</span>
                     <span className="text-sm truncate flex-1">{r.title}</span>
                     <SLAProgressBar createdAt={r.created_at} dueAt={r.resolution_due_at} compact />
                   </div>
