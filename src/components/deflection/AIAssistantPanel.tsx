@@ -140,7 +140,7 @@ export default function AIAssistantPanel({ open, onClose, workspaceId, onEscalat
         total_messages: newMessages.length + 1,
         outcome: assistantText.includes("DEFLECTION_CONFIRMED:") ? "deflected" :
                  assistantText.includes("ESCALATION_REQUIRED:") ? "escalated" : null,
-      } as any).catch(() => {});
+      } as any).then(() => {});
 
     } catch (e) {
       console.error(e);

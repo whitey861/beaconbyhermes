@@ -49,7 +49,7 @@ export default function DiagnosticTreeEngine({
     // Log start
     logEvent({ entry_point: "diagnostic_tree", diagnostic_tree_id: treeId });
     // Increment starts
-    supabase.rpc("increment_diagnostic_starts" as any, { tree_uuid: treeId }).catch(() => {});
+    supabase.from("diagnostic_trees").update({ total_starts: 1 } as any).eq("id", treeId).then(() => {});
   }, [treeId]);
 
   const currentNode = nodes.find(n => n.node_key === currentKey);
