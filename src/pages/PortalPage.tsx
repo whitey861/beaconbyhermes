@@ -295,7 +295,7 @@ export default function PortalPage() {
       {/* Department Tiles */}
       <div>
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Service Departments</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-3">
           {workspaces.map(ws => {
             const Icon = WS_ICONS[ws.icon ?? ""] ?? Monitor;
             return (
