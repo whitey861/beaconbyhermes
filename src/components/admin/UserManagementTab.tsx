@@ -237,6 +237,13 @@ export default function UserManagementTab() {
                 <div><Label className="text-xs">Mobile</Label><Input value={editUser.mobile ?? ""} onChange={e => setEditUser({ ...editUser, mobile: e.target.value })} className="h-8 text-xs" /></div>
               </div>
               <Button size="sm" className="w-full" onClick={() => updateUser(editUser)}>Save Changes</Button>
+              <div className="flex items-center gap-2 pt-1">
+                <Switch checked={editUser.reporting_access ?? false} onCheckedChange={v => setEditUser({ ...editUser, reporting_access: v })} className="scale-75" />
+                <div>
+                  <Label className="text-xs">Reporting Access</Label>
+                  <p className="text-[10px] text-muted-foreground">Grants access to the Director Reporting area across all workspaces. Does not grant agent access.</p>
+                </div>
+              </div>
             </div>
           )}
         </DialogContent>
