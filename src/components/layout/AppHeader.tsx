@@ -8,6 +8,7 @@ import { NotificationBell } from "@/components/NotificationBell";
 
 export function AppHeader({ onSearchOpen }: { onSearchOpen?: () => void }) {
   const { currentWorkspaceShortName, currentWorkspaceColour } = useWorkspace();
+  const navigate = useNavigate();
 
   return (
     <header className="h-12 flex items-center gap-3 border-b bg-card px-4 flex-shrink-0">
