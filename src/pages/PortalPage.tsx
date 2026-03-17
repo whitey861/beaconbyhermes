@@ -361,29 +361,43 @@ export default function PortalPage() {
                   return (
                     <button
                       key={req.id}
-                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors text-left"
+                      className="w-full flex flex-col md:flex-row md:items-center gap-1 md:gap-3 px-4 py-3 hover:bg-muted/30 transition-colors text-left"
                       onClick={() => navigate(`/portal/requests/${req.id}`)}
                     >
-                      <Badge
-                        variant="secondary"
-                        className="text-2xs font-mono flex-shrink-0"
-                        style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}
-                      >
-                        {req.request_number}
-                      </Badge>
-                      <span className="text-sm flex-1 truncate">{req.title}</span>
-                      {status && (
+                      <div className="flex items-center gap-2">
                         <Badge
-                          variant="outline"
-                          className="text-2xs flex-shrink-0"
-                          style={{ color: status.colour, borderColor: `${status.colour}40` }}
+                          variant="secondary"
+                          className="text-2xs font-mono flex-shrink-0"
+                          style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}
                         >
-                          {status.name}
+                          {req.request_number}
                         </Badge>
-                      )}
-                      <span className="text-2xs text-muted-foreground flex-shrink-0">
-                        {req.updated_at && formatDistanceToNow(new Date(req.updated_at), { addSuffix: true })}
-                      </span>
+                        {status && (
+                          <Badge
+                            variant="outline"
+                            className="text-2xs flex-shrink-0 whitespace-nowrap md:hidden"
+                            style={{ color: status.colour, borderColor: `${status.colour}40` }}
+                          >
+                            {status.name}
+                          </Badge>
+                        )}
+                      </div>
+                      <span className="text-sm flex-1 truncate line-clamp-2 md:line-clamp-1">{req.title}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-2xs text-muted-foreground">{ws?.short_name}</span>
+                        <span className="text-2xs text-muted-foreground">
+                          {req.updated_at && formatDistanceToNow(new Date(req.updated_at), { addSuffix: true })}
+                        </span>
+                        {status && (
+                          <Badge
+                            variant="outline"
+                            className="text-2xs flex-shrink-0 whitespace-nowrap hidden md:inline-flex"
+                            style={{ color: status.colour, borderColor: `${status.colour}40` }}
+                          >
+                            {status.name}
+                          </Badge>
+                        )}
+                      </div>
                     </button>
                   );
                 })}
