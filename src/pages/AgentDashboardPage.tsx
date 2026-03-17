@@ -371,7 +371,7 @@ export default function AgentDashboardPage() {
                     <span className="text-sm truncate flex-1">{r.title}</span>
                     <Badge
                       variant="secondary"
-                      className="text-2xs shrink-0"
+                      className="text-2xs shrink-0 whitespace-nowrap"
                       style={{ backgroundColor: `${r.workflow_statuses?.colour}20`, color: r.workflow_statuses?.colour }}
                     >
                       {r.workflow_statuses?.name}
@@ -405,7 +405,7 @@ export default function AgentDashboardPage() {
                   <span className="text-sm truncate flex-1">{r.title}</span>
                   <Badge
                     variant="secondary"
-                    className="text-2xs shrink-0"
+                    className="text-2xs shrink-0 whitespace-nowrap"
                     style={{ backgroundColor: `${r.workflow_statuses?.colour}20`, color: r.workflow_statuses?.colour }}
                   >
                     {r.workflow_statuses?.name}
