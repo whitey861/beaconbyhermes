@@ -368,22 +368,26 @@ export default function SubmitRequestPage() {
       </div>
 
       {/* Steps indicator */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 md:gap-2">
         {[1, 2, 3].map(s => (
-          <div key={s} className="flex items-center gap-2 flex-1">
+          <div key={s} className="flex items-center gap-1 md:gap-2 flex-1">
             <div
-              className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-medium transition-colors ${
+              className={`h-6 w-6 md:h-7 md:w-7 rounded-full flex items-center justify-center text-2xs md:text-xs font-medium transition-colors flex-shrink-0 ${
                 step >= s ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
               }`}
             >
               {s}
             </div>
-            <span className={`text-xs font-medium ${step >= s ? "text-foreground" : "text-muted-foreground"}`}>
+            <span className={`text-2xs md:text-xs font-medium hidden md:inline ${step >= s ? "text-foreground" : "text-muted-foreground"}`}>
               {s === 1 ? "Confirm" : s === 2 ? "Details" : "Review"}
             </span>
             {s < 3 && <div className={`flex-1 h-px ${step > s ? "bg-primary" : "bg-border"}`} />}
           </div>
         ))}
+        {/* Mobile step label */}
+        <span className="text-xs text-muted-foreground md:hidden ml-1">
+          Step {step} of 3
+        </span>
       </div>
 
       {/* Step 1: Confirm */}
