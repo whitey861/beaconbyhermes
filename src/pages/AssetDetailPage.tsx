@@ -162,7 +162,7 @@ export default function AssetDetailPage() {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Location</Label>
-                <Select value={form.location_id ?? ""} onValueChange={v => up("location_id", v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="">None</SelectItem>{locations.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent></Select>
+                <Select value={form.location_id ?? "__none__"} onValueChange={v => up("location_id", v === "__none__" ? null : v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="__none__">None</SelectItem>{locations.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent></Select>
               </div>
             </CardContent>
           </Card>
