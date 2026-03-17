@@ -1363,6 +1363,7 @@ export type Database = {
           phone: string | null
           platform_role: string | null
           preferences: Json | null
+          reporting_access: boolean | null
           timezone: string | null
           updated_at: string | null
         }
@@ -1383,6 +1384,7 @@ export type Database = {
           phone?: string | null
           platform_role?: string | null
           preferences?: Json | null
+          reporting_access?: boolean | null
           timezone?: string | null
           updated_at?: string | null
         }
@@ -1403,6 +1405,7 @@ export type Database = {
           phone?: string | null
           platform_role?: string | null
           preferences?: Json | null
+          reporting_access?: boolean | null
           timezone?: string | null
           updated_at?: string | null
         }
@@ -1426,6 +1429,69 @@ export type Database = {
             columns: ["manager_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_schedules: {
+        Row: {
+          created_at: string | null
+          created_by: string
+          day_of_month: number | null
+          day_of_week: number | null
+          frequency: string | null
+          id: string
+          is_active: boolean | null
+          last_sent_at: string | null
+          recipient_emails: string[] | null
+          recipient_ids: string[] | null
+          saved_report_id: string
+          send_time: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by: string
+          day_of_month?: number | null
+          day_of_week?: number | null
+          frequency?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_sent_at?: string | null
+          recipient_emails?: string[] | null
+          recipient_ids?: string[] | null
+          saved_report_id: string
+          send_time?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string
+          day_of_month?: number | null
+          day_of_week?: number | null
+          frequency?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_sent_at?: string | null
+          recipient_emails?: string[] | null
+          recipient_ids?: string[] | null
+          saved_report_id?: string
+          send_time?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_schedules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_schedules_saved_report_id_fkey"
+            columns: ["saved_report_id"]
+            isOneToOne: false
+            referencedRelation: "saved_reports"
             referencedColumns: ["id"]
           },
         ]
@@ -1907,6 +1973,53 @@ export type Database = {
           },
         ]
       }
+      saved_reports: {
+        Row: {
+          config: Json | null
+          created_at: string | null
+          description: string | null
+          id: string
+          is_shared: boolean | null
+          last_run_at: string | null
+          name: string
+          owner_id: string
+          report_type: string
+          updated_at: string | null
+        }
+        Insert: {
+          config?: Json | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_shared?: boolean | null
+          last_run_at?: string | null
+          name: string
+          owner_id: string
+          report_type: string
+          updated_at?: string | null
+        }
+        Update: {
+          config?: Json | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_shared?: boolean | null
+          last_run_at?: string | null
+          name?: string
+          owner_id?: string
+          report_type?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_reports_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sla_policies: {
         Row: {
           business_days: string[] | null
@@ -2335,6 +2448,7 @@ export type Database = {
     }
     Functions: {
       get_agent_workspace_ids: { Args: { _user_id: string }; Returns: string[] }
+      has_reporting_access: { Args: { _user_id: string }; Returns: boolean }
       is_any_workspace_agent: { Args: { _user_id: string }; Returns: boolean }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
       is_workspace_agent: {
