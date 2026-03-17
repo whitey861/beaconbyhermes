@@ -131,7 +131,7 @@ export default function DirectorVolumeTab({ requests, priorRequests, workspaces,
           <CardTitle className="text-sm">Request Volume Over Time</CardTitle>
           <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => toggleTable("vol")}>{showTableFor.vol ? <BarChart3 className="h-3 w-3" /> : <Table2 className="h-3 w-3" />}</Button>
         </CardHeader>
-        <CardContent>
+        <CardContent className="overflow-x-auto">
           {showTableFor.vol ? (
             <div className="overflow-x-auto max-h-64">
               <table className="w-full table-dense text-xs">
@@ -140,18 +140,20 @@ export default function DirectorVolumeTab({ requests, priorRequests, workspaces,
               </table>
             </div>
           ) : (
-            <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={timeData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(214,20%,89%)" />
-                <XAxis dataKey="date" tick={{ fontSize: 9 }} />
-                <YAxis tick={{ fontSize: 9 }} />
-                <Tooltip contentStyle={{ fontSize: 11 }} />
-                <Legend wrapperStyle={{ fontSize: 10 }} />
-                {workspaces.map(ws => (
-                  <Line key={ws.id} type="monotone" dataKey={ws.short_name} stroke={ws.colour} strokeWidth={2} dot={false} />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
+            <div className="min-w-[400px]">
+              <ResponsiveContainer width="100%" height={280}>
+                <LineChart data={timeData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214,20%,89%)" />
+                  <XAxis dataKey="date" tick={{ fontSize: 9 }} />
+                  <YAxis tick={{ fontSize: 9 }} />
+                  <Tooltip contentStyle={{ fontSize: 11 }} />
+                  <Legend wrapperStyle={{ fontSize: 10 }} />
+                  {workspaces.map(ws => (
+                    <Line key={ws.id} type="monotone" dataKey={ws.short_name} stroke={ws.colour} strokeWidth={2} dot={false} />
+                  ))}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           )}
         </CardContent>
       </Card>
