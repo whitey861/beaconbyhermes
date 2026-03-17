@@ -115,8 +115,10 @@ function ProtectedRoutes() {
           <Route path="/platform-admin" element={<PlatformAdminPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/help" element={<HelpCentrePage />} />
+          <Route path="/help/manuals/:slug" element={<HelpManualPage />} />
           <Route path="/help/:sectionSlug" element={<HelpSectionPage />} />
           <Route path="/help/:sectionSlug/:articleSlug" element={<HelpArticlePage />} />
+          <Route path="/admin/help" element={<HelpAdminPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </AppLayout>
