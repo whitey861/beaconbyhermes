@@ -15,7 +15,7 @@ interface Profile {
   id: string; email: string; full_name: string; platform_role: string | null;
   is_active: boolean | null; job_title: string | null; department_id: string | null;
   location_id: string | null; display_name: string | null; phone: string | null;
-  mobile: string | null; employee_id: string | null;
+  mobile: string | null; employee_id: string | null; reporting_access: boolean | null;
 }
 
 const ROLES = ["staff", "workspace_admin", "super_admin"];
