@@ -2,7 +2,7 @@ import {
   Monitor, Users, Scale, Landmark, Wallet,
   Home, Inbox, BookOpen, BarChart3, Settings,
   AlertTriangle, GitBranch, Bug, HardDrive,
-  ChevronDown, LogOut, Megaphone, Zap, MessageSquare, Bell, TrendingUp
+  ChevronDown, LogOut, Megaphone, Zap, MessageSquare, Bell, TrendingUp, LifeBuoy
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
