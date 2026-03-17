@@ -85,51 +85,56 @@ export default function MyRequestsPage() {
   }, [requests, filterWs, filterStatus, searchQuery, wsMap]);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="max-w-5xl mx-auto space-y-4 md:space-y-6">
       <div>
-        <h1 className="text-lg font-semibold">My Requests</h1>
-        <p className="text-sm text-muted-foreground">Track all your service requests across departments</p>
+        <h1 className="text-base md:text-lg font-semibold">My Requests</h1>
+        <p className="text-xs md:text-sm text-muted-foreground">Track all your service requests across departments</p>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-3 items-center">
-        <div className="relative flex-1 min-w-[200px]">
+      {/* Filters — chips on mobile, row on desktop */}
+      <div className="space-y-3">
+        <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search requests..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="pl-9 h-9 text-sm"
+            className="pl-9 h-10 md:h-9 text-sm"
           />
         </div>
-        <Select value={filterWs} onValueChange={setFilterWs}>
-          <SelectTrigger className="w-36 h-9 text-sm">
-            <SelectValue placeholder="Workspace" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Departments</SelectItem>
-            {workspaces.map(ws => (
-              <SelectItem key={ws.slug} value={ws.slug}>{ws.short_name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-28 h-9 text-sm">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="open">Open</SelectItem>
-            <SelectItem value="closed">Closed</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {["all", "open", "closed"].map(s => (
+            <button
+              key={s}
+              onClick={() => setFilterStatus(s)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors ${
+                filterStatus === s
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-card border-border text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              {s === "all" ? "All" : s === "open" ? "Open" : "Closed"}
+            </button>
+          ))}
+          <Select value={filterWs} onValueChange={setFilterWs}>
+            <SelectTrigger className="w-auto h-8 text-xs rounded-full border px-3 gap-1">
+              <SelectValue placeholder="Department" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Departments</SelectItem>
+              {workspaces.map(ws => (
+                <SelectItem key={ws.slug} value={ws.slug}>{ws.short_name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Request List */}
       {isLoading ? (
         <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-12 w-full" />
+            <Skeleton key={i} className="h-16 md:h-12 w-full rounded-lg" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
@@ -146,9 +151,51 @@ export default function MyRequestsPage() {
         </div>
       ) : (
         <>
-          <Card>
+          {/* Mobile card list */}
+          <div className="space-y-2 md:hidden">
+            {paginate(filtered, page).map(req => {
+              const ws = wsMap[req.workspace_id];
+              const status = req.workflow_statuses as any;
+              return (
+                <Card
+                  key={req.id}
+                  className="cursor-pointer hover:shadow-sm transition-shadow active:bg-muted/30"
+                  onClick={() => navigate(`/portal/requests/${req.id}`)}
+                >
+                  <CardContent className="p-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge
+                        variant="secondary"
+                        className="text-2xs font-mono"
+                        style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}
+                      >
+                        {req.request_number}
+                      </Badge>
+                      {status && (
+                        <Badge
+                          variant="outline"
+                          className="text-2xs whitespace-nowrap"
+                          style={{ color: status.colour, borderColor: `${status.colour}40` }}
+                        >
+                          {status.name}
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-sm font-medium line-clamp-2">{req.title}</p>
+                    <div className="flex items-center gap-2 text-2xs text-muted-foreground">
+                      <span>{ws?.short_name}</span>
+                      <span>·</span>
+                      <span>{req.updated_at && formatDistanceToNow(new Date(req.updated_at), { addSuffix: true })}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Desktop table */}
+          <Card className="hidden md:block">
             <CardContent className="p-0">
-              {/* Header */}
               <div className="grid grid-cols-[120px_1fr_80px_100px_80px_100px] gap-2 px-4 py-2 border-b bg-muted/30 text-2xs font-medium text-muted-foreground uppercase tracking-wider">
                 <span>Number</span>
                 <span>Title</span>
