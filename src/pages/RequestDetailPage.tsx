@@ -166,15 +166,15 @@ export default function RequestDetailPage() {
   const isClosed = status?.is_closed;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-4 md:space-y-6">
       {/* Header */}
-      <div className="flex items-start gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/my-requests")}>
+      <div className="flex items-start gap-2 md:gap-3">
+        <Button variant="ghost" size="icon" className="h-8 w-8 md:h-10 md:w-10" onClick={() => navigate("/my-requests")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div className="flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="secondary" className="font-mono text-xs" style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 md:gap-2 flex-wrap">
+            <Badge variant="secondary" className="font-mono text-2xs md:text-xs" style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}>
               {request.request_number}
             </Badge>
             {status && (
@@ -186,8 +186,8 @@ export default function RequestDetailPage() {
               {request.priority}
             </Badge>
           </div>
-          <h1 className="text-lg font-semibold mt-1">{request.title}</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <h1 className="text-base md:text-lg font-semibold mt-1">{request.title}</h1>
+          <p className="text-2xs md:text-xs text-muted-foreground mt-0.5">
             {ws?.name} · Created {request.created_at && format(new Date(request.created_at), "d MMM yyyy 'at' HH:mm")}
           </p>
         </div>
