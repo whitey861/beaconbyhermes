@@ -102,18 +102,18 @@ export default function HelpCentrePage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
+    <div className="max-w-5xl mx-auto space-y-6 md:space-y-8">
       {/* Hero Search */}
-      <div className="text-center space-y-4 pt-4">
-        <h1 className="text-3xl font-bold text-foreground">How can we help you?</h1>
-        <p className="text-muted-foreground">Search the ServiceHub help centre or browse by topic below</p>
+      <div className="text-center space-y-3 md:space-y-4 pt-2 md:pt-4">
+        <h1 className="text-xl md:text-3xl font-bold text-foreground">How can we help you?</h1>
+        <p className="text-sm text-muted-foreground hidden md:block">Search the ServiceHub help centre or browse by topic below</p>
         <div className="relative max-w-xl mx-auto">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search help articles..."
-            className="pl-10 h-11"
+            className="pl-10 h-[52px] md:h-11 text-base md:text-sm"
           />
           {searchQuery.length >= 2 && (
             <Card className="absolute top-full left-0 right-0 mt-1 z-50 max-h-80 overflow-auto">
@@ -126,7 +126,7 @@ export default function HelpCentrePage() {
                   <button
                     key={a.id}
                     onClick={() => { navigateToArticle(a); setSearchQuery(""); }}
-                    className="w-full text-left p-2 rounded hover:bg-muted flex items-start gap-2"
+                    className="w-full text-left p-3 md:p-2 rounded hover:bg-muted flex items-start gap-2 min-h-[44px]"
                   >
                     <BookOpen className="h-4 w-4 mt-0.5 text-muted-foreground flex-shrink-0" />
                     <div>
