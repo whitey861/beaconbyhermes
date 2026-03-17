@@ -44,6 +44,9 @@ import PlatformAdminPage from "@/pages/PlatformAdminPage";
 import WorkspaceAdminPage from "@/pages/WorkspaceAdminPage";
 import ProfilePage from "@/pages/ProfilePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
+import HelpCentrePage from "@/pages/HelpCentrePage";
+import HelpSectionPage from "@/pages/HelpSectionPage";
+import HelpArticlePage from "@/pages/HelpArticlePage";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
