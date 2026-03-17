@@ -26,6 +26,7 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const { profile, agentWorkspaces, isAgent, isSuperAdmin, signOut } = useAuth();
+  const hasReportingAccess = isSuperAdmin || profile?.reporting_access;
   const { currentWorkspaceSlug, currentWorkspaceName, currentWorkspaceColour, setCurrentWorkspace } = useWorkspace();
 
   const currentWs = agentWorkspaces.find(w => w.workspace_slug === currentWorkspaceSlug);
