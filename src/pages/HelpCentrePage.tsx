@@ -177,25 +177,25 @@ export default function HelpCentrePage() {
 
       {/* Sections Grid */}
       <div>
-        <h2 className="text-lg font-semibold mb-3">Browse by Topic</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <h2 className="text-base md:text-lg font-semibold mb-3">Browse by Topic</h2>
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
           {sections.map((s) => (
             <Card
               key={s.id}
               className="cursor-pointer hover:shadow-md transition-shadow"
               onClick={() => navigate(`/help/${s.slug}`)}
             >
-              <CardContent className="p-4 flex items-start gap-3">
+              <CardContent className="p-3 md:p-4 flex flex-col md:flex-row items-start gap-2 md:gap-3">
                 <div
-                  className="h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                  className="h-8 w-8 md:h-10 md:w-10 rounded-lg flex items-center justify-center flex-shrink-0"
                   style={{ backgroundColor: `${s.colour}15`, color: s.colour }}
                 >
-                  {renderIcon(s.icon, "h-5 w-5")}
+                  {renderIcon(s.icon, "h-4 w-4 md:h-5 md:w-5")}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-sm font-semibold">{s.title}</h3>
-                  {s.description && <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{s.description}</p>}
-                  <p className="text-xs text-muted-foreground mt-1">{sectionArticleCount(s.id)} articles</p>
+                  <h3 className="text-xs md:text-sm font-semibold">{s.title}</h3>
+                  {s.description && <p className="text-2xs text-muted-foreground line-clamp-2 mt-0.5 hidden md:block">{s.description}</p>}
+                  <p className="text-2xs text-muted-foreground mt-0.5 md:mt-1">{sectionArticleCount(s.id)} articles</p>
                 </div>
               </CardContent>
             </Card>
