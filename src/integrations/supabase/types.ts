@@ -14,6 +14,67 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_assistant_logs: {
+        Row: {
+          created_at: string | null
+          id: string
+          messages: Json | null
+          outcome: string | null
+          profile_id: string | null
+          session_id: string
+          submitted_request_id: string | null
+          total_messages: number | null
+          updated_at: string | null
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          messages?: Json | null
+          outcome?: string | null
+          profile_id?: string | null
+          session_id: string
+          submitted_request_id?: string | null
+          total_messages?: number | null
+          updated_at?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          messages?: Json | null
+          outcome?: string | null
+          profile_id?: string | null
+          session_id?: string
+          submitted_request_id?: string | null
+          total_messages?: number | null
+          updated_at?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_assistant_logs_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_assistant_logs_submitted_request_id_fkey"
+            columns: ["submitted_request_id"]
+            isOneToOne: false
+            referencedRelation: "requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_assistant_logs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcements: {
         Row: {
           author_id: string | null
@@ -619,6 +680,205 @@ export type Database = {
           },
         ]
       }
+      deflection_events: {
+        Row: {
+          ai_response_shown: boolean | null
+          article_id_clicked: string | null
+          articles_shown: string[] | null
+          created_at: string | null
+          diagnostic_tree_id: string | null
+          entry_point: string
+          id: string
+          outcome: string | null
+          profile_id: string | null
+          self_service_shown: boolean | null
+          session_id: string
+          submitted_request_id: string | null
+          time_spent_seconds: number | null
+          updated_at: string | null
+          workspace_id: string
+        }
+        Insert: {
+          ai_response_shown?: boolean | null
+          article_id_clicked?: string | null
+          articles_shown?: string[] | null
+          created_at?: string | null
+          diagnostic_tree_id?: string | null
+          entry_point: string
+          id?: string
+          outcome?: string | null
+          profile_id?: string | null
+          self_service_shown?: boolean | null
+          session_id: string
+          submitted_request_id?: string | null
+          time_spent_seconds?: number | null
+          updated_at?: string | null
+          workspace_id: string
+        }
+        Update: {
+          ai_response_shown?: boolean | null
+          article_id_clicked?: string | null
+          articles_shown?: string[] | null
+          created_at?: string | null
+          diagnostic_tree_id?: string | null
+          entry_point?: string
+          id?: string
+          outcome?: string | null
+          profile_id?: string | null
+          self_service_shown?: boolean | null
+          session_id?: string
+          submitted_request_id?: string | null
+          time_spent_seconds?: number | null
+          updated_at?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deflection_events_article_id_clicked_fkey"
+            columns: ["article_id_clicked"]
+            isOneToOne: false
+            referencedRelation: "kb_articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deflection_events_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deflection_events_submitted_request_id_fkey"
+            columns: ["submitted_request_id"]
+            isOneToOne: false
+            referencedRelation: "requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deflection_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diagnostic_nodes: {
+        Row: {
+          body: string | null
+          created_at: string | null
+          id: string
+          kb_article_id: string | null
+          node_key: string
+          node_type: string | null
+          options: Json | null
+          prefill_description: string | null
+          prefill_title: string | null
+          sort_order: number | null
+          title: string
+          tree_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string | null
+          id?: string
+          kb_article_id?: string | null
+          node_key: string
+          node_type?: string | null
+          options?: Json | null
+          prefill_description?: string | null
+          prefill_title?: string | null
+          sort_order?: number | null
+          title: string
+          tree_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string | null
+          id?: string
+          kb_article_id?: string | null
+          node_key?: string
+          node_type?: string | null
+          options?: Json | null
+          prefill_description?: string | null
+          prefill_title?: string | null
+          sort_order?: number | null
+          title?: string
+          tree_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diagnostic_nodes_kb_article_id_fkey"
+            columns: ["kb_article_id"]
+            isOneToOne: false
+            referencedRelation: "kb_articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diagnostic_nodes_tree_id_fkey"
+            columns: ["tree_id"]
+            isOneToOne: false
+            referencedRelation: "diagnostic_trees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diagnostic_trees: {
+        Row: {
+          catalogue_service_ids: string[] | null
+          created_at: string | null
+          description: string | null
+          icon: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          slug: string
+          total_deflections: number | null
+          total_starts: number | null
+          trigger_keywords: string[] | null
+          updated_at: string | null
+          workspace_id: string
+        }
+        Insert: {
+          catalogue_service_ids?: string[] | null
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          slug: string
+          total_deflections?: number | null
+          total_starts?: number | null
+          trigger_keywords?: string[] | null
+          updated_at?: string | null
+          workspace_id: string
+        }
+        Update: {
+          catalogue_service_ids?: string[] | null
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          slug?: string
+          total_deflections?: number | null
+          total_starts?: number | null
+          trigger_keywords?: string[] | null
+          updated_at?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diagnostic_trees_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       form_fields: {
         Row: {
           conditional_logic: Json | null
@@ -1073,10 +1333,12 @@ export type Database = {
           category_id: string | null
           content: string
           created_at: string | null
+          deflection_count: number | null
           helpful_count: number | null
           id: string
           not_helpful_count: number | null
           published_at: string | null
+          shown_in_deflection_count: number | null
           slug: string | null
           status: string | null
           summary: string | null
@@ -1092,10 +1354,12 @@ export type Database = {
           category_id?: string | null
           content: string
           created_at?: string | null
+          deflection_count?: number | null
           helpful_count?: number | null
           id?: string
           not_helpful_count?: number | null
           published_at?: string | null
+          shown_in_deflection_count?: number | null
           slug?: string | null
           status?: string | null
           summary?: string | null
@@ -1111,10 +1375,12 @@ export type Database = {
           category_id?: string | null
           content?: string
           created_at?: string | null
+          deflection_count?: number | null
           helpful_count?: number | null
           id?: string
           not_helpful_count?: number | null
           published_at?: string | null
+          shown_in_deflection_count?: number | null
           slug?: string | null
           status?: string | null
           summary?: string | null
@@ -2016,6 +2282,62 @@ export type Database = {
             columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      self_service_actions: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          icon: string | null
+          id: string
+          integration_config: Json | null
+          integration_type: string | null
+          is_active: boolean | null
+          name: string
+          slug: string
+          total_uses: number | null
+          updated_at: string | null
+          verification_required: string | null
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          integration_config?: Json | null
+          integration_type?: string | null
+          is_active?: boolean | null
+          name: string
+          slug: string
+          total_uses?: number | null
+          updated_at?: string | null
+          verification_required?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          integration_config?: Json | null
+          integration_type?: string | null
+          is_active?: boolean | null
+          name?: string
+          slug?: string
+          total_uses?: number | null
+          updated_at?: string | null
+          verification_required?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_service_actions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
             referencedColumns: ["id"]
           },
         ]
