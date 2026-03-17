@@ -453,11 +453,11 @@ export default function SubmitRequestPage() {
             {/* Custom form fields */}
             {formFields.map(f => renderField(f))}
 
-            <div className="flex gap-3 pt-2">
-              <Button variant="outline" onClick={() => setStep(1)}>
+            <div className="flex flex-col-reverse md:flex-row gap-3 pt-2">
+              <Button variant="outline" className="w-full md:w-auto" onClick={() => setStep(1)}>
                 <ArrowLeft className="h-4 w-4 mr-1" /> Back
               </Button>
-              <Button className="flex-1" onClick={() => {
+              <Button className="flex-1" size="lg" onClick={() => {
                 if (!title.trim() || !description.trim()) {
                   toast.error("Title and description are required");
                   return;
