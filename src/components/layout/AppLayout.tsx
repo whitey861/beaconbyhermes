@@ -13,7 +13,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 export function AppLayout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const isMobile = useIsMobile();
   useDarkMode();
 
