@@ -216,7 +216,7 @@ export default function PortalPage() {
   const firstName = profile?.full_name?.split(" ")[0] ?? "there";
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
+    <div className="max-w-5xl mx-auto space-y-6 md:space-y-8">
       {/* Welcome */}
       <div>
         <h1 className="text-xl font-semibold">{greeting}, {firstName}</h1>
