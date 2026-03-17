@@ -65,17 +65,19 @@ export default function AgentPerformanceReport({ workspaceId, dateRange }: Props
 
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-sm">Requests per Agent</CardTitle></CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(214,20%,89%)" />
-              <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-              <YAxis tick={{ fontSize: 10 }} />
-              <Tooltip contentStyle={{ fontSize: 12 }} />
-              <Bar dataKey="assigned" name="Assigned" fill={COLORS[0]} radius={[4, 4, 0, 0]} />
-              <Bar dataKey="resolved" name="Resolved" fill={COLORS[1]} radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+        <CardContent className="overflow-x-auto">
+          <div className="min-w-[350px]">
+            <ResponsiveContainer width="100%" height={250}>
+              <BarChart data={data}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(214,20%,89%)" />
+                <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                <YAxis tick={{ fontSize: 10 }} />
+                <Tooltip contentStyle={{ fontSize: 12 }} />
+                <Bar dataKey="assigned" name="Assigned" fill={COLORS[0]} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="resolved" name="Resolved" fill={COLORS[1]} radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </CardContent>
       </Card>
 

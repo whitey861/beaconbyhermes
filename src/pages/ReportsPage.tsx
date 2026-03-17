@@ -23,30 +23,32 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-4 print:space-y-2" id="report-content">
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 print:hidden">
         <div>
-          <h1 className="text-lg font-semibold">Reports & Analytics</h1>
-          <p className="text-sm text-muted-foreground">Workspace performance insights</p>
+          <h1 className="text-base sm:text-lg font-semibold">Reports & Analytics</h1>
+          <p className="text-xs text-muted-foreground">Workspace performance insights</p>
         </div>
         <div className="flex items-center gap-2">
           <ReportDateRangePicker value={dateRange} onChange={setDateRange} />
           <Button size="sm" variant="outline" className="h-8 text-xs" onClick={printReport}>
-            <Printer className="h-3.5 w-3.5 mr-1" /> Print / PDF
+            <Printer className="h-3.5 w-3.5 mr-1" /> <span className="hidden sm:inline">Print / </span>PDF
           </Button>
         </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="print:hidden">
-          <TabsTrigger value="volume" className="text-xs">Volume</TabsTrigger>
-          <TabsTrigger value="sla" className="text-xs">SLA</TabsTrigger>
-          <TabsTrigger value="agents" className="text-xs">Agents</TabsTrigger>
-          <TabsTrigger value="catalogue" className="text-xs">Catalogue</TabsTrigger>
-          <TabsTrigger value="backlog" className="text-xs">Backlog</TabsTrigger>
-          <TabsTrigger value="csat" className="text-xs">CSAT</TabsTrigger>
-          <TabsTrigger value="approvals" className="text-xs">Approvals</TabsTrigger>
-          {isSuperAdmin && <TabsTrigger value="cross" className="text-xs">Cross-Workspace</TabsTrigger>}
-        </TabsList>
+        <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 print:hidden">
+          <TabsList className="w-max md:w-auto">
+            <TabsTrigger value="volume" className="text-xs">Volume</TabsTrigger>
+            <TabsTrigger value="sla" className="text-xs">SLA</TabsTrigger>
+            <TabsTrigger value="agents" className="text-xs">Agents</TabsTrigger>
+            <TabsTrigger value="catalogue" className="text-xs">Catalogue</TabsTrigger>
+            <TabsTrigger value="backlog" className="text-xs">Backlog</TabsTrigger>
+            <TabsTrigger value="csat" className="text-xs">CSAT</TabsTrigger>
+            <TabsTrigger value="approvals" className="text-xs">Approvals</TabsTrigger>
+            {isSuperAdmin && <TabsTrigger value="cross" className="text-xs">Cross-WS</TabsTrigger>}
+          </TabsList>
+        </div>
 
         <TabsContent value="volume">
           <RequestVolumeReport workspaceId={currentWorkspaceId} dateRange={dateRange} />

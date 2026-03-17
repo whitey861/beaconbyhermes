@@ -100,27 +100,26 @@ export default function DirectorReportsPage() {
   return (
     <div className="space-y-4 print:space-y-2" id="director-report-content">
       {/* Header */}
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 print:hidden">
         <div>
-          <h1 className="text-lg font-semibold" style={{ color: "#D97706" }}>Division Performance Reports</h1>
-          <p className="text-xs text-muted-foreground">Cross-workspace visibility across IT, Finance, HR, Legal and Payroll</p>
+          <h1 className="text-base sm:text-lg font-semibold" style={{ color: "#D97706" }}>Division Performance Reports</h1>
+          <p className="text-xs text-muted-foreground hidden sm:block">Cross-workspace visibility across IT, Finance, HR, Legal and Payroll</p>
           <p className="text-[10px] text-muted-foreground mt-0.5">Last refreshed: {format(lastRefreshed, "dd MMM yyyy HH:mm")}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 flex-wrap">
           <Button size="sm" variant="outline" className="h-7 text-xs" onClick={refresh} disabled={loading}>
             <RefreshCw className={cn("h-3 w-3 mr-1", loading && "animate-spin")} /> Refresh
           </Button>
-          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setShowSave(true)}>
-            <Save className="h-3 w-3 mr-1" /> Save Config
+          <Button size="sm" variant="outline" className="h-7 text-xs hidden sm:flex" onClick={() => setShowSave(true)}>
+            <Save className="h-3 w-3 mr-1" /> Save
           </Button>
-          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setShowSchedule(true)}>
+          <Button size="sm" variant="outline" className="h-7 text-xs hidden sm:flex" onClick={() => setShowSchedule(true)}>
             <Clock className="h-3 w-3 mr-1" /> Schedule
           </Button>
           <Button size="sm" variant="outline" className="h-7 text-xs" onClick={printReport}>
             <Printer className="h-3 w-3 mr-1" /> PDF
           </Button>
-          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => {
-            // Export overview CSV
+          <Button size="sm" variant="outline" className="h-7 text-xs hidden sm:flex" onClick={() => {
             const rows = filteredWorkspaces.map(ws => {
               const wsReqs = requests.filter(r => r.workspace_id === ws.id);
               const resolved = wsReqs.filter(r => r.resolved_at).length;
@@ -145,7 +144,7 @@ export default function DirectorReportsPage() {
       {/* Filter bar */}
       <div className="flex flex-wrap items-center gap-2 p-2 rounded-lg bg-card border print:hidden">
         <Select value={preset} onValueChange={handlePreset}>
-          <SelectTrigger className="h-7 w-36 text-xs"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-7 w-32 sm:w-36 text-xs"><SelectValue /></SelectTrigger>
           <SelectContent>
             {DATE_PRESETS.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
           </SelectContent>
@@ -177,7 +176,7 @@ export default function DirectorReportsPage() {
           </div>
         )}
 
-        <div className="h-5 w-px bg-border" />
+        <div className="h-5 w-px bg-border hidden sm:block" />
 
         <Popover>
           <PopoverTrigger asChild>
@@ -219,7 +218,7 @@ export default function DirectorReportsPage() {
           </PopoverContent>
         </Popover>
 
-        <div className="h-5 w-px bg-border" />
+        <div className="h-5 w-px bg-border hidden sm:block" />
 
         <div className="flex items-center gap-1.5">
           <Switch checked={comparePrior} onCheckedChange={setComparePrior} className="scale-75" />
@@ -229,15 +228,17 @@ export default function DirectorReportsPage() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="print:hidden flex-wrap">
-          <TabsTrigger value="overview" className="text-xs">Overview</TabsTrigger>
-          <TabsTrigger value="volume" className="text-xs">Volume & Trends</TabsTrigger>
-          <TabsTrigger value="sla" className="text-xs">SLA Performance</TabsTrigger>
-          <TabsTrigger value="team" className="text-xs">Team & Agent</TabsTrigger>
-          <TabsTrigger value="csat" className="text-xs">Satisfaction</TabsTrigger>
-          <TabsTrigger value="approvals" className="text-xs">Approvals & Backlog</TabsTrigger>
-          <TabsTrigger value="saved" className="text-xs">Saved Reports</TabsTrigger>
-        </TabsList>
+        <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 print:hidden">
+          <TabsList className="w-max md:w-auto">
+            <TabsTrigger value="overview" className="text-xs">Overview</TabsTrigger>
+            <TabsTrigger value="volume" className="text-xs">Volume</TabsTrigger>
+            <TabsTrigger value="sla" className="text-xs">SLA</TabsTrigger>
+            <TabsTrigger value="team" className="text-xs">Team</TabsTrigger>
+            <TabsTrigger value="csat" className="text-xs">CSAT</TabsTrigger>
+            <TabsTrigger value="approvals" className="text-xs">Approvals</TabsTrigger>
+            <TabsTrigger value="saved" className="text-xs">Saved</TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="overview">
           <DirectorOverviewTab requests={requests} priorRequests={priorRequests} workspaces={filteredWorkspaces} approvals={approvals} dateRange={dateRange} comparePrior={comparePrior} loading={loading} onNavigate={setActiveTab} />
