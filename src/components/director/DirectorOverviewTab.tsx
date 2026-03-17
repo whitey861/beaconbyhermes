@@ -105,7 +105,7 @@ export default function DirectorOverviewTab({ requests, priorRequests, workspace
 
   if (loading) return <p className="text-sm text-muted-foreground py-4">Loading...</p>;
 
-  const kpis = [
+  const kpis: { label: string; value: string | number; prior: number; color: string; raw?: number }[] = [
     { label: "Total Requests", value: stats.total, prior: stats.pTotal, color: "" },
     { label: "Resolved", value: stats.resolved, prior: stats.pResolved, color: stats.resolved > stats.total ? "text-accent" : "" },
     { label: "Open Backlog", value: stats.open, prior: stats.pOpen, color: stats.open > stats.pOpen ? "text-destructive" : "" },
