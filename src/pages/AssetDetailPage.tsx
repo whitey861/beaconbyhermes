@@ -158,7 +158,7 @@ export default function AssetDetailPage() {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Department</Label>
-                <Select value={form.org_department_id ?? ""} onValueChange={v => up("org_department_id", v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="">None</SelectItem>{departments.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent></Select>
+                <Select value={form.org_department_id ?? "__none__"} onValueChange={v => up("org_department_id", v === "__none__" ? null : v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="__none__">None</SelectItem>{departments.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}</SelectContent></Select>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Location</Label>
