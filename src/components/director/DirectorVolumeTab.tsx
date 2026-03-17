@@ -161,18 +161,20 @@ export default function DirectorVolumeTab({ requests, priorRequests, workspaces,
       {/* Chart 2 */}
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-sm">Created vs Resolved</CardTitle></CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={crData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(214,20%,89%)" />
-              <XAxis dataKey="date" tick={{ fontSize: 9 }} />
-              <YAxis tick={{ fontSize: 9 }} />
-              <Tooltip contentStyle={{ fontSize: 11 }} />
-              <Legend wrapperStyle={{ fontSize: 10 }} />
-              <Bar dataKey="created" name="Created" fill="hsl(213,66%,32%)" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="resolved" name="Resolved" fill="hsl(152,100%,33%)" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+        <CardContent className="overflow-x-auto">
+          <div className="min-w-[400px]">
+            <ResponsiveContainer width="100%" height={250}>
+              <BarChart data={crData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(214,20%,89%)" />
+                <XAxis dataKey="date" tick={{ fontSize: 9 }} />
+                <YAxis tick={{ fontSize: 9 }} />
+                <Tooltip contentStyle={{ fontSize: 11 }} />
+                <Legend wrapperStyle={{ fontSize: 10 }} />
+                <Bar dataKey="created" name="Created" fill="hsl(213,66%,32%)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="resolved" name="Resolved" fill="hsl(152,100%,33%)" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </CardContent>
       </Card>
 

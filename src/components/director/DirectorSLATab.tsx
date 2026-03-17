@@ -99,39 +99,43 @@ export default function DirectorSLATab({ requests, workspaces, dateRange }: Prop
       {/* Chart 1 */}
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-sm">SLA Compliance by Workspace</CardTitle></CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={wsCompliance}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(214,20%,89%)" />
-              <XAxis dataKey="name" tick={{ fontSize: 9 }} />
-              <YAxis tick={{ fontSize: 9 }} domain={[0, 100]} />
-              <Tooltip contentStyle={{ fontSize: 11 }} />
-              <Legend wrapperStyle={{ fontSize: 10 }} />
-              <ReferenceLine y={90} stroke="hsl(152,100%,33%)" strokeDasharray="3 3" label={{ value: "90% target", fontSize: 9 }} />
-              <Bar dataKey="response" name="Response %" fill="hsl(213,66%,32%)" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="resolution" name="Resolution %" fill="hsl(152,100%,33%)" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+        <CardContent className="overflow-x-auto">
+          <div className="min-w-[350px]">
+            <ResponsiveContainer width="100%" height={250}>
+              <BarChart data={wsCompliance}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(214,20%,89%)" />
+                <XAxis dataKey="name" tick={{ fontSize: 9 }} />
+                <YAxis tick={{ fontSize: 9 }} domain={[0, 100]} />
+                <Tooltip contentStyle={{ fontSize: 11 }} />
+                <Legend wrapperStyle={{ fontSize: 10 }} />
+                <ReferenceLine y={90} stroke="hsl(152,100%,33%)" strokeDasharray="3 3" label={{ value: "90% target", fontSize: 9 }} />
+                <Bar dataKey="response" name="Response %" fill="hsl(213,66%,32%)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="resolution" name="Resolution %" fill="hsl(152,100%,33%)" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </CardContent>
       </Card>
 
       {/* Chart 2 */}
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-sm">SLA Compliance Trend (Weekly)</CardTitle></CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={250}>
-            <LineChart data={trendData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(214,20%,89%)" />
-              <XAxis dataKey="date" tick={{ fontSize: 9 }} />
-              <YAxis tick={{ fontSize: 9 }} domain={[0, 100]} />
-              <Tooltip contentStyle={{ fontSize: 11 }} />
-              <Legend wrapperStyle={{ fontSize: 10 }} />
-              <ReferenceLine y={90} stroke="hsl(152,100%,33%)" strokeDasharray="3 3" />
-              {workspaces.map(ws => (
-                <Line key={ws.id} type="monotone" dataKey={ws.short_name} stroke={ws.colour} strokeWidth={2} dot={false} />
-              ))}
-            </LineChart>
-          </ResponsiveContainer>
+        <CardContent className="overflow-x-auto">
+          <div className="min-w-[400px]">
+            <ResponsiveContainer width="100%" height={250}>
+              <LineChart data={trendData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(214,20%,89%)" />
+                <XAxis dataKey="date" tick={{ fontSize: 9 }} />
+                <YAxis tick={{ fontSize: 9 }} domain={[0, 100]} />
+                <Tooltip contentStyle={{ fontSize: 11 }} />
+                <Legend wrapperStyle={{ fontSize: 10 }} />
+                <ReferenceLine y={90} stroke="hsl(152,100%,33%)" strokeDasharray="3 3" />
+                {workspaces.map(ws => (
+                  <Line key={ws.id} type="monotone" dataKey={ws.short_name} stroke={ws.colour} strokeWidth={2} dot={false} />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
         </CardContent>
       </Card>
 

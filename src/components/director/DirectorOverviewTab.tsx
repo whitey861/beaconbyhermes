@@ -139,7 +139,7 @@ export default function DirectorOverviewTab({ requests, priorRequests, workspace
       {/* Workspace Health Grid */}
       <div>
         <h2 className="text-sm font-semibold mb-2">Workspace Health</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
           {wsCards.map(({ ws, open, resolved, sla, avgCsat, miniData, total }) => (
             <Card key={ws.id} className="overflow-hidden">
               <div className="h-1" style={{ backgroundColor: ws.colour }} />
