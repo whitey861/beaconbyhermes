@@ -326,14 +326,14 @@ export default function PortalPage() {
       {/* Quick Actions */}
       <div>
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick Actions</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <div className="flex gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-3 lg:grid-cols-6 md:overflow-visible md:pb-0">
           {QUICK_ACTIONS.map(action => (
             <button
               key={action.label}
-              className="flex flex-col items-center gap-2 p-3 rounded-lg border bg-card hover:bg-muted/50 hover:shadow-sm transition-all text-center"
+              className="flex items-center gap-2 px-3 py-2 md:flex-col md:p-3 rounded-lg border bg-card hover:bg-muted/50 hover:shadow-sm transition-all text-center whitespace-nowrap flex-shrink-0 md:flex-shrink md:whitespace-normal min-h-[40px]"
               onClick={() => navigate(`/portal/${action.wsSlug}`)}
             >
-              <action.icon className="h-5 w-5 text-primary" />
+              <action.icon className="h-4 w-4 md:h-5 md:w-5 text-primary" />
               <span className="text-xs font-medium leading-tight">{action.label}</span>
             </button>
           ))}
