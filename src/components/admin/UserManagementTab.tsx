@@ -72,9 +72,15 @@ export default function UserManagementTab() {
       full_name: user.full_name, display_name: user.display_name, platform_role: user.platform_role,
       job_title: user.job_title, department_id: user.department_id, location_id: user.location_id,
       phone: user.phone, mobile: user.mobile, employee_id: user.employee_id,
+      reporting_access: user.reporting_access ?? false,
     }).eq("id", user.id);
     toast({ title: "User updated" });
     setEditUser(null);
+    fetchUsers();
+  };
+
+  const toggleReportingAccess = async (user: Profile) => {
+    await supabase.from("profiles").update({ reporting_access: !(user.reporting_access ?? false) }).eq("id", user.id);
     fetchUsers();
   };
 
