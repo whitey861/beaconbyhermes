@@ -179,7 +179,7 @@ export default function MyRequestsPage() {
                       {status && (
                         <Badge
                           variant="outline"
-                          className="text-2xs w-fit"
+                          className="text-2xs w-fit whitespace-nowrap"
                           style={{ color: status.colour, borderColor: `${status.colour}40` }}
                         >
                           {status.name}

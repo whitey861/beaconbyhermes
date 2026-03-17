@@ -231,7 +231,7 @@ export default function AgentRequestQueuePage() {
                     ) : <span className="text-xs text-muted-foreground">—</span>}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className="text-[10px] px-1.5" style={{ backgroundColor: `${r.workflow_statuses?.colour}20`, color: r.workflow_statuses?.colour }}>
+                    <Badge variant="secondary" className="text-[10px] px-1.5 whitespace-nowrap" style={{ backgroundColor: `${r.workflow_statuses?.colour}20`, color: r.workflow_statuses?.colour }}>
                       {r.workflow_statuses?.name}
                     </Badge>
                   </TableCell>
