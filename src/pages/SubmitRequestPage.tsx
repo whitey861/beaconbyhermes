@@ -514,11 +514,11 @@ export default function SubmitRequestPage() {
               ))}
             </div>
 
-            <div className="flex gap-3 pt-2">
-              <Button variant="outline" onClick={() => setStep(2)}>
+            <div className="flex flex-col-reverse md:flex-row gap-3 pt-2">
+              <Button variant="outline" className="w-full md:w-auto" onClick={() => setStep(2)}>
                 <ArrowLeft className="h-4 w-4 mr-1" /> Back
               </Button>
-              <Button className="flex-1" onClick={handleSubmit} disabled={isSubmitting}>
+              <Button className="flex-1" size="lg" onClick={handleSubmit} disabled={isSubmitting}>
                 {isSubmitting ? "Submitting..." : "Submit Request"}
               </Button>
             </div>
