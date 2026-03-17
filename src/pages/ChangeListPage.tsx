@@ -78,32 +78,32 @@ export default function ChangeListPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h1 className="text-lg font-semibold">Changes</h1>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => navigate("/agent/changes/calendar")}>
-            <Calendar className="h-4 w-4 mr-1" /> Calendar
+            <Calendar className="h-4 w-4 mr-1" /> <span className="hidden sm:inline">Calendar</span>
           </Button>
           <Button size="sm" onClick={() => navigate("/agent/changes/new")}>
-            <Plus className="h-4 w-4 mr-1" /> New Change
+            <Plus className="h-4 w-4 mr-1" /> <span className="hidden sm:inline">New Change</span><span className="sm:hidden">New</span>
           </Button>
         </div>
       </div>
 
-      <div className="flex gap-2">
-        <div className="relative flex-1">
+      <div className="flex gap-2 flex-wrap">
+        <div className="relative flex-1 min-w-[180px]">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input placeholder="Search changes..." value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-8 text-sm" />
         </div>
         <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-[140px] h-8 text-xs"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectTrigger className="w-[130px] h-8 text-xs"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Statuses</SelectItem>
             {Object.keys(STATUS_COLORS).map(s => <SelectItem key={s} value={s}>{s.replace(/_/g, " ")}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={filterType} onValueChange={setFilterType}>
-          <SelectTrigger className="w-[130px] h-8 text-xs"><SelectValue placeholder="Type" /></SelectTrigger>
+          <SelectTrigger className="w-[120px] h-8 text-xs"><SelectValue placeholder="Type" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Types</SelectItem>
             <SelectItem value="standard">Standard</SelectItem>
@@ -113,7 +113,37 @@ export default function ChangeListPage() {
         </Select>
       </div>
 
-      <Card>
+      {/* Mobile card list */}
+      <div className="md:hidden space-y-2">
+        {loading ? Array.from({ length: 5 }).map((_, i) => (
+          <Card key={i}><CardContent className="p-3"><div className="h-16 animate-pulse bg-muted rounded" /></CardContent></Card>
+        )) : filtered.length === 0 ? (
+          <Card><CardContent className="py-8 text-center">
+            <GitBranch className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
+            <p className="text-sm text-muted-foreground">No changes found</p>
+          </CardContent></Card>
+        ) : paginate(filtered, page).map(c => (
+          <Card key={c.id} className="active:bg-muted/50 transition-colors" onClick={() => navigate(`/agent/changes/${c.id}`)}>
+            <CardContent className="p-3 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-mono text-muted-foreground">{c.change_number}</span>
+                <div className="flex gap-1">
+                  <Badge variant="secondary" className={`text-[10px] px-1.5 capitalize ${TYPE_COLORS[c.type] ?? ""}`}>{c.type}</Badge>
+                  <Badge variant="secondary" className={`text-[10px] px-1.5 capitalize ${STATUS_COLORS[c.status] ?? ""}`}>{c.status?.replace(/_/g, " ")}</Badge>
+                </div>
+              </div>
+              <p className="text-sm font-medium line-clamp-1">{c.title}</p>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="truncate">{c.assigned_to?.full_name ?? "Unassigned"}</span>
+                {c.planned_start && <span className="ml-auto shrink-0">{new Date(c.planned_start).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}</span>}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Desktop table */}
+      <Card className="hidden md:block">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
