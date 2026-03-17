@@ -1,7 +1,9 @@
-import { Search } from "lucide-react";
+import { Search, HelpCircle } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/NotificationBell";
 
 export function AppHeader({ onSearchOpen }: { onSearchOpen?: () => void }) {
