@@ -114,25 +114,25 @@ export default function ApprovalResponsePage() {
   const alreadyDecided = approval.status !== "pending";
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto space-y-4 md:space-y-6">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+        <Button variant="ghost" size="icon" className="h-8 w-8 md:h-10 md:w-10" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-lg font-semibold">Approval Request</h1>
-          <p className="text-xs text-muted-foreground">{approval.step_name || "Approval step"}</p>
+          <h1 className="text-base md:text-lg font-semibold">Approval Request</h1>
+          <p className="text-2xs md:text-xs text-muted-foreground">{approval.step_name || "Approval step"}</p>
         </div>
       </div>
 
       {alreadyDecided && (
-        <div className={`rounded-lg p-4 flex items-center gap-3 border ${
+        <div className={`rounded-lg p-3 md:p-4 flex items-center gap-3 border ${
           approval.status === "approved" ? "bg-accent/10 border-accent/30" : "bg-destructive/10 border-destructive/30"
         }`}>
           {approval.status === "approved" ? (
-            <CheckCircle2 className="h-5 w-5 text-accent" />
+            <CheckCircle2 className="h-5 w-5 text-accent flex-shrink-0" />
           ) : (
-            <XCircle className="h-5 w-5 text-destructive" />
+            <XCircle className="h-5 w-5 text-destructive flex-shrink-0" />
           )}
           <div>
             <p className="text-sm font-medium capitalize">{approval.status}</p>
@@ -149,24 +149,24 @@ export default function ApprovalResponsePage() {
       {/* Request Summary */}
       <Card>
         <CardHeader className="pb-2">
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="font-mono text-xs" style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Badge variant="secondary" className="font-mono text-2xs md:text-xs" style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}>
               {request.request_number}
             </Badge>
             <Badge variant="secondary" className="text-2xs">{ws?.short_name}</Badge>
           </div>
-          <CardTitle className="text-base mt-2">{request.title}</CardTitle>
+          <CardTitle className="text-sm md:text-base mt-2">{request.title}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
               <p className="text-2xs text-muted-foreground">Requester</p>
-              <p className="font-medium">{requester?.full_name}</p>
+              <p className="font-medium text-sm">{requester?.full_name}</p>
               {requester?.job_title && <p className="text-xs text-muted-foreground">{requester.job_title}</p>}
             </div>
             <div>
               <p className="text-2xs text-muted-foreground">Service</p>
-              <p className="font-medium">{(request.catalogue_services as any)?.name || "General"}</p>
+              <p className="font-medium text-sm">{(request.catalogue_services as any)?.name || "General"}</p>
             </div>
             <div>
               <p className="text-2xs text-muted-foreground">Priority</p>
@@ -174,7 +174,7 @@ export default function ApprovalResponsePage() {
             </div>
             <div>
               <p className="text-2xs text-muted-foreground">Submitted</p>
-              <p>{request.created_at && format(new Date(request.created_at), "d MMM yyyy")}</p>
+              <p className="text-sm">{request.created_at && format(new Date(request.created_at), "d MMM yyyy")}</p>
             </div>
           </div>
 
@@ -199,22 +199,22 @@ export default function ApprovalResponsePage() {
         </CardContent>
       </Card>
 
-      {/* Action buttons */}
+      {/* Action buttons — large on mobile */}
       {!alreadyDecided && approval.approver_id === user?.id && (
-        <div className="flex gap-3">
+        <div className="flex flex-col-reverse md:flex-row gap-3">
           <Button
             variant="outline"
-            className="flex-1 gap-2 text-destructive border-destructive/30 hover:bg-destructive/5"
+            className="flex-1 gap-2 text-destructive border-destructive/30 hover:bg-destructive/5 h-14 md:h-10 text-base md:text-sm"
             onClick={() => setShowRejectDialog(true)}
           >
-            <XCircle className="h-4 w-4" />
+            <XCircle className="h-5 w-5 md:h-4 md:w-4" />
             Reject
           </Button>
           <Button
-            className="flex-1 gap-2"
+            className="flex-1 gap-2 h-14 md:h-10 text-base md:text-sm"
             onClick={() => setShowApproveDialog(true)}
           >
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 className="h-5 w-5 md:h-4 md:w-4" />
             Approve
           </Button>
         </div>

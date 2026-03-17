@@ -57,21 +57,21 @@ export default function HelpSectionPage() {
   if (!section) return <div className="p-6 text-muted-foreground">Loading...</div>;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-4 md:space-y-6">
       <Button variant="ghost" size="sm" onClick={() => navigate("/help")} className="gap-1">
         <ArrowLeft className="h-4 w-4" /> Back to Help Centre
       </Button>
 
       <div className="flex items-center gap-3">
         <div
-          className="h-12 w-12 rounded-lg flex items-center justify-center"
+          className="h-10 w-10 md:h-12 md:w-12 rounded-lg flex items-center justify-center flex-shrink-0"
           style={{ backgroundColor: `${section.colour}15`, color: section.colour }}
         >
-          {renderIcon(section.icon, "h-6 w-6")}
+          {renderIcon(section.icon, "h-5 w-5 md:h-6 md:w-6")}
         </div>
         <div>
-          <h1 className="text-2xl font-bold">{section.title}</h1>
-          {section.description && <p className="text-sm text-muted-foreground">{section.description}</p>}
+          <h1 className="text-xl md:text-2xl font-bold">{section.title}</h1>
+          {section.description && <p className="text-xs md:text-sm text-muted-foreground">{section.description}</p>}
         </div>
       </div>
 
@@ -82,12 +82,12 @@ export default function HelpSectionPage() {
         {articles.map((a) => (
           <Card
             key={a.id}
-            className="cursor-pointer hover:shadow-md transition-shadow"
+            className="cursor-pointer hover:shadow-md transition-shadow active:bg-muted/30"
             onClick={() => navigate(`/help/${sectionSlug}/${a.slug}`)}
           >
-            <CardContent className="p-4">
+            <CardContent className="p-3 md:p-4">
               <h3 className="text-sm font-semibold">{a.title}</h3>
-              {a.summary && <p className="text-xs text-muted-foreground mt-1">{a.summary}</p>}
+              {a.summary && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{a.summary}</p>}
               <p className="text-xs text-muted-foreground mt-2">
                 Updated {new Date(a.updated_at).toLocaleDateString()}
                 {a.views > 0 && ` · ${a.views} views`}
