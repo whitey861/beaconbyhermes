@@ -154,7 +154,7 @@ export default function AssetDetailPage() {
             <CardContent className="space-y-3">
               <div className="space-y-1.5">
                 <Label className="text-xs">Assigned To</Label>
-                <Select value={form.assigned_to_id ?? ""} onValueChange={v => up("assigned_to_id", v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="">None</SelectItem>{profiles.map(p => <SelectItem key={p.id} value={p.id}>{p.full_name}</SelectItem>)}</SelectContent></Select>
+                <Select value={form.assigned_to_id ?? "__none__"} onValueChange={v => up("assigned_to_id", v === "__none__" ? null : v)}><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="None" /></SelectTrigger><SelectContent><SelectItem value="__none__">None</SelectItem>{profiles.map(p => <SelectItem key={p.id} value={p.id}>{p.full_name}</SelectItem>)}</SelectContent></Select>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Department</Label>
