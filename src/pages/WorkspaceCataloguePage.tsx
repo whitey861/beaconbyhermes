@@ -170,7 +170,7 @@ export default function WorkspaceCataloguePage() {
             />
             {group.name}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {group.services.map(service => {
               const sla = service.sla_policy_id ? slaMap[service.sla_policy_id] : null;
               return (
