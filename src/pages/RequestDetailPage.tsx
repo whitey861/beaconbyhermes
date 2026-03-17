@@ -351,15 +351,15 @@ export default function RequestDetailPage() {
         <Card className="border-accent/30 bg-accent/5">
           <CardContent className="p-4 space-y-3">
             <p className="text-sm font-medium">How was your experience?</p>
-            <div className="flex gap-1">
+            <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map(s => (
                 <button
                   key={s}
                   onClick={() => setCsatRating(s)}
-                  className="p-1"
+                  className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center"
                 >
                   <Star
-                    className={`h-6 w-6 transition-colors ${s <= csatRating ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground/30"}`}
+                    className={`h-7 w-7 md:h-6 md:w-6 transition-colors ${s <= csatRating ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground/30"}`}
                   />
                 </button>
               ))}
@@ -370,7 +370,7 @@ export default function RequestDetailPage() {
               onChange={e => setCsatComment(e.target.value)}
               className="text-sm min-h-[60px]"
             />
-            <Button onClick={handleSubmitCsat} disabled={!csatRating} size="sm">
+            <Button onClick={handleSubmitCsat} disabled={!csatRating} size="sm" className="w-full md:w-auto">
               Submit Feedback
             </Button>
           </CardContent>
