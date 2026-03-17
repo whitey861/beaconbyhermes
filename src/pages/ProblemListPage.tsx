@@ -66,7 +66,7 @@ export default function ProblemListPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">Problems</h1>
         <Button size="sm" onClick={() => navigate("/agent/problems/new")}>
-          <Plus className="h-4 w-4 mr-1" /> New Problem
+          <Plus className="h-4 w-4 mr-1" /> <span className="hidden sm:inline">New Problem</span><span className="sm:hidden">New</span>
         </Button>
       </div>
 
@@ -84,7 +84,38 @@ export default function ProblemListPage() {
         </Select>
       </div>
 
-      <Card>
+      {/* Mobile card list */}
+      <div className="md:hidden space-y-2">
+        {loading ? Array.from({ length: 5 }).map((_, i) => (
+          <Card key={i}><CardContent className="p-3"><div className="h-16 animate-pulse bg-muted rounded" /></CardContent></Card>
+        )) : filtered.length === 0 ? (
+          <Card><CardContent className="py-8 text-center">
+            <Bug className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
+            <p className="text-sm text-muted-foreground">No problems found</p>
+          </CardContent></Card>
+        ) : paginate(filtered, page).map(p => (
+          <Card key={p.id} className="active:bg-muted/50 transition-colors" onClick={() => navigate(`/agent/problems/${p.id}`)}>
+            <CardContent className="p-3 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-mono text-muted-foreground">{p.problem_number}</span>
+                <div className="flex gap-1 items-center">
+                  <Badge variant="secondary" className={`text-[10px] px-1.5 capitalize ${STATUS_COLORS[p.status] ?? ""}`}>{p.status?.replace(/_/g, " ")}</Badge>
+                  {p.is_known_error && <AlertTriangle className="h-3.5 w-3.5 text-warning" />}
+                </div>
+              </div>
+              <p className="text-sm font-medium line-clamp-1">{p.title}</p>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="capitalize">{p.priority}</span>
+                <span className="truncate">{p.assigned_to?.full_name ?? "Unassigned"}</span>
+                <span className="ml-auto">{incidentCounts[p.id] ?? 0} incidents</span>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Desktop table */}
+      <Card className="hidden md:block">
         <CardContent className="p-0">
           <Table>
             <TableHeader>

@@ -251,15 +251,17 @@ export default function AgentDashboardPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Request Volume (14 days)</CardTitle>
           </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={volumeByDay}>
-                <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
-                <Tooltip />
-                <Bar dataKey="count" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <CardContent className="overflow-x-auto">
+            <div className="min-w-[400px]">
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={volumeByDay}>
+                  <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
+                  <Tooltip />
+                  <Bar dataKey="count" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
 
@@ -306,15 +308,17 @@ export default function AgentDashboardPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">By Catalogue Group</CardTitle>
           </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={Math.max(120, byCatalogueGroup.length * 28)}>
-              <BarChart data={byCatalogueGroup} layout="vertical" margin={{ left: 100 }}>
-                <XAxis type="number" tick={{ fontSize: 10 }} allowDecimals={false} />
-                <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={100} />
-                <Tooltip />
-                <Bar dataKey="value" fill="hsl(var(--primary))" radius={[0, 3, 3, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <CardContent className="overflow-x-auto">
+            <div className="min-w-[350px]">
+              <ResponsiveContainer width="100%" height={Math.max(120, byCatalogueGroup.length * 28)}>
+                <BarChart data={byCatalogueGroup} layout="vertical" margin={{ left: 80 }}>
+                  <XAxis type="number" tick={{ fontSize: 10 }} allowDecimals={false} />
+                  <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={80} />
+                  <Tooltip />
+                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[0, 3, 3, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
       )}
@@ -336,10 +340,10 @@ export default function AgentDashboardPage() {
                 {breachedRequests.map((r: any) => (
                   <div
                     key={r.id}
-                    className="flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 cursor-pointer transition-colors"
+                    className="flex items-center gap-2 md:gap-3 p-2 rounded-md hover:bg-muted/50 active:bg-muted/60 cursor-pointer transition-colors min-h-[44px]"
                     onClick={() => navigate(`/agent/requests/${r.id}`)}
                   >
-                    <span className="text-xs font-mono text-muted-foreground w-20 shrink-0">{r.request_number}</span>
+                    <span className="text-xs font-mono text-muted-foreground shrink-0 hidden md:inline w-20">{r.request_number}</span>
                     <span className="text-sm truncate flex-1">{r.title}</span>
                     <SLAProgressBar createdAt={r.created_at} dueAt={r.resolution_due_at} compact />
                   </div>
@@ -364,10 +368,10 @@ export default function AgentDashboardPage() {
                 {myRequests.map((r: any) => (
                   <div
                     key={r.id}
-                    className="flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 cursor-pointer transition-colors"
+                    className="flex items-center gap-2 md:gap-3 p-2 rounded-md hover:bg-muted/50 active:bg-muted/60 cursor-pointer transition-colors min-h-[44px]"
                     onClick={() => navigate(`/agent/requests/${r.id}`)}
                   >
-                    <span className="text-xs font-mono text-muted-foreground w-20 shrink-0">{r.request_number}</span>
+                    <span className="text-xs font-mono text-muted-foreground shrink-0 hidden md:inline w-20">{r.request_number}</span>
                     <span className="text-sm truncate flex-1">{r.title}</span>
                     <Badge
                       variant="secondary"

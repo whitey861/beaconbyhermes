@@ -283,8 +283,8 @@ export default function AgentRequestDetailPage() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/agent/requests")}>
+      <div className="flex items-center gap-2 md:gap-3 flex-wrap">
+        <Button variant="ghost" size="icon" className="shrink-0" onClick={() => navigate("/agent/requests")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <Badge variant="secondary" className="text-xs font-mono" style={{
@@ -309,10 +309,10 @@ export default function AgentRequestDetailPage() {
             <FileText className="h-3 w-3 mr-0.5" /> {(request as any).matter_reference}
           </Badge>
         )}
-        <h1 className="text-lg font-semibold flex-1 truncate">{request.title}</h1>
+        <h1 className="text-base md:text-lg font-semibold flex-1 basis-full md:basis-auto truncate">{request.title}</h1>
       </div>
 
-      {/* Two-column layout */}
+      {/* Two-column layout — sidebar stacks below on mobile */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4">
         {/* LEFT COLUMN */}
         <div className="space-y-4">

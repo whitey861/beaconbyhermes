@@ -120,7 +120,7 @@ export default function AgentRequestQueuePage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">{currentWorkspaceShortName} Requests</h1>
-        <Button size="sm" onClick={() => navigate("/agent/requests/new")}><Plus className="h-4 w-4 mr-1" /> New Request</Button>
+        <Button size="sm" onClick={() => navigate("/agent/requests/new")}><Plus className="h-4 w-4 mr-1" /> <span className="hidden sm:inline">New Request</span><span className="sm:hidden">New</span></Button>
       </div>
 
       {isPayroll && payPeriod && (
@@ -131,17 +131,19 @@ export default function AgentRequestQueuePage() {
       )}
 
       <Tabs value={tab} onValueChange={v => { setTab(v); setPage(0); }}>
-        <TabsList className="h-8">
-          <TabsTrigger value="all" className="text-xs h-7">All</TabsTrigger>
-          <TabsTrigger value="mine" className="text-xs h-7">My Requests</TabsTrigger>
-          <TabsTrigger value="unassigned" className="text-xs h-7">Unassigned</TabsTrigger>
-          <TabsTrigger value="breached" className="text-xs h-7">SLA Breached</TabsTrigger>
-          <TabsTrigger value="approval" className="text-xs h-7">Awaiting Approval</TabsTrigger>
-          <TabsTrigger value="recent" className="text-xs h-7">Recent</TabsTrigger>
-          {isHR && isTeamLeadOrAdmin && (
-            <TabsTrigger value="sensitive" className="text-xs h-7"><ShieldAlert className="h-3 w-3 mr-1" /> Sensitive</TabsTrigger>
-          )}
-        </TabsList>
+        <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
+          <TabsList className="h-8 w-max md:w-auto">
+            <TabsTrigger value="all" className="text-xs h-7">All</TabsTrigger>
+            <TabsTrigger value="mine" className="text-xs h-7">Mine</TabsTrigger>
+            <TabsTrigger value="unassigned" className="text-xs h-7">Unassigned</TabsTrigger>
+            <TabsTrigger value="breached" className="text-xs h-7">Breached</TabsTrigger>
+            <TabsTrigger value="approval" className="text-xs h-7">Approval</TabsTrigger>
+            <TabsTrigger value="recent" className="text-xs h-7">Recent</TabsTrigger>
+            {isHR && isTeamLeadOrAdmin && (
+              <TabsTrigger value="sensitive" className="text-xs h-7"><ShieldAlert className="h-3 w-3 mr-1" /> Sensitive</TabsTrigger>
+            )}
+          </TabsList>
+        </div>
       </Tabs>
 
       <div className="flex gap-2">
@@ -150,7 +152,7 @@ export default function AgentRequestQueuePage() {
           <Input placeholder="Search requests..." value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} className="pl-8 h-8 text-sm" />
         </div>
         <Button variant={showFilters ? "secondary" : "outline"} size="sm" onClick={() => setShowFilters(!showFilters)}>
-          <Filter className="h-3.5 w-3.5 mr-1" /> Filters
+          <Filter className="h-3.5 w-3.5 mr-1" /> <span className="hidden sm:inline">Filters</span>
         </Button>
       </div>
 
@@ -176,7 +178,40 @@ export default function AgentRequestQueuePage() {
         </div>
       )}
 
-      <Card>
+      {/* Mobile card list */}
+      <div className="md:hidden space-y-2">
+        {loading ? Array.from({ length: 5 }).map((_, i) => (
+          <Card key={i}><CardContent className="p-3"><div className="h-16 animate-pulse bg-muted rounded" /></CardContent></Card>
+        )) : paged.length === 0 ? (
+          <Card><CardContent className="py-8 text-center">
+            <CheckCircle2 className="h-8 w-8 text-accent/50 mx-auto mb-2" />
+            <p className="text-sm text-muted-foreground">No open requests. Great work!</p>
+          </CardContent></Card>
+        ) : paged.map(r => (
+          <Card key={r.id} className="active:bg-muted/50 transition-colors" onClick={() => navigate(`/agent/requests/${r.id}`)}>
+            <CardContent className="p-3 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-mono text-muted-foreground">{r.request_number}</span>
+                <Badge variant="secondary" className="text-[10px] px-1.5 whitespace-nowrap" style={{ backgroundColor: `${r.workflow_statuses?.colour}20`, color: r.workflow_statuses?.colour }}>
+                  {r.workflow_statuses?.name}
+                </Badge>
+              </div>
+              <p className="text-sm font-medium line-clamp-1 flex items-center gap-1">
+                {r.is_sensitive && <ShieldAlert className="h-3.5 w-3.5 text-destructive shrink-0" />}
+                {r.title}
+              </p>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="truncate">{r.requester?.full_name}</span>
+                <Badge variant="secondary" className={`text-[10px] px-1.5 ${PRIORITY_COLORS[r.priority]}`}>{r.priority}</Badge>
+                {r.resolution_due_at && <div className="ml-auto shrink-0"><SLAProgressBar createdAt={r.created_at} dueAt={r.resolution_due_at} compact /></div>}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Desktop table */}
+      <Card className="hidden md:block">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
