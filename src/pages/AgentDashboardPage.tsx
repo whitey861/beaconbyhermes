@@ -308,15 +308,17 @@ export default function AgentDashboardPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">By Catalogue Group</CardTitle>
           </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={Math.max(120, byCatalogueGroup.length * 28)}>
-              <BarChart data={byCatalogueGroup} layout="vertical" margin={{ left: 100 }}>
-                <XAxis type="number" tick={{ fontSize: 10 }} allowDecimals={false} />
-                <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={100} />
-                <Tooltip />
-                <Bar dataKey="value" fill="hsl(var(--primary))" radius={[0, 3, 3, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <CardContent className="overflow-x-auto">
+            <div className="min-w-[350px]">
+              <ResponsiveContainer width="100%" height={Math.max(120, byCatalogueGroup.length * 28)}>
+                <BarChart data={byCatalogueGroup} layout="vertical" margin={{ left: 80 }}>
+                  <XAxis type="number" tick={{ fontSize: 10 }} allowDecimals={false} />
+                  <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={80} />
+                  <Tooltip />
+                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[0, 3, 3, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
       )}
