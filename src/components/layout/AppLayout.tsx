@@ -13,7 +13,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 export function AppLayout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const isMobile = useIsMobile();
   useDarkMode();
 
@@ -27,7 +26,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
         <div className="flex-1 flex flex-col min-w-0">
           {/* Mobile header */}
-          {isMobile && <MobileHeader onMoreOpen={() => setMoreOpen(true)} />}
+          {isMobile && <MobileHeader />}
           {/* Desktop/Tablet header */}
           {!isMobile && (
             <AppHeader onSearchOpen={() => setSearchOpen(true)} onHelpToggle={() => setHelpOpen((v) => !v)} />
