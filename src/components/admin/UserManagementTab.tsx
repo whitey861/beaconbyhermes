@@ -15,7 +15,7 @@ interface Profile {
   id: string; email: string; full_name: string; platform_role: string | null;
   is_active: boolean | null; job_title: string | null; department_id: string | null;
   location_id: string | null; display_name: string | null; phone: string | null;
-  mobile: string | null; employee_id: string | null;
+  mobile: string | null; employee_id: string | null; reporting_access: boolean | null;
 }
 
 const ROLES = ["staff", "workspace_admin", "super_admin"];
@@ -34,7 +34,7 @@ export default function UserManagementTab() {
 
   const fetchUsers = async () => {
     const { data } = await supabase.from("profiles")
-      .select("id, email, full_name, platform_role, is_active, job_title, department_id, location_id, display_name, phone, mobile, employee_id")
+      .select("id, email, full_name, platform_role, is_active, job_title, department_id, location_id, display_name, phone, mobile, employee_id, reporting_access")
       .order("full_name");
     setUsers(data ?? []);
   };
@@ -72,9 +72,15 @@ export default function UserManagementTab() {
       full_name: user.full_name, display_name: user.display_name, platform_role: user.platform_role,
       job_title: user.job_title, department_id: user.department_id, location_id: user.location_id,
       phone: user.phone, mobile: user.mobile, employee_id: user.employee_id,
+      reporting_access: user.reporting_access ?? false,
     }).eq("id", user.id);
     toast({ title: "User updated" });
     setEditUser(null);
+    fetchUsers();
+  };
+
+  const toggleReportingAccess = async (user: Profile) => {
+    await supabase.from("profiles").update({ reporting_access: !(user.reporting_access ?? false) }).eq("id", user.id);
     fetchUsers();
   };
 
@@ -134,6 +140,7 @@ export default function UserManagementTab() {
                 <th className="text-left text-xs font-medium text-muted-foreground">Email</th>
                 <th className="text-left text-xs font-medium text-muted-foreground">Role</th>
                 <th className="text-left text-xs font-medium text-muted-foreground">Workspaces</th>
+                <th className="text-center text-xs font-medium text-muted-foreground">Reporting</th>
                 <th className="text-center text-xs font-medium text-muted-foreground">Active</th>
                 <th className="text-right text-xs font-medium text-muted-foreground">Actions</th>
               </tr></thead>
@@ -147,6 +154,10 @@ export default function UserManagementTab() {
                       {(agentWorkspaces[u.id] ?? []).map((w, i) => (
                         <Badge key={i} variant="secondary" className="text-[9px] mr-0.5">{w.name}</Badge>
                       ))}
+                    </td>
+                    <td className="text-center">
+                      <Switch checked={u.reporting_access ?? false} onCheckedChange={() => toggleReportingAccess(u)} className="scale-75" />
+                      {u.reporting_access && <Badge variant="outline" className="text-[8px] ml-0.5" style={{ color: "#D97706", borderColor: "#D97706" }}>Reporting</Badge>}
                     </td>
                     <td className="text-center">
                       <Switch checked={u.is_active ?? true} onCheckedChange={() => toggleActive(u)} className="scale-75" />
@@ -226,6 +237,13 @@ export default function UserManagementTab() {
                 <div><Label className="text-xs">Mobile</Label><Input value={editUser.mobile ?? ""} onChange={e => setEditUser({ ...editUser, mobile: e.target.value })} className="h-8 text-xs" /></div>
               </div>
               <Button size="sm" className="w-full" onClick={() => updateUser(editUser)}>Save Changes</Button>
+              <div className="flex items-center gap-2 pt-1">
+                <Switch checked={editUser.reporting_access ?? false} onCheckedChange={v => setEditUser({ ...editUser, reporting_access: v })} className="scale-75" />
+                <div>
+                  <Label className="text-xs">Reporting Access</Label>
+                  <p className="text-[10px] text-muted-foreground">Grants access to the Director Reporting area across all workspaces. Does not grant agent access.</p>
+                </div>
+              </div>
             </div>
           )}
         </DialogContent>
