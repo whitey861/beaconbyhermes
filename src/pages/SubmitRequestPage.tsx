@@ -132,7 +132,7 @@ export default function SubmitRequestPage() {
             placeholder={field.placeholder ?? ""}
             value={customValues[field.field_key] ?? ""}
             onChange={e => setCustomField(field.field_key, e.target.value)}
-            className="h-9 text-sm"
+            className="h-10 md:h-9 text-sm"
           />
         )}
         {field.field_type === "textarea" && (
@@ -184,7 +184,7 @@ export default function SubmitRequestPage() {
           </Select>
         )}
         {field.field_type === "checkbox" && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-h-[44px]">
             <Checkbox
               checked={!!customValues[field.field_key]}
               onCheckedChange={v => setCustomField(field.field_key, v)}
@@ -322,7 +322,7 @@ export default function SubmitRequestPage() {
   // Success screen
   if (submitted) {
     return (
-      <div className="max-w-lg mx-auto text-center space-y-6 py-12">
+      <div className="max-w-lg mx-auto text-center space-y-6 py-8 md:py-12 px-4">
         <div className="h-14 w-14 rounded-full bg-accent/10 flex items-center justify-center mx-auto">
           <Check className="h-7 w-7 text-accent" />
         </div>
@@ -338,9 +338,9 @@ export default function SubmitRequestPage() {
             <span>Expected response within {formatMinutes(sla.response_medium)}</span>
           </div>
         )}
-        <div className="flex gap-3 justify-center">
-          <Button variant="outline" onClick={() => navigate("/my-requests")}>Track your request</Button>
-          <Button onClick={() => navigate(`/portal/${workspaceSlug}`)}>Submit another</Button>
+        <div className="flex flex-col md:flex-row gap-3 justify-center">
+          <Button variant="outline" className="w-full md:w-auto" onClick={() => navigate("/my-requests")}>Track your request</Button>
+          <Button className="w-full md:w-auto" onClick={() => navigate(`/portal/${workspaceSlug}`)}>Submit another</Button>
         </div>
       </div>
     );
@@ -349,7 +349,7 @@ export default function SubmitRequestPage() {
   const ws = service.workspaces;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto space-y-4 md:space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" onClick={() => navigate(`/portal/${workspaceSlug}`)}>
@@ -368,22 +368,26 @@ export default function SubmitRequestPage() {
       </div>
 
       {/* Steps indicator */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 md:gap-2">
         {[1, 2, 3].map(s => (
-          <div key={s} className="flex items-center gap-2 flex-1">
+          <div key={s} className="flex items-center gap-1 md:gap-2 flex-1">
             <div
-              className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-medium transition-colors ${
+              className={`h-6 w-6 md:h-7 md:w-7 rounded-full flex items-center justify-center text-2xs md:text-xs font-medium transition-colors flex-shrink-0 ${
                 step >= s ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
               }`}
             >
               {s}
             </div>
-            <span className={`text-xs font-medium ${step >= s ? "text-foreground" : "text-muted-foreground"}`}>
+            <span className={`text-2xs md:text-xs font-medium hidden md:inline ${step >= s ? "text-foreground" : "text-muted-foreground"}`}>
               {s === 1 ? "Confirm" : s === 2 ? "Details" : "Review"}
             </span>
             {s < 3 && <div className={`flex-1 h-px ${step > s ? "bg-primary" : "bg-border"}`} />}
           </div>
         ))}
+        {/* Mobile step label */}
+        <span className="text-xs text-muted-foreground md:hidden ml-1">
+          Step {step} of 3
+        </span>
       </div>
 
       {/* Step 1: Confirm */}
@@ -414,7 +418,7 @@ export default function SubmitRequestPage() {
                 ⚠️ This service requires manager approval before work begins.
               </div>
             )}
-            <Button className="w-full" onClick={() => setStep(2)}>
+            <Button className="w-full" size="lg" onClick={() => setStep(2)}>
               Continue <ArrowRight className="h-4 w-4 ml-1" />
             </Button>
           </CardContent>
@@ -449,11 +453,11 @@ export default function SubmitRequestPage() {
             {/* Custom form fields */}
             {formFields.map(f => renderField(f))}
 
-            <div className="flex gap-3 pt-2">
-              <Button variant="outline" onClick={() => setStep(1)}>
+            <div className="flex flex-col-reverse md:flex-row gap-3 pt-2">
+              <Button variant="outline" className="w-full md:w-auto" onClick={() => setStep(1)}>
                 <ArrowLeft className="h-4 w-4 mr-1" /> Back
               </Button>
-              <Button className="flex-1" onClick={() => {
+              <Button className="flex-1" size="lg" onClick={() => {
                 if (!title.trim() || !description.trim()) {
                   toast.error("Title and description are required");
                   return;
@@ -510,11 +514,11 @@ export default function SubmitRequestPage() {
               ))}
             </div>
 
-            <div className="flex gap-3 pt-2">
-              <Button variant="outline" onClick={() => setStep(2)}>
+            <div className="flex flex-col-reverse md:flex-row gap-3 pt-2">
+              <Button variant="outline" className="w-full md:w-auto" onClick={() => setStep(2)}>
                 <ArrowLeft className="h-4 w-4 mr-1" /> Back
               </Button>
-              <Button className="flex-1" onClick={handleSubmit} disabled={isSubmitting}>
+              <Button className="flex-1" size="lg" onClick={handleSubmit} disabled={isSubmitting}>
                 {isSubmitting ? "Submitting..." : "Submit Request"}
               </Button>
             </div>

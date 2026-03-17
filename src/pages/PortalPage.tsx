@@ -216,11 +216,11 @@ export default function PortalPage() {
   const firstName = profile?.full_name?.split(" ")[0] ?? "there";
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
+    <div className="max-w-5xl mx-auto space-y-6 md:space-y-8">
       {/* Welcome */}
       <div>
-        <h1 className="text-xl font-semibold">{greeting}, {firstName}</h1>
-        <p className="text-sm text-muted-foreground">What do you need help with today?</p>
+        <h1 className="text-lg md:text-xl font-semibold">{greeting}, {firstName}</h1>
+        <p className="text-xs md:text-sm text-muted-foreground">What do you need help with today?</p>
       </div>
 
       {/* Announcements */}
@@ -249,10 +249,10 @@ export default function PortalPage() {
       <div className="relative">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <Input
-          placeholder="Search for services, articles, or your requests..."
+          placeholder="Search services, articles..."
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          className="h-12 pl-11 text-base bg-card border shadow-sm"
+          className="h-[52px] md:h-12 pl-11 text-base bg-card border shadow-sm"
         />
         {searchQuery && searchResults.length > 0 && (
           <div className="absolute z-50 top-full mt-1 w-full bg-card border rounded-lg shadow-lg max-h-80 overflow-auto">
@@ -295,25 +295,27 @@ export default function PortalPage() {
       {/* Department Tiles */}
       <div>
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Service Departments</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-3">
           {workspaces.map(ws => {
             const Icon = WS_ICONS[ws.icon ?? ""] ?? Monitor;
             return (
               <Card
                 key={ws.id}
                 className="cursor-pointer hover:shadow-md transition-all border group"
-                style={{ borderTopColor: ws.colour, borderTopWidth: 3 }}
+                style={{ borderLeftColor: ws.colour, borderLeftWidth: 4 }}
                 onClick={() => navigate(`/portal/${ws.slug}`)}
               >
-                <CardContent className="p-4 text-center">
+                <CardContent className="p-3 md:p-4 flex items-center gap-3 md:flex-col md:text-center">
                   <div
-                    className="h-10 w-10 rounded-lg flex items-center justify-center mx-auto mb-2 transition-transform group-hover:scale-110"
+                    className="h-8 w-8 md:h-10 md:w-10 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 md:mx-auto md:mb-1"
                     style={{ backgroundColor: `${ws.colour}12` }}
                   >
-                    <Icon className="h-5 w-5" style={{ color: ws.colour }} />
+                    <Icon className="h-4 w-4 md:h-5 md:w-5" style={{ color: ws.colour }} />
                   </div>
-                  <p className="text-sm font-medium">{ws.short_name}</p>
-                  <p className="text-2xs text-muted-foreground mt-0.5 line-clamp-2">{ws.name}</p>
+                  <div className="min-w-0 md:w-full">
+                    <p className="text-sm font-medium truncate">{ws.short_name}</p>
+                    <p className="text-2xs text-muted-foreground line-clamp-1 md:line-clamp-2 md:mt-0.5">{ws.name}</p>
+                  </div>
                 </CardContent>
               </Card>
             );
@@ -324,14 +326,14 @@ export default function PortalPage() {
       {/* Quick Actions */}
       <div>
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick Actions</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <div className="flex gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-3 lg:grid-cols-6 md:overflow-visible md:pb-0">
           {QUICK_ACTIONS.map(action => (
             <button
               key={action.label}
-              className="flex flex-col items-center gap-2 p-3 rounded-lg border bg-card hover:bg-muted/50 hover:shadow-sm transition-all text-center"
+              className="flex items-center gap-2 px-3 py-2 md:flex-col md:p-3 rounded-lg border bg-card hover:bg-muted/50 hover:shadow-sm transition-all text-center whitespace-nowrap flex-shrink-0 md:flex-shrink md:whitespace-normal min-h-[40px]"
               onClick={() => navigate(`/portal/${action.wsSlug}`)}
             >
-              <action.icon className="h-5 w-5 text-primary" />
+              <action.icon className="h-4 w-4 md:h-5 md:w-5 text-primary" />
               <span className="text-xs font-medium leading-tight">{action.label}</span>
             </button>
           ))}
@@ -359,29 +361,43 @@ export default function PortalPage() {
                   return (
                     <button
                       key={req.id}
-                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors text-left"
+                      className="w-full flex flex-col md:flex-row md:items-center gap-1 md:gap-3 px-4 py-3 hover:bg-muted/30 transition-colors text-left"
                       onClick={() => navigate(`/portal/requests/${req.id}`)}
                     >
-                      <Badge
-                        variant="secondary"
-                        className="text-2xs font-mono flex-shrink-0"
-                        style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}
-                      >
-                        {req.request_number}
-                      </Badge>
-                      <span className="text-sm flex-1 truncate">{req.title}</span>
-                      {status && (
+                      <div className="flex items-center gap-2">
                         <Badge
-                          variant="outline"
-                          className="text-2xs flex-shrink-0"
-                          style={{ color: status.colour, borderColor: `${status.colour}40` }}
+                          variant="secondary"
+                          className="text-2xs font-mono flex-shrink-0"
+                          style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}
                         >
-                          {status.name}
+                          {req.request_number}
                         </Badge>
-                      )}
-                      <span className="text-2xs text-muted-foreground flex-shrink-0">
-                        {req.updated_at && formatDistanceToNow(new Date(req.updated_at), { addSuffix: true })}
-                      </span>
+                        {status && (
+                          <Badge
+                            variant="outline"
+                            className="text-2xs flex-shrink-0 whitespace-nowrap md:hidden"
+                            style={{ color: status.colour, borderColor: `${status.colour}40` }}
+                          >
+                            {status.name}
+                          </Badge>
+                        )}
+                      </div>
+                      <span className="text-sm flex-1 truncate line-clamp-2 md:line-clamp-1">{req.title}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-2xs text-muted-foreground">{ws?.short_name}</span>
+                        <span className="text-2xs text-muted-foreground">
+                          {req.updated_at && formatDistanceToNow(new Date(req.updated_at), { addSuffix: true })}
+                        </span>
+                        {status && (
+                          <Badge
+                            variant="outline"
+                            className="text-2xs flex-shrink-0 whitespace-nowrap hidden md:inline-flex"
+                            style={{ color: status.colour, borderColor: `${status.colour}40` }}
+                          >
+                            {status.name}
+                          </Badge>
+                        )}
+                      </div>
                     </button>
                   );
                 })}
@@ -395,7 +411,7 @@ export default function PortalPage() {
       {kbArticles.length > 0 && (
         <div>
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Helpful Articles</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {kbArticles.map(article => {
               const ws = article.workspace_id ? wsMap[article.workspace_id] : null;
               return (

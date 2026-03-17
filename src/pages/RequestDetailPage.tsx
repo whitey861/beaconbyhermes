@@ -166,15 +166,15 @@ export default function RequestDetailPage() {
   const isClosed = status?.is_closed;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-4 md:space-y-6">
       {/* Header */}
-      <div className="flex items-start gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/my-requests")}>
+      <div className="flex items-start gap-2 md:gap-3">
+        <Button variant="ghost" size="icon" className="h-8 w-8 md:h-10 md:w-10" onClick={() => navigate("/my-requests")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div className="flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="secondary" className="font-mono text-xs" style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 md:gap-2 flex-wrap">
+            <Badge variant="secondary" className="font-mono text-2xs md:text-xs" style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}>
               {request.request_number}
             </Badge>
             {status && (
@@ -186,8 +186,8 @@ export default function RequestDetailPage() {
               {request.priority}
             </Badge>
           </div>
-          <h1 className="text-lg font-semibold mt-1">{request.title}</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <h1 className="text-base md:text-lg font-semibold mt-1">{request.title}</h1>
+          <p className="text-2xs md:text-xs text-muted-foreground mt-0.5">
             {ws?.name} · Created {request.created_at && format(new Date(request.created_at), "d MMM yyyy 'at' HH:mm")}
           </p>
         </div>
@@ -195,7 +195,7 @@ export default function RequestDetailPage() {
 
       {/* SLA info */}
       {(request.response_due_at || request.resolution_due_at) && (
-        <div className="flex gap-4 text-xs">
+        <div className="flex flex-col md:flex-row gap-2 md:gap-4 text-xs">
           {request.response_due_at && (
             <div className="flex items-center gap-1">
               <Clock className="h-3 w-3 text-muted-foreground" />
@@ -351,15 +351,15 @@ export default function RequestDetailPage() {
         <Card className="border-accent/30 bg-accent/5">
           <CardContent className="p-4 space-y-3">
             <p className="text-sm font-medium">How was your experience?</p>
-            <div className="flex gap-1">
+            <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map(s => (
                 <button
                   key={s}
                   onClick={() => setCsatRating(s)}
-                  className="p-1"
+                  className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center"
                 >
                   <Star
-                    className={`h-6 w-6 transition-colors ${s <= csatRating ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground/30"}`}
+                    className={`h-7 w-7 md:h-6 md:w-6 transition-colors ${s <= csatRating ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground/30"}`}
                   />
                 </button>
               ))}
@@ -370,7 +370,7 @@ export default function RequestDetailPage() {
               onChange={e => setCsatComment(e.target.value)}
               className="text-sm min-h-[60px]"
             />
-            <Button onClick={handleSubmitCsat} disabled={!csatRating} size="sm">
+            <Button onClick={handleSubmitCsat} disabled={!csatRating} size="sm" className="w-full md:w-auto">
               Submit Feedback
             </Button>
           </CardContent>
