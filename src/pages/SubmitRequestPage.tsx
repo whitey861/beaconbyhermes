@@ -418,7 +418,7 @@ export default function SubmitRequestPage() {
                 ⚠️ This service requires manager approval before work begins.
               </div>
             )}
-            <Button className="w-full" onClick={() => setStep(2)}>
+            <Button className="w-full" size="lg" onClick={() => setStep(2)}>
               Continue <ArrowRight className="h-4 w-4 ml-1" />
             </Button>
           </CardContent>
