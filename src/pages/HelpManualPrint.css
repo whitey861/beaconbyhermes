@@ -1,0 +1,110 @@
+/* Manual print & screen styles */
+.manual-root {
+  font-family: 'Inter', sans-serif;
+  color: #1f2937;
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.manual-loading-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(255,255,255,0.95);
+  display: flex; align-items: center; justify-content: center;
+}
+.manual-loading-content { text-align: center; }
+.manual-loading-spinner {
+  width: 40px; height: 40px; border: 3px solid #e5e7eb; border-top-color: #1B4F8A;
+  border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Cover */
+.manual-cover {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; color: white; padding: 60px 40px; position: relative;
+}
+.manual-cover-logo {
+  position: absolute; top: 40px; left: 40px;
+  width: 60px; height: 60px; border-radius: 50%; border: 2px solid white;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 18px;
+}
+.manual-cover-org { font-variant: small-caps; font-size: 11pt; letter-spacing: 2px; margin-bottom: 24px; }
+.manual-cover-product { font-size: 42pt; font-weight: 700; margin-bottom: 16px; }
+.manual-cover-title { font-size: 22pt; font-weight: 400; margin-bottom: 24px; opacity: 0.9; }
+.manual-cover-version { font-size: 11pt; font-weight: 300; opacity: 0.8; }
+.manual-cover-rule { width: 200px; height: 2px; margin: 40px auto 16px; }
+.manual-cover-footer { font-size: 9pt; opacity: 0.7; }
+
+/* TOC */
+.manual-toc { min-height: 100vh; padding: 0; }
+.manual-toc-header {
+  background: #1B4F8A; color: white; padding: 12px 24px;
+  font-size: 16pt; font-weight: 600;
+}
+.manual-toc-list { padding: 32px 40px; }
+.manual-toc-item { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px dotted #d1d5db; }
+.manual-toc-number { font-weight: 700; min-width: 24px; }
+.manual-toc-title { font-size: 11pt; }
+
+/* Chapters */
+.manual-chapter { padding: 0; }
+.chapter-header {
+  background: #1B4F8A; color: white; padding: 14px 24px;
+  display: flex; align-items: center; gap: 16px;
+  font-size: 14pt; font-weight: 600;
+}
+.chapter-number { font-size: 20pt; font-weight: 700; opacity: 0.7; }
+.chapter-body { padding: 24px 40px 40px; }
+
+.manual-h2 { font-size: 13pt; font-weight: 600; color: #1B4F8A; margin: 16pt 0 6pt; }
+.manual-p { margin: 0 0 8pt; }
+.manual-ul, .manual-ol { margin: 0 0 8pt; padding-left: 20px; }
+.manual-ul li, .manual-ol li { margin-bottom: 4pt; }
+
+.manual-callout {
+  border-left: 3px solid; padding: 8px 12px; margin: 8pt 0; border-radius: 4px; font-size: 9.5pt;
+}
+.manual-callout-note { border-color: #3b82f6; background: #dbeafe; }
+.manual-callout-warning { border-color: #f59e0b; background: #fef3c7; }
+
+.manual-table {
+  width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 9.5pt;
+}
+.manual-table th {
+  background: #1B4F8A; color: white; padding: 6px 10px; text-align: left; font-weight: 600;
+}
+.manual-table td { padding: 6px 10px; border: 1px solid #d1d5db; }
+.manual-table tr:nth-child(even) td { background: #f9fafb; }
+
+/* Back cover */
+.manual-back-cover {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; color: white; padding: 60px; text-align: center;
+}
+.manual-back-disclaimer { font-size: 9pt; opacity: 0.7; margin-top: 24px; max-width: 400px; }
+.manual-back-version { font-size: 9pt; opacity: 0.5; margin-top: 16px; }
+
+/* Print styles */
+@media print {
+  @page { size: A4 portrait; margin: 20mm 20mm 20mm 25mm; }
+  body { -webkit-print-color-adjust: exact; color-adjust: exact; }
+  
+  /* Hide app shell */
+  .manual-loading-overlay,
+  [data-sidebar], header, nav, .sidebar, .notification-bell { display: none !important; }
+
+  .manual-cover, .manual-toc, .manual-back-cover { page-break-before: always; }
+  .manual-chapter { page-break-before: always; }
+  
+  thead { display: table-header-group; }
+  img { max-width: 100%; height: auto; }
+  a[href]:after { content: " (" attr(href) ")"; font-size: 8pt; color: #6b7280; }
+  a[href^="#"]:after, button:after, nav a:after { content: none; }
+}
+
+/* Screen preview tweaks */
+@media screen {
+  .manual-root { max-width: 800px; margin: 0 auto; background: white; }
+  .manual-chapter { border-bottom: 1px solid #e5e7eb; }
+}
