@@ -184,7 +184,7 @@ export default function SubmitRequestPage() {
           </Select>
         )}
         {field.field_type === "checkbox" && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-h-[44px]">
             <Checkbox
               checked={!!customValues[field.field_key]}
               onCheckedChange={v => setCustomField(field.field_key, v)}
