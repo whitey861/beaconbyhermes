@@ -255,6 +255,9 @@ export default function AgentRequestQueuePage() {
                       {r.is_sensitive && <ShieldAlert className="h-3.5 w-3.5 text-destructive shrink-0" />}
                       {r.is_confidential && <Lock className="h-3.5 w-3.5 text-warning shrink-0" />}
                       {r.title}
+                      {tab === "imported" && r.legacy_source === "manageengine" && (
+                        <Badge variant="outline" className="text-[9px] px-1 border-blue-400/40 text-blue-600 shrink-0">From ManageEngine</Badge>
+                      )}
                     </span>
                   </TableCell>
                   <TableCell>
