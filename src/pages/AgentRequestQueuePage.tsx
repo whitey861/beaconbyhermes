@@ -140,6 +140,9 @@ export default function AgentRequestQueuePage() {
             <TabsTrigger value="breached" className="text-xs h-7">Breached</TabsTrigger>
             <TabsTrigger value="approval" className="text-xs h-7">Approval</TabsTrigger>
             <TabsTrigger value="recent" className="text-xs h-7">Recent</TabsTrigger>
+            {requests.some(r => r.legacy_source === "manageengine") && (
+              <TabsTrigger value="imported" className="text-xs h-7">ME Import</TabsTrigger>
+            )}
             {isHR && isTeamLeadOrAdmin && (
               <TabsTrigger value="sensitive" className="text-xs h-7"><ShieldAlert className="h-3 w-3 mr-1" /> Sensitive</TabsTrigger>
             )}
