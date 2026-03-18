@@ -83,7 +83,7 @@ export default function AgentRequestQueuePage() {
       id, request_number, title, priority, created_at, updated_at,
       assigned_to_id, itil_type, source, response_due_at, resolution_due_at,
       sla_response_breached, sla_resolution_breached, approval_status,
-      is_sensitive, is_confidential, status_id,
+      is_sensitive, is_confidential, status_id, legacy_source, legacy_id,
       requester:requester_id(id, full_name, avatar_url),
       assigned_to:assigned_to_id(id, full_name, avatar_url),
       service:service_id(name, group_id, catalogue_groups:group_id(name)),
