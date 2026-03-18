@@ -102,6 +102,7 @@ export default function AgentRequestQueuePage() {
     if (tab === "approval") result = result.filter(r => r.approval_status === "pending");
     if (tab === "recent") result = result.slice(0, 50);
     if (tab === "sensitive") result = result.filter(r => r.is_sensitive);
+    if (tab === "imported") result = result.filter(r => r.legacy_source === "manageengine");
     if (filterStatus !== "all") result = result.filter(r => r.workflow_statuses?.id === filterStatus);
     if (filterPriority !== "all") result = result.filter(r => r.priority === filterPriority);
     if (search) {
