@@ -309,6 +309,11 @@ export default function AgentRequestDetailPage() {
             <FileText className="h-3 w-3 mr-0.5" /> {(request as any).matter_reference}
           </Badge>
         )}
+        {request.legacy_source === "manageengine" && (
+          <Badge variant="outline" className="text-[10px] px-1.5 text-muted-foreground border-muted-foreground/30">
+            Imported from ManageEngine #{request.legacy_id}
+          </Badge>
+        )}
         <h1 className="text-base md:text-lg font-semibold flex-1 basis-full md:basis-auto truncate">{request.title}</h1>
       </div>
 

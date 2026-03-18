@@ -1185,6 +1185,110 @@ export type Database = {
           },
         ]
       }
+      import_row_log: {
+        Row: {
+          created_at: string | null
+          id: string
+          message: string | null
+          outcome: string | null
+          request_id: string | null
+          row_number: number | null
+          run_id: string
+          source_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          message?: string | null
+          outcome?: string | null
+          request_id?: string | null
+          row_number?: number | null
+          run_id: string
+          source_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          message?: string | null
+          outcome?: string | null
+          request_id?: string | null
+          row_number?: number | null
+          run_id?: string
+          source_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_row_log_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "import_row_log_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "import_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      import_runs: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          errors: number | null
+          filename: string | null
+          id: string
+          imported: number | null
+          imported_by: string
+          notes: string | null
+          skipped: number | null
+          source_system: string | null
+          started_at: string | null
+          status: string | null
+          total_rows: number | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          errors?: number | null
+          filename?: string | null
+          id?: string
+          imported?: number | null
+          imported_by: string
+          notes?: string | null
+          skipped?: number | null
+          source_system?: string | null
+          started_at?: string | null
+          status?: string | null
+          total_rows?: number | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          errors?: number | null
+          filename?: string | null
+          id?: string
+          imported?: number | null
+          imported_by?: string
+          notes?: string | null
+          skipped?: number | null
+          source_system?: string | null
+          started_at?: string | null
+          status?: string | null
+          total_rows?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_runs_imported_by_fkey"
+            columns: ["imported_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       itil_change_approvals: {
         Row: {
           approver_id: string
@@ -2289,6 +2393,8 @@ export type Database = {
           is_confidential: boolean | null
           is_sensitive: boolean | null
           itil_type: string | null
+          legacy_id: string | null
+          legacy_source: string | null
           location_id: string | null
           matter_reference: string | null
           on_hold: boolean | null
@@ -2333,6 +2439,8 @@ export type Database = {
           is_confidential?: boolean | null
           is_sensitive?: boolean | null
           itil_type?: string | null
+          legacy_id?: string | null
+          legacy_source?: string | null
           location_id?: string | null
           matter_reference?: string | null
           on_hold?: boolean | null
@@ -2377,6 +2485,8 @@ export type Database = {
           is_confidential?: boolean | null
           is_sensitive?: boolean | null
           itil_type?: string | null
+          legacy_id?: string | null
+          legacy_source?: string | null
           location_id?: string | null
           matter_reference?: string | null
           on_hold?: boolean | null

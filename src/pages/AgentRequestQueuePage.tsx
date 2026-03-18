@@ -83,7 +83,7 @@ export default function AgentRequestQueuePage() {
       id, request_number, title, priority, created_at, updated_at,
       assigned_to_id, itil_type, source, response_due_at, resolution_due_at,
       sla_response_breached, sla_resolution_breached, approval_status,
-      is_sensitive, is_confidential, status_id,
+      is_sensitive, is_confidential, status_id, legacy_source, legacy_id,
       requester:requester_id(id, full_name, avatar_url),
       assigned_to:assigned_to_id(id, full_name, avatar_url),
       service:service_id(name, group_id, catalogue_groups:group_id(name)),
@@ -102,6 +102,7 @@ export default function AgentRequestQueuePage() {
     if (tab === "approval") result = result.filter(r => r.approval_status === "pending");
     if (tab === "recent") result = result.slice(0, 50);
     if (tab === "sensitive") result = result.filter(r => r.is_sensitive);
+    if (tab === "imported") result = result.filter(r => r.legacy_source === "manageengine");
     if (filterStatus !== "all") result = result.filter(r => r.workflow_statuses?.id === filterStatus);
     if (filterPriority !== "all") result = result.filter(r => r.priority === filterPriority);
     if (search) {
@@ -139,6 +140,9 @@ export default function AgentRequestQueuePage() {
             <TabsTrigger value="breached" className="text-xs h-7">Breached</TabsTrigger>
             <TabsTrigger value="approval" className="text-xs h-7">Approval</TabsTrigger>
             <TabsTrigger value="recent" className="text-xs h-7">Recent</TabsTrigger>
+            {requests.some(r => r.legacy_source === "manageengine") && (
+              <TabsTrigger value="imported" className="text-xs h-7">ME Import</TabsTrigger>
+            )}
             {isHR && isTeamLeadOrAdmin && (
               <TabsTrigger value="sensitive" className="text-xs h-7"><ShieldAlert className="h-3 w-3 mr-1" /> Sensitive</TabsTrigger>
             )}
@@ -199,6 +203,9 @@ export default function AgentRequestQueuePage() {
               <p className="text-sm font-medium line-clamp-1 flex items-center gap-1">
                 {r.is_sensitive && <ShieldAlert className="h-3.5 w-3.5 text-destructive shrink-0" />}
                 {r.title}
+                {tab === "imported" && r.legacy_source === "manageengine" && (
+                  <Badge variant="outline" className="text-[9px] px-1 border-blue-400/40 text-blue-600 shrink-0 ml-1">From ME</Badge>
+                )}
               </p>
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 <span className="truncate">{r.requester?.full_name}</span>
@@ -248,6 +255,9 @@ export default function AgentRequestQueuePage() {
                       {r.is_sensitive && <ShieldAlert className="h-3.5 w-3.5 text-destructive shrink-0" />}
                       {r.is_confidential && <Lock className="h-3.5 w-3.5 text-warning shrink-0" />}
                       {r.title}
+                      {tab === "imported" && r.legacy_source === "manageengine" && (
+                        <Badge variant="outline" className="text-[9px] px-1 border-blue-400/40 text-blue-600 shrink-0">From ManageEngine</Badge>
+                      )}
                     </span>
                   </TableCell>
                   <TableCell>

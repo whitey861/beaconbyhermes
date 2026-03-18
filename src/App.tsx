@@ -41,6 +41,7 @@ import ReportsPage from "@/pages/ReportsPage";
 import DirectorReportsPage from "@/pages/DirectorReportsPage";
 import ExecutiveDashboardPage from "@/pages/ExecutiveDashboardPage";
 import PlatformAdminPage from "@/pages/PlatformAdminPage";
+import DataImportPage from "@/pages/DataImportPage";
 import WorkspaceAdminPage from "@/pages/WorkspaceAdminPage";
 import ProfilePage from "@/pages/ProfilePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
@@ -113,6 +114,7 @@ function ProtectedRoutes() {
           <Route path="/agent/incidents" element={<PlaceholderPage />} />
           <Route path="/agent/admin" element={<WorkspaceAdminPage />} />
           <Route path="/platform-admin" element={<PlatformAdminPage />} />
+          <Route path="/admin/import" element={<DataImportPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/help" element={<HelpCentrePage />} />
           <Route path="/help/manuals/:slug" element={<HelpManualPage />} />
