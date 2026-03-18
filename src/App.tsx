@@ -41,6 +41,7 @@ import ReportsPage from "@/pages/ReportsPage";
 import DirectorReportsPage from "@/pages/DirectorReportsPage";
 import ExecutiveDashboardPage from "@/pages/ExecutiveDashboardPage";
 import PlatformAdminPage from "@/pages/PlatformAdminPage";
+import DataImportPage from "@/pages/DataImportPage";
 import WorkspaceAdminPage from "@/pages/WorkspaceAdminPage";
 import ProfilePage from "@/pages/ProfilePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
