@@ -1,5 +1,4 @@
 import {
-import {
   Monitor, Users, Scale, Landmark, Wallet,
   Home, Inbox, BookOpen, BarChart3, Settings,
   AlertTriangle, GitBranch, Bug, HardDrive,
