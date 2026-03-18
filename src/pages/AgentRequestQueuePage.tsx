@@ -203,6 +203,9 @@ export default function AgentRequestQueuePage() {
               <p className="text-sm font-medium line-clamp-1 flex items-center gap-1">
                 {r.is_sensitive && <ShieldAlert className="h-3.5 w-3.5 text-destructive shrink-0" />}
                 {r.title}
+                {tab === "imported" && r.legacy_source === "manageengine" && (
+                  <Badge variant="outline" className="text-[9px] px-1 border-blue-400/40 text-blue-600 shrink-0 ml-1">From ME</Badge>
+                )}
               </p>
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 <span className="truncate">{r.requester?.full_name}</span>
