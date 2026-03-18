@@ -114,6 +114,7 @@ function ProtectedRoutes() {
           <Route path="/agent/incidents" element={<PlaceholderPage />} />
           <Route path="/agent/admin" element={<WorkspaceAdminPage />} />
           <Route path="/platform-admin" element={<PlatformAdminPage />} />
+          <Route path="/admin/import" element={<DataImportPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/help" element={<HelpCentrePage />} />
           <Route path="/help/manuals/:slug" element={<HelpManualPage />} />
