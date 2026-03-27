@@ -3117,6 +3117,42 @@ export type Database = {
           },
         ]
       }
+      staff_workspace_access: {
+        Row: {
+          created_at: string | null
+          id: string
+          profile_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          profile_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          profile_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_workspace_access_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_workspace_access_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       time_entries: {
         Row: {
           agent_id: string
@@ -3468,6 +3504,10 @@ export type Database = {
     }
     Functions: {
       get_agent_workspace_ids: { Args: { _user_id: string }; Returns: string[] }
+      get_staff_visible_workspaces: {
+        Args: { _user_id: string }
+        Returns: string[]
+      }
       has_reporting_access: { Args: { _user_id: string }; Returns: boolean }
       is_any_workspace_agent: { Args: { _user_id: string }; Returns: boolean }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
