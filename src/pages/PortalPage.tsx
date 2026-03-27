@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import {
   Monitor, Users, Scale, Landmark, Wallet, Search, Key, AlertTriangle,
   DollarSign, Calendar, FileText, HelpCircle, X, BookOpen, Eye, Clock,
-  Info, AlertCircle, Wrench, Megaphone
+  Info, AlertCircle, Wrench, Megaphone, Zap
 } from "lucide-react";
+import { ICON_MAP } from "@/lib/iconMap";
 import { WORKSPACE_THEMES, PLATFORM_THEME } from "@/lib/workspaceThemes";
 import { formatDistanceToNow } from "date-fns";
 
