@@ -358,29 +358,72 @@ export default function PortalPage() {
       </div>
 
       {/* Quick Actions */}
-      <div>
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick Actions</h2>
-        <div className="flex gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-3 lg:grid-cols-6 md:overflow-visible md:pb-0">
-          {QUICK_ACTIONS.filter(action => {
-            if (!allowedWsIds) return true;
-            const matchedWs = workspaces.find(w => w.slug === action.wsSlug);
-            return matchedWs && allowedWsIds.includes(matchedWs.id);
-          }).map(action => (
-            <button
-              key={action.label}
-              className="flex items-center gap-2 px-3 py-2 md:flex-col md:p-3 rounded-lg border bg-card hover:bg-muted/50 hover:shadow-sm transition-all text-center whitespace-nowrap flex-shrink-0 md:flex-shrink md:whitespace-normal min-h-[40px]"
-              onClick={() => navigate(`/portal/${action.wsSlug}`)}
-            >
-              <action.icon className="h-4 w-4 md:h-5 md:w-5 text-primary" />
-              <span className="text-xs font-medium leading-tight">{action.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      {(() => {
+        const userDeptId = profile?.department_id;
+        const filtered = quickActions
+          .filter(a => !a.workspace || a.workspace.is_active)
+          .filter(a => {
+            if (!allowedWsIds || !a.workspace) return true;
+            return allowedWsIds.includes(a.workspace.id);
+          })
+          .filter(a => {
+            if (!a.restricted_to_department_ids?.length) return true;
+            return userDeptId && a.restricted_to_department_ids.includes(userDeptId);
+          });
 
-      {/* Recent Requests */}
-      {recentRequests.length > 0 && (
-        <div>
+        if (filtered.length === 0) return null;
+
+        const handleClick = (action: QuickAction) => {
+          switch (action.action_type) {
+            case "catalogue_service":
+              if (action.target_workspace_slug) navigate(`/portal/${action.target_workspace_slug}`);
+              break;
+            case "workspace_portal":
+              if (action.target_workspace_slug) navigate(`/portal/${action.target_workspace_slug}`);
+              break;
+            case "kb_article":
+              if (action.target_kb_article_id) navigate(`/knowledge/article/${action.target_kb_article_id}`);
+              break;
+            case "external_url":
+              if (action.target_url) {
+                if (action.open_in_new_tab) window.open(action.target_url, "_blank");
+                else window.location.href = action.target_url;
+              }
+              break;
+          }
+        };
+
+        return (
+          <div>
+            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick Actions</h2>
+            <div className="flex gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-3 lg:grid-cols-6 md:overflow-visible md:pb-0">
+              {filtered.map(action => {
+                const wsTheme = action.workspace?.slug ? (WORKSPACE_THEMES[action.workspace.slug] ?? PLATFORM_THEME) : PLATFORM_THEME;
+                const ActionIcon = ICON_MAP[action.icon] ?? Zap;
+                return (
+                  <button
+                    key={action.id}
+                    className="relative flex items-center gap-2 px-3 py-2 md:flex-col md:p-3 rounded-lg border bg-card hover:bg-muted/50 hover:shadow-sm transition-all text-center whitespace-nowrap flex-shrink-0 md:flex-shrink md:whitespace-normal min-h-[40px]"
+                    style={{ borderLeftColor: wsTheme.primary, borderLeftWidth: 3 }}
+                    onClick={() => handleClick(action)}
+                  >
+                    <ActionIcon className="h-4 w-4 md:h-5 md:w-5" style={{ color: wsTheme.primary }} />
+                    <div className="text-left md:text-center">
+                      <span className="text-xs font-medium leading-tight">{action.label}</span>
+                      {action.description && <p className="text-2xs text-muted-foreground leading-tight hidden md:block mt-0.5">{action.description}</p>}
+                    </div>
+                    {action.badge_text && (
+                      <span className="absolute -top-1.5 -right-1.5 text-2xs px-1.5 py-0.5 rounded-full text-white font-medium" style={{ backgroundColor: action.badge_colour ?? "#6B7280" }}>
+                        {action.badge_text}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">My Recent Requests</h2>
             <button
