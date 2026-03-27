@@ -1389,6 +1389,7 @@ export type Database = {
           id: string
           impact_assessment: string | null
           implementation_plan: string | null
+          is_scheduled: boolean | null
           planned_end: string | null
           planned_start: string | null
           priority: string | null
@@ -1397,6 +1398,8 @@ export type Database = {
           risk_assessment: string | null
           risk_level: string | null
           rollback_plan: string | null
+          schedule_id: string | null
+          scheduled_for: string | null
           status: string | null
           test_plan: string | null
           title: string
@@ -1416,6 +1419,7 @@ export type Database = {
           id?: string
           impact_assessment?: string | null
           implementation_plan?: string | null
+          is_scheduled?: boolean | null
           planned_end?: string | null
           planned_start?: string | null
           priority?: string | null
@@ -1424,6 +1428,8 @@ export type Database = {
           risk_assessment?: string | null
           risk_level?: string | null
           rollback_plan?: string | null
+          schedule_id?: string | null
+          scheduled_for?: string | null
           status?: string | null
           test_plan?: string | null
           title: string
@@ -1443,6 +1449,7 @@ export type Database = {
           id?: string
           impact_assessment?: string | null
           implementation_plan?: string | null
+          is_scheduled?: boolean | null
           planned_end?: string | null
           planned_start?: string | null
           priority?: string | null
@@ -1451,6 +1458,8 @@ export type Database = {
           risk_assessment?: string | null
           risk_level?: string | null
           rollback_plan?: string | null
+          schedule_id?: string | null
+          scheduled_for?: string | null
           status?: string | null
           test_plan?: string | null
           title?: string
@@ -1478,6 +1487,13 @@ export type Database = {
             columns: ["requester_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itil_changes_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_template_schedules"
             referencedColumns: ["id"]
           },
           {
@@ -2391,6 +2407,7 @@ export type Database = {
           hold_started_at: string | null
           id: string
           is_confidential: boolean | null
+          is_scheduled: boolean | null
           is_sensitive: boolean | null
           itil_type: string | null
           legacy_id: string | null
@@ -2407,6 +2424,8 @@ export type Database = {
           resolution_notes: string | null
           resolved_at: string | null
           response_due_at: string | null
+          schedule_id: string | null
+          scheduled_for: string | null
           service_id: string | null
           sla_policy_id: string | null
           sla_resolution_breached: boolean | null
@@ -2437,6 +2456,7 @@ export type Database = {
           hold_started_at?: string | null
           id?: string
           is_confidential?: boolean | null
+          is_scheduled?: boolean | null
           is_sensitive?: boolean | null
           itil_type?: string | null
           legacy_id?: string | null
@@ -2453,6 +2473,8 @@ export type Database = {
           resolution_notes?: string | null
           resolved_at?: string | null
           response_due_at?: string | null
+          schedule_id?: string | null
+          scheduled_for?: string | null
           service_id?: string | null
           sla_policy_id?: string | null
           sla_resolution_breached?: boolean | null
@@ -2483,6 +2505,7 @@ export type Database = {
           hold_started_at?: string | null
           id?: string
           is_confidential?: boolean | null
+          is_scheduled?: boolean | null
           is_sensitive?: boolean | null
           itil_type?: string | null
           legacy_id?: string | null
@@ -2499,6 +2522,8 @@ export type Database = {
           resolution_notes?: string | null
           resolved_at?: string | null
           response_due_at?: string | null
+          schedule_id?: string | null
+          scheduled_for?: string | null
           service_id?: string | null
           sla_policy_id?: string | null
           sla_resolution_breached?: boolean | null
@@ -2558,6 +2583,13 @@ export type Database = {
             columns: ["requester_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "requests_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_template_schedules"
             referencedColumns: ["id"]
           },
           {
@@ -2633,6 +2665,321 @@ export type Database = {
             columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scheduled_generation_log: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          generated_change_id: string | null
+          generated_request_id: string | null
+          id: string
+          outcome: string | null
+          ran_at: string | null
+          schedule_id: string
+          scheduled_for: string
+          template_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          error_message?: string | null
+          generated_change_id?: string | null
+          generated_request_id?: string | null
+          id?: string
+          outcome?: string | null
+          ran_at?: string | null
+          schedule_id: string
+          scheduled_for: string
+          template_id: string
+        }
+        Update: {
+          created_at?: string | null
+          error_message?: string | null
+          generated_change_id?: string | null
+          generated_request_id?: string | null
+          id?: string
+          outcome?: string | null
+          ran_at?: string | null
+          schedule_id?: string
+          scheduled_for?: string
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scheduled_generation_log_generated_change_id_fkey"
+            columns: ["generated_change_id"]
+            isOneToOne: false
+            referencedRelation: "itil_changes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_generation_log_generated_request_id_fkey"
+            columns: ["generated_request_id"]
+            isOneToOne: false
+            referencedRelation: "requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_generation_log_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_template_schedules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_generation_log_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scheduled_template_schedules: {
+        Row: {
+          advance_notice_days: number | null
+          created_at: string | null
+          cron_expression: string | null
+          days_of_week: number[] | null
+          ends_at: string | null
+          frequency: string
+          id: string
+          interval_value: number | null
+          is_active: boolean | null
+          last_run_at: string | null
+          last_run_message: string | null
+          last_run_outcome: string | null
+          monthly_date: number | null
+          monthly_pattern: string | null
+          monthly_weekday: number | null
+          next_run_at: string | null
+          notify_additional_ids: string[] | null
+          notify_assignee: boolean | null
+          notify_team: boolean | null
+          run_time: string
+          skip_on_public_holidays: boolean | null
+          skip_on_weekends: boolean | null
+          starts_at: string
+          template_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          advance_notice_days?: number | null
+          created_at?: string | null
+          cron_expression?: string | null
+          days_of_week?: number[] | null
+          ends_at?: string | null
+          frequency: string
+          id?: string
+          interval_value?: number | null
+          is_active?: boolean | null
+          last_run_at?: string | null
+          last_run_message?: string | null
+          last_run_outcome?: string | null
+          monthly_date?: number | null
+          monthly_pattern?: string | null
+          monthly_weekday?: number | null
+          next_run_at?: string | null
+          notify_additional_ids?: string[] | null
+          notify_assignee?: boolean | null
+          notify_team?: boolean | null
+          run_time?: string
+          skip_on_public_holidays?: boolean | null
+          skip_on_weekends?: boolean | null
+          starts_at?: string
+          template_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          advance_notice_days?: number | null
+          created_at?: string | null
+          cron_expression?: string | null
+          days_of_week?: number[] | null
+          ends_at?: string | null
+          frequency?: string
+          id?: string
+          interval_value?: number | null
+          is_active?: boolean | null
+          last_run_at?: string | null
+          last_run_message?: string | null
+          last_run_outcome?: string | null
+          monthly_date?: number | null
+          monthly_pattern?: string | null
+          monthly_weekday?: number | null
+          next_run_at?: string | null
+          notify_additional_ids?: string[] | null
+          notify_assignee?: boolean | null
+          notify_team?: boolean | null
+          run_time?: string
+          skip_on_public_holidays?: boolean | null
+          skip_on_weekends?: boolean | null
+          starts_at?: string
+          template_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scheduled_template_schedules_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scheduled_templates: {
+        Row: {
+          change_assigned_to_id: string | null
+          change_business_justification: string | null
+          change_description: string | null
+          change_implementation_plan: string | null
+          change_priority: string | null
+          change_risk_level: string | null
+          change_rollback_plan: string | null
+          change_test_plan: string | null
+          change_title: string | null
+          change_type: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          generates: string
+          id: string
+          is_active: boolean | null
+          last_generated_at: string | null
+          name: string
+          next_run_at: string | null
+          request_assigned_team_id: string | null
+          request_assigned_to_id: string | null
+          request_custom_fields: Json | null
+          request_description: string | null
+          request_itil_type: string | null
+          request_priority: string | null
+          request_service_id: string | null
+          request_tags: string[] | null
+          request_title: string | null
+          submitter_id: string | null
+          total_generated: number | null
+          updated_at: string | null
+          workspace_id: string
+        }
+        Insert: {
+          change_assigned_to_id?: string | null
+          change_business_justification?: string | null
+          change_description?: string | null
+          change_implementation_plan?: string | null
+          change_priority?: string | null
+          change_risk_level?: string | null
+          change_rollback_plan?: string | null
+          change_test_plan?: string | null
+          change_title?: string | null
+          change_type?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          generates: string
+          id?: string
+          is_active?: boolean | null
+          last_generated_at?: string | null
+          name: string
+          next_run_at?: string | null
+          request_assigned_team_id?: string | null
+          request_assigned_to_id?: string | null
+          request_custom_fields?: Json | null
+          request_description?: string | null
+          request_itil_type?: string | null
+          request_priority?: string | null
+          request_service_id?: string | null
+          request_tags?: string[] | null
+          request_title?: string | null
+          submitter_id?: string | null
+          total_generated?: number | null
+          updated_at?: string | null
+          workspace_id: string
+        }
+        Update: {
+          change_assigned_to_id?: string | null
+          change_business_justification?: string | null
+          change_description?: string | null
+          change_implementation_plan?: string | null
+          change_priority?: string | null
+          change_risk_level?: string | null
+          change_rollback_plan?: string | null
+          change_test_plan?: string | null
+          change_title?: string | null
+          change_type?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          generates?: string
+          id?: string
+          is_active?: boolean | null
+          last_generated_at?: string | null
+          name?: string
+          next_run_at?: string | null
+          request_assigned_team_id?: string | null
+          request_assigned_to_id?: string | null
+          request_custom_fields?: Json | null
+          request_description?: string | null
+          request_itil_type?: string | null
+          request_priority?: string | null
+          request_service_id?: string | null
+          request_tags?: string[] | null
+          request_title?: string | null
+          submitter_id?: string | null
+          total_generated?: number | null
+          updated_at?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scheduled_templates_change_assigned_to_id_fkey"
+            columns: ["change_assigned_to_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_templates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_templates_request_assigned_team_id_fkey"
+            columns: ["request_assigned_team_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_templates_request_assigned_to_id_fkey"
+            columns: ["request_assigned_to_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_templates_request_service_id_fkey"
+            columns: ["request_service_id"]
+            isOneToOne: false
+            referencedRelation: "catalogue_services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_templates_submitter_id_fkey"
+            columns: ["submitter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scheduled_templates_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
             referencedColumns: ["id"]
           },
         ]
