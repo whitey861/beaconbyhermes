@@ -191,7 +191,7 @@ export default function ScheduledTasksPage() {
 
   const outcomeBadge = (outcome: string) => {
     switch (outcome) {
-      case "success": return <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Success</Badge>;
+      case "success": return <Badge className="bg-accent text-accent-foreground">Success</Badge>;
       case "error": return <Badge variant="destructive">Error</Badge>;
       case "skipped": return <Badge variant="secondary">Skipped</Badge>;
       default: return <Badge variant="outline">{outcome}</Badge>;
@@ -282,7 +282,7 @@ export default function ScheduledTasksPage() {
                             <Badge variant={t.generates === "request" ? "default" : "secondary"} className="shrink-0 text-xs">
                               {t.generates === "request" ? "Request" : "Change"}
                             </Badge>
-                            {isOverdue && <Badge className="bg-amber-100 text-amber-800 text-xs shrink-0">Overdue</Badge>}
+                            {isOverdue && <Badge variant="outline" className="text-xs shrink-0 border-destructive text-destructive">Overdue</Badge>}
                           </div>
                           <div className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
                             <Switch checked={t.is_active} onCheckedChange={() => toggleActive(t)} />
