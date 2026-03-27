@@ -67,21 +67,22 @@ interface SearchResult {
   workspace_slug: string;
 }
 
-const ANNOUNCEMENT_STYLES: Record<string, { bg: string; border: string; icon: typeof Info }> = {
-  info: { bg: "bg-blue-50", border: "border-blue-200", icon: Info },
-  warning: { bg: "bg-amber-50", border: "border-amber-200", icon: AlertCircle },
-  critical: { bg: "bg-red-50", border: "border-red-200", icon: AlertTriangle },
-  maintenance: { bg: "bg-gray-50", border: "border-gray-200", icon: Wrench },
-};
-
-const QUICK_ACTIONS = [
-  { label: "Password Reset", icon: Key, wsSlug: "it", serviceSearch: "Password Reset" },
-  { label: "Report IT Issue", icon: AlertTriangle, wsSlug: "it", serviceSearch: "" },
-  { label: "Payroll Enquiry", icon: DollarSign, wsSlug: "payroll", serviceSearch: "Pay Enquiry" },
-  { label: "Leave Query", icon: Calendar, wsSlug: "hr", serviceSearch: "Leave Query" },
-  { label: "Contract Review", icon: FileText, wsSlug: "legal", serviceSearch: "Contract Review" },
-  { label: "Finance Query", icon: HelpCircle, wsSlug: "finance", serviceSearch: "Budget Query" },
-];
+interface QuickAction {
+  id: string;
+  label: string;
+  description: string | null;
+  icon: string;
+  action_type: string;
+  target_service_id: string | null;
+  target_workspace_slug: string | null;
+  target_kb_article_id: string | null;
+  target_url: string | null;
+  open_in_new_tab: boolean;
+  badge_text: string | null;
+  badge_colour: string | null;
+  restricted_to_department_ids: string[];
+  workspace: { id: string; slug: string; short_name: string; colour: string; is_active: boolean } | null;
+}
 
 export default function PortalPage() {
   const { profile, user } = useAuth();
