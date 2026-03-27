@@ -424,6 +424,10 @@ export default function PortalPage() {
           </div>
         );
       })()}
+
+      {/* Recent Requests */}
+      {recentRequests.length > 0 && (
+        <div>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">My Recent Requests</h2>
             <button
