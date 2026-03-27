@@ -29,7 +29,10 @@ export default function UserManagementTab() {
   const [showCreate, setShowCreate] = useState(false);
   const [departments, setDepartments] = useState<any[]>([]);
   const [locations, setLocations] = useState<any[]>([]);
+  const [allWorkspaces, setAllWorkspaces] = useState<{ id: string; name: string; short_name: string }[]>([]);
   const [agentWorkspaces, setAgentWorkspaces] = useState<Record<string, any[]>>({});
+  const [staffWsAccess, setStaffWsAccess] = useState<Record<string, string[]>>({});
+  const [editWsAccess, setEditWsAccess] = useState<string[]>([]);
   const { toast } = useToast();
 
   const fetchUsers = async () => {
@@ -39,10 +42,22 @@ export default function UserManagementTab() {
     setUsers(data ?? []);
   };
 
+  const fetchStaffAccess = async () => {
+    const { data } = await supabase.from("staff_workspace_access").select("profile_id, workspace_id");
+    const map: Record<string, string[]> = {};
+    (data ?? []).forEach(r => {
+      if (!map[r.profile_id]) map[r.profile_id] = [];
+      map[r.profile_id].push(r.workspace_id);
+    });
+    setStaffWsAccess(map);
+  };
+
   useEffect(() => {
     fetchUsers();
+    fetchStaffAccess();
     supabase.from("org_departments").select("id, name").eq("is_active", true).then(r => setDepartments(r.data ?? []));
     supabase.from("locations").select("id, name").eq("is_active", true).then(r => setLocations(r.data ?? []));
+    supabase.from("workspaces").select("id, name, short_name").eq("is_active", true).order("sort_order").then(r => setAllWorkspaces(r.data ?? []));
     supabase.from("workspace_agents").select("profile_id, workspace_role, workspaces!inner(name)").eq("is_active", true)
       .then(r => {
         const map: Record<string, any[]> = {};
