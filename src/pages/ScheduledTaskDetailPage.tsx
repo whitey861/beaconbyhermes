@@ -33,7 +33,7 @@ export default function ScheduledTaskDetailPage() {
   const [profiles, setProfiles] = useState<Record<string, string>>({});
   const [teams, setTeams] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
-  const [logPage, setLogPage] = useState(1);
+  const [logPage, setLogPage] = useState(0);
   const [logTotal, setLogTotal] = useState(0);
   const [runNowOpen, setRunNowOpen] = useState(false);
   const LOG_PER_PAGE = 25;
@@ -62,7 +62,7 @@ export default function ScheduledTaskDetailPage() {
     setTeams(tMap);
 
     // Load logs
-    const from = (logPage - 1) * LOG_PER_PAGE;
+    const from = logPage * LOG_PER_PAGE;
     const { data: logData, count } = await supabase
       .from("scheduled_generation_log")
       .select("*", { count: "exact" })
@@ -257,7 +257,7 @@ export default function ScheduledTaskDetailPage() {
               </Table>
               {logTotal > LOG_PER_PAGE && (
                 <div className="mt-4">
-                  <PaginationControls currentPage={logPage} totalPages={Math.ceil(logTotal / LOG_PER_PAGE)} onPageChange={setLogPage} />
+                  <PaginationControls page={logPage} totalItems={logTotal} onPageChange={setLogPage} pageSize={LOG_PER_PAGE} />
                 </div>
               )}
             </CardContent>

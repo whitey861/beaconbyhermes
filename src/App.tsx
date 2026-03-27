@@ -46,6 +46,9 @@ import WorkspaceAdminPage from "@/pages/WorkspaceAdminPage";
 import ProfilePage from "@/pages/ProfilePage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import IncidentQueuePage from "@/pages/IncidentQueuePage";
+import ScheduledTasksPage from "@/pages/ScheduledTasksPage";
+import ScheduledTaskFormPage from "@/pages/ScheduledTaskFormPage";
+import ScheduledTaskDetailPage from "@/pages/ScheduledTaskDetailPage";
 import HelpCentrePage from "@/pages/HelpCentrePage";
 import HelpSectionPage from "@/pages/HelpSectionPage";
 import HelpArticlePage from "@/pages/HelpArticlePage";
@@ -113,6 +116,10 @@ function ProtectedRoutes() {
           <Route path="/director-reports" element={<DirectorReportsPage />} />
           <Route path="/reports/executive" element={<ExecutiveDashboardPage />} />
           <Route path="/agent/incidents" element={<IncidentQueuePage />} />
+          <Route path="/agent/scheduled" element={<ScheduledTasksPage />} />
+          <Route path="/agent/scheduled/new" element={<ScheduledTaskFormPage />} />
+          <Route path="/agent/scheduled/:id" element={<ScheduledTaskDetailPage />} />
+          <Route path="/agent/scheduled/:id/edit" element={<ScheduledTaskFormPage />} />
           <Route path="/agent/admin" element={<WorkspaceAdminPage />} />
           <Route path="/platform-admin" element={<PlatformAdminPage />} />
           <Route path="/admin/import" element={<DataImportPage />} />

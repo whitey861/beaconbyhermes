@@ -2,7 +2,7 @@ import {
   Monitor, Users, Scale, Landmark, Wallet,
   Home, Inbox, BookOpen, BarChart3, Settings,
   AlertTriangle, GitBranch, Bug, HardDrive,
-  ChevronDown, LogOut, Megaphone, Zap, MessageSquare, Bell, TrendingUp, LifeBuoy, Upload
+  ChevronDown, LogOut, Megaphone, Zap, MessageSquare, Bell, TrendingUp, LifeBuoy, Upload, CalendarClock
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
@@ -48,6 +48,7 @@ export function AppSidebar() {
     { title: "Changes", url: "/agent/changes", icon: GitBranch },
     { title: "Problems", url: "/agent/problems", icon: Bug },
     { title: "Assets", url: "/agent/assets", icon: HardDrive },
+    { title: "Scheduled", url: "/agent/scheduled", icon: CalendarClock },
   ];
 
   const kbNav = [

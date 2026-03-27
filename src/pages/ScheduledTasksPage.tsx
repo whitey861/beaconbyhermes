@@ -66,7 +66,7 @@ export default function ScheduledTasksPage() {
   const [profiles, setProfiles] = useState<Record<string, string>>({});
   const [teams, setTeams] = useState<Record<string, string>>({});
   const [tab, setTab] = useState("schedules");
-  const [logPage, setLogPage] = useState(1);
+  const [logPage, setLogPage] = useState(0);
   const [logTotal, setLogTotal] = useState(0);
   const LOG_PER_PAGE = 25;
 
@@ -111,7 +111,7 @@ export default function ScheduledTasksPage() {
       
       setTemplates((data as any) || []);
     } else {
-      const from = (logPage - 1) * LOG_PER_PAGE;
+      const from = logPage * LOG_PER_PAGE;
       const { data, count } = await supabase
         .from("scheduled_generation_log")
         .select(`
@@ -396,7 +396,7 @@ export default function ScheduledTasksPage() {
             </div>
             {logTotal > LOG_PER_PAGE && (
               <div className="p-4 border-t">
-                <PaginationControls currentPage={logPage} totalPages={Math.ceil(logTotal / LOG_PER_PAGE)} onPageChange={setLogPage} />
+                <PaginationControls page={logPage} totalItems={logTotal} onPageChange={setLogPage} pageSize={LOG_PER_PAGE} />
               </div>
             )}
           </Card>
