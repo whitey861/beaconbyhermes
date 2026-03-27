@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import { useAuth } from "./useAuth";
+import { getTheme, type WorkspaceTheme } from "@/lib/workspaceThemes";
 
 interface WorkspaceContextType {
   currentWorkspaceId: string | null;
@@ -8,6 +9,7 @@ interface WorkspaceContextType {
   currentWorkspaceColour: string | null;
   currentWorkspaceShortName: string | null;
   currentWorkspaceRole: string | null;
+  theme: WorkspaceTheme;
   setCurrentWorkspace: (slug: string) => void;
 }
 
@@ -32,6 +34,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const current = agentWorkspaces.find(w => w.workspace_slug === currentSlug);
   const currentWorkspaceRole = current?.workspace_role ?? null;
+  const theme = getTheme(currentSlug);
+
+  // Apply CSS custom properties whenever the theme changes
+  useEffect(() => {
+    const root = document.documentElement;
+    Object.entries(theme.cssVars).forEach(([prop, value]) => {
+      root.style.setProperty(prop, value);
+    });
+  }, [theme]);
 
   return (
     <WorkspaceContext.Provider
@@ -42,6 +53,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         currentWorkspaceName: current?.workspace_name ?? null,
         currentWorkspaceColour: current?.workspace_colour ?? null,
         currentWorkspaceShortName: current?.workspace_short_name ?? null,
+        theme,
         setCurrentWorkspace,
       }}
     >

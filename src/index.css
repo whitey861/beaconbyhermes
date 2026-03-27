@@ -39,6 +39,7 @@
 
     --radius: 0.375rem;
 
+    /* Sidebar uses workspace dark colour via CSS vars */
     --sidebar-background: 214 70% 19%;
     --sidebar-foreground: 0 0% 100%;
     --sidebar-primary: 0 0% 100%;
@@ -48,12 +49,15 @@
     --sidebar-border: 214 50% 28%;
     --sidebar-ring: 152 100% 33%;
 
-    /* Workspace accent colors */
-    --ws-it: 213 66% 32%;
-    --ws-hr: 263 84% 52%;
-    --ws-legal: 28 91% 37%;
-    --ws-finance: 202 95% 33%;
-    --ws-payroll: 162 92% 18%;
+    /* Workspace theme CSS vars — defaults (platform theme) */
+    --ws-primary: #1B4F8A;
+    --ws-dark: #0F2D54;
+    --ws-light: #EFF6FF;
+    --ws-accent: #00A651;
+    --ws-text: #FFFFFF;
+    --ws-primary-rgb: 27, 79, 138;
+    --ws-accent-rgb: 0, 166, 81;
+    --ws-transition: 300ms ease;
 
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
@@ -141,6 +145,70 @@
   }
 }
 
+/* Workspace colour transitions — smooth colour changes when switching workspaces */
+.ws-transition {
+  transition:
+    background-color var(--ws-transition),
+    border-color var(--ws-transition),
+    color var(--ws-transition),
+    box-shadow var(--ws-transition);
+}
+
+/* Sidebar themed background */
+[data-ws-sidebar] {
+  background-color: var(--ws-dark) !important;
+  transition: background-color var(--ws-transition);
+}
+
+/* Active sidebar nav item */
+[data-ws-nav-active="true"] {
+  background-color: rgba(var(--ws-accent-rgb), 0.2);
+  border-left: 3px solid var(--ws-accent);
+}
+
+/* Workspace-themed primary button */
+.ws-btn-primary {
+  background-color: var(--ws-primary);
+  color: var(--ws-text);
+  transition: background-color var(--ws-transition);
+}
+.ws-btn-primary:hover {
+  background-color: var(--ws-dark);
+}
+
+/* Workspace accent border on header */
+.ws-header-border {
+  border-bottom: 2px solid var(--ws-accent);
+  transition: border-color var(--ws-transition);
+}
+
+/* Workspace-themed badge */
+.ws-badge {
+  background-color: var(--ws-primary);
+  color: var(--ws-text);
+  transition: background-color var(--ws-transition);
+}
+
+/* Workspace light background */
+.ws-light-bg {
+  background-color: var(--ws-light);
+  transition: background-color var(--ws-transition);
+}
+
+/* KPI card top accent */
+.ws-kpi-accent {
+  border-top: 3px solid var(--ws-accent);
+  transition: border-color var(--ws-transition);
+}
+
+/* Workspace section heading */
+.ws-section-heading {
+  color: var(--ws-primary);
+  border-left: 3px solid var(--ws-accent);
+  padding-left: 8px;
+  transition: color var(--ws-transition), border-color var(--ws-transition);
+}
+
 /* Dense table styles */
 @layer components {
   .table-dense td,
@@ -151,9 +219,9 @@
 
 /* Print styles for reports */
 @media print {
-  .print\\:hidden { display: none !important; }
-  .print\\:space-y-2 > * + * { margin-top: 0.5rem; }
-  .print\\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .print\:hidden { display: none !important; }
+  .print\:space-y-2 > * + * { margin-top: 0.5rem; }
+  .print\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   body { font-size: 11px; }
   .sidebar, header, nav { display: none !important; }
 }
