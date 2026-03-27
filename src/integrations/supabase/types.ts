@@ -1972,6 +1972,101 @@ export type Database = {
           },
         ]
       }
+      portal_quick_actions: {
+        Row: {
+          action_type: string
+          badge_colour: string | null
+          badge_text: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          icon: string
+          id: string
+          is_active: boolean | null
+          label: string
+          open_in_new_tab: boolean | null
+          restricted_to_department_ids: string[] | null
+          sort_order: number | null
+          target_kb_article_id: string | null
+          target_service_id: string | null
+          target_url: string | null
+          target_workspace_slug: string | null
+          updated_at: string | null
+          workspace_id: string | null
+        }
+        Insert: {
+          action_type: string
+          badge_colour?: string | null
+          badge_text?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          icon: string
+          id?: string
+          is_active?: boolean | null
+          label: string
+          open_in_new_tab?: boolean | null
+          restricted_to_department_ids?: string[] | null
+          sort_order?: number | null
+          target_kb_article_id?: string | null
+          target_service_id?: string | null
+          target_url?: string | null
+          target_workspace_slug?: string | null
+          updated_at?: string | null
+          workspace_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          badge_colour?: string | null
+          badge_text?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          icon?: string
+          id?: string
+          is_active?: boolean | null
+          label?: string
+          open_in_new_tab?: boolean | null
+          restricted_to_department_ids?: string[] | null
+          sort_order?: number | null
+          target_kb_article_id?: string | null
+          target_service_id?: string | null
+          target_url?: string | null
+          target_workspace_slug?: string | null
+          updated_at?: string | null
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_quick_actions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_quick_actions_target_kb_article_id_fkey"
+            columns: ["target_kb_article_id"]
+            isOneToOne: false
+            referencedRelation: "kb_articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_quick_actions_target_service_id_fkey"
+            columns: ["target_service_id"]
+            isOneToOne: false
+            referencedRelation: "catalogue_services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_quick_actions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
