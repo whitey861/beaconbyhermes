@@ -9,12 +9,14 @@ import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { ContextualHelpPanel } from "@/components/ContextualHelpPanel";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useScheduleEngine } from "@/hooks/useScheduleEngine";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const isMobile = useIsMobile();
   useDarkMode();
+  useScheduleEngine();
 
   return (
     <SidebarProvider>

@@ -5,6 +5,7 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { SLAProgressBar } from "@/components/SLAProgressBar";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -12,7 +13,7 @@ import {
 } from "recharts";
 import {
   Inbox, CheckCircle2, AlertTriangle, Clock, Users, TrendingUp,
-  ShieldAlert, UserPlus, ClipboardCheck, CalendarDays,
+  ShieldAlert, UserPlus, ClipboardCheck, CalendarDays, CalendarClock,
 } from "lucide-react";
 
 // Payroll pay period helper
@@ -56,6 +57,7 @@ export default function AgentDashboardPage() {
   const [breachedRequests, setBreachedRequests] = useState<any[]>([]);
   const [myRequests, setMyRequests] = useState<any[]>([]);
   const [onboardingRequests, setOnboardingRequests] = useState<any[]>([]);
+  const [upcomingSchedules, setUpcomingSchedules] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -110,6 +112,19 @@ export default function AgentDashboardPage() {
         pendingApproval: activeReqs.filter((r: any) => r.approval_status === "pending").length,
       });
       setOnboardingRequests(onboardingReqs.slice(0, 5));
+    }
+
+    // Load upcoming schedules for IT workspace
+    if (currentWorkspaceSlug === "it" && currentWorkspaceId) {
+      const { data: schedData } = await supabase
+        .from("scheduled_templates")
+        .select("id, name, generates, next_run_at")
+        .eq("workspace_id", currentWorkspaceId)
+        .eq("is_active", true)
+        .not("next_run_at", "is", null)
+        .order("next_run_at", { ascending: true })
+        .limit(5);
+      setUpcomingSchedules(schedData || []);
     }
 
     // By status
@@ -417,6 +432,37 @@ export default function AgentDashboardPage() {
                 </div>
               ))}
             </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Upcoming Scheduled Tasks */}
+      {currentWorkspaceSlug === "it" && upcomingSchedules.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <CalendarClock className="h-4 w-4 text-primary" />
+              Upcoming Scheduled Tasks
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {upcomingSchedules.map((s: any) => (
+                <div key={s.id} className="flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 cursor-pointer transition-colors"
+                  onClick={() => navigate(`/agent/scheduled/${s.id}`)}>
+                  <span className="text-sm truncate flex-1">{s.name}</span>
+                  <Badge variant={s.generates === "request" ? "default" : "secondary"} className="text-2xs shrink-0">
+                    {s.generates === "request" ? "Request" : "Change"}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground shrink-0">
+                    {s.next_run_at ? new Date(s.next_run_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <Button variant="link" size="sm" className="mt-2 h-auto p-0 text-xs" onClick={() => navigate("/agent/scheduled")}>
+              View all schedules →
+            </Button>
           </CardContent>
         </Card>
       )}
