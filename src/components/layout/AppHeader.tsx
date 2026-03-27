@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { NotificationBell } from "@/components/NotificationBell";
 
 export function AppHeader({ onSearchOpen, onHelpToggle }: { onSearchOpen?: () => void; onHelpToggle?: () => void }) {
-  const { currentWorkspaceShortName, currentWorkspaceColour } = useWorkspace();
+  const { currentWorkspaceShortName, theme } = useWorkspace();
 
   return (
-    <header className="h-12 flex items-center gap-3 border-b bg-card px-4 flex-shrink-0">
+    <header className="h-12 flex items-center gap-3 bg-card px-4 flex-shrink-0 ws-header-border">
       <SidebarTrigger className="-ml-1" aria-label="Toggle sidebar" />
 
       <div className="flex items-center gap-2">
@@ -17,11 +17,10 @@ export function AppHeader({ onSearchOpen, onHelpToggle }: { onSearchOpen?: () =>
         {currentWorkspaceShortName && (
           <Badge
             variant="secondary"
-            className="text-2xs font-medium"
+            className="text-2xs font-medium ws-badge"
             style={{
-              backgroundColor: `${currentWorkspaceColour}15`,
-              color: currentWorkspaceColour ?? undefined,
-              borderColor: `${currentWorkspaceColour}30`,
+              backgroundColor: theme.primary,
+              color: theme.text,
             }}
           >
             {currentWorkspaceShortName}

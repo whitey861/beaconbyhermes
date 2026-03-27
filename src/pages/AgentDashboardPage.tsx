@@ -213,7 +213,7 @@ export default function AgentDashboardPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {kpiCards.map(kpi => (
-          <Card key={kpi.label}>
+          <Card key={kpi.label} className="ws-kpi-accent">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-2xs text-muted-foreground uppercase tracking-wide">{kpi.label}</span>

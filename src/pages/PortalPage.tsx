@@ -10,6 +10,7 @@ import {
   DollarSign, Calendar, FileText, HelpCircle, X, BookOpen, Eye, Clock,
   Info, AlertCircle, Wrench, Megaphone
 } from "lucide-react";
+import { WORKSPACE_THEMES, PLATFORM_THEME } from "@/lib/workspaceThemes";
 import { formatDistanceToNow } from "date-fns";
 
 const WS_ICONS: Record<string, typeof Monitor> = {
@@ -298,19 +299,20 @@ export default function PortalPage() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-3">
           {workspaces.map(ws => {
             const Icon = WS_ICONS[ws.icon ?? ""] ?? Monitor;
+            const wsTheme = WORKSPACE_THEMES[ws.slug] || PLATFORM_THEME;
             return (
               <Card
                 key={ws.id}
-                className="cursor-pointer hover:shadow-md transition-all border group"
-                style={{ borderLeftColor: ws.colour, borderLeftWidth: 4 }}
+                className="cursor-pointer hover:shadow-md transition-all border group overflow-hidden"
+                style={{ borderLeftColor: wsTheme.primary, borderLeftWidth: 4 }}
                 onClick={() => navigate(`/portal/${ws.slug}`)}
               >
                 <CardContent className="p-3 md:p-4 flex items-center gap-3 md:flex-col md:text-center">
                   <div
                     className="h-8 w-8 md:h-10 md:w-10 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 md:mx-auto md:mb-1"
-                    style={{ backgroundColor: `${ws.colour}12` }}
+                    style={{ backgroundColor: wsTheme.light }}
                   >
-                    <Icon className="h-4 w-4 md:h-5 md:w-5" style={{ color: ws.colour }} />
+                    <Icon className="h-4 w-4 md:h-5 md:w-5" style={{ color: wsTheme.primary }} />
                   </div>
                   <div className="min-w-0 md:w-full">
                     <p className="text-sm font-medium truncate">{ws.short_name}</p>
