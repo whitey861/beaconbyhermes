@@ -89,9 +89,24 @@ export default function UserManagementTab() {
       phone: user.phone, mobile: user.mobile, employee_id: user.employee_id,
       reporting_access: user.reporting_access ?? false,
     }).eq("id", user.id);
+
+    // Update workspace access
+    const currentAccess = staffWsAccess[user.id] ?? [];
+    const toAdd = editWsAccess.filter(id => !currentAccess.includes(id));
+    const toRemove = currentAccess.filter(id => !editWsAccess.includes(id));
+    if (toRemove.length > 0) {
+      await supabase.from("staff_workspace_access").delete().eq("profile_id", user.id).in("workspace_id", toRemove);
+    }
+    if (toAdd.length > 0) {
+      await supabase.from("staff_workspace_access").insert(
+        toAdd.map(wsId => ({ profile_id: user.id, workspace_id: wsId }))
+      );
+    }
+
     toast({ title: "User updated" });
     setEditUser(null);
     fetchUsers();
+    fetchStaffAccess();
   };
 
   const toggleReportingAccess = async (user: Profile) => {
