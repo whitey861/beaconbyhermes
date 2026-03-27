@@ -51,6 +51,7 @@ export default function WorkspaceCataloguePage() {
   const [groups, setGroups] = useState<CatalogueGroup[]>([]);
   const [slaMap, setSlaMap] = useState<Record<string, SLAPolicy>>({});
   const [searchQuery, setSearchQuery] = useState("");
+  const [accessDenied, setAccessDenied] = useState(false);
 
   useEffect(() => {
     if (!workspaceSlug) return;
@@ -63,6 +64,24 @@ export default function WorkspaceCataloguePage() {
       .then(({ data }) => {
         if (data) {
           setWorkspace(data);
+
+          // Check staff workspace access (non-super-admin, non-agent)
+          if (profile?.platform_role !== "super_admin") {
+            supabase
+              .from("staff_workspace_access")
+              .select("workspace_id")
+              .eq("profile_id", profile?.id ?? "")
+              .then(({ data: accessData }) => {
+                if (accessData && accessData.length > 0) {
+                  const allowed = accessData.map(r => r.workspace_id);
+                  if (!allowed.includes(data.id)) {
+                    setAccessDenied(true);
+                    return;
+                  }
+                }
+              });
+          }
+
           // Fetch groups + services
           supabase
             .from("catalogue_groups")
@@ -125,6 +144,11 @@ export default function WorkspaceCataloguePage() {
         ),
       })).filter(g => g.services.length > 0)
     : groups;
+
+  if (accessDenied) {
+    navigate("/portal");
+    return null;
+  }
 
   if (!workspace) return null;
 

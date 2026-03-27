@@ -83,9 +83,10 @@ const QUICK_ACTIONS = [
 ];
 
 export default function PortalPage() {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const navigate = useNavigate();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [allowedWsIds, setAllowedWsIds] = useState<string[] | null>(null);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [dismissedAnnouncements, setDismissedAnnouncements] = useState<Set<string>>(new Set());
   const [recentRequests, setRecentRequests] = useState<RecentRequest[]>([]);
@@ -104,6 +105,20 @@ export default function PortalPage() {
       .eq("is_active", true)
       .order("sort_order")
       .then(({ data }) => { if (data) setWorkspaces(data); });
+
+    // Fetch staff workspace access (skip for super admins / agents)
+    if (user && profile?.platform_role !== "super_admin") {
+      supabase
+        .from("staff_workspace_access")
+        .select("workspace_id")
+        .eq("profile_id", user.id)
+        .then(({ data }) => {
+          if (data && data.length > 0) {
+            setAllowedWsIds(data.map(r => r.workspace_id));
+          }
+          // If no rows, allowedWsIds stays null → show all
+        });
+    }
 
     supabase
       .from("announcements")
@@ -296,8 +311,8 @@ export default function PortalPage() {
       {/* Department Tiles */}
       <div>
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Service Departments</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-3">
-          {workspaces.map(ws => {
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-3">
+          {workspaces.filter(ws => !allowedWsIds || allowedWsIds.includes(ws.id)).map(ws => {
             const Icon = WS_ICONS[ws.icon ?? ""] ?? Monitor;
             const wsTheme = WORKSPACE_THEMES[ws.slug] || PLATFORM_THEME;
             return (
@@ -329,7 +344,11 @@ export default function PortalPage() {
       <div>
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick Actions</h2>
         <div className="flex gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-3 lg:grid-cols-6 md:overflow-visible md:pb-0">
-          {QUICK_ACTIONS.map(action => (
+          {QUICK_ACTIONS.filter(action => {
+            if (!allowedWsIds) return true;
+            const matchedWs = workspaces.find(w => w.slug === action.wsSlug);
+            return matchedWs && allowedWsIds.includes(matchedWs.id);
+          }).map(action => (
             <button
               key={action.label}
               className="flex items-center gap-2 px-3 py-2 md:flex-col md:p-3 rounded-lg border bg-card hover:bg-muted/50 hover:shadow-sm transition-all text-center whitespace-nowrap flex-shrink-0 md:flex-shrink md:whitespace-normal min-h-[40px]"
