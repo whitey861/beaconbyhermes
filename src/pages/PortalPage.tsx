@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import {
   Monitor, Users, Scale, Landmark, Wallet, Search, Key, AlertTriangle,
   DollarSign, Calendar, FileText, HelpCircle, X, BookOpen, Eye, Clock,
-  Info, AlertCircle, Wrench, Megaphone
+  Info, AlertCircle, Wrench, Megaphone, Zap
 } from "lucide-react";
+import { ICON_MAP } from "@/lib/iconMap";
 import { WORKSPACE_THEMES, PLATFORM_THEME } from "@/lib/workspaceThemes";
 import { formatDistanceToNow } from "date-fns";
 
@@ -66,21 +67,29 @@ interface SearchResult {
   workspace_slug: string;
 }
 
+interface QuickAction {
+  id: string;
+  label: string;
+  description: string | null;
+  icon: string;
+  action_type: string;
+  target_service_id: string | null;
+  target_workspace_slug: string | null;
+  target_kb_article_id: string | null;
+  target_url: string | null;
+  open_in_new_tab: boolean;
+  badge_text: string | null;
+  badge_colour: string | null;
+  restricted_to_department_ids: string[];
+  workspace: { id: string; slug: string; short_name: string; colour: string; is_active: boolean } | null;
+}
+
 const ANNOUNCEMENT_STYLES: Record<string, { bg: string; border: string; icon: typeof Info }> = {
   info: { bg: "bg-blue-50", border: "border-blue-200", icon: Info },
   warning: { bg: "bg-amber-50", border: "border-amber-200", icon: AlertCircle },
   critical: { bg: "bg-red-50", border: "border-red-200", icon: AlertTriangle },
   maintenance: { bg: "bg-gray-50", border: "border-gray-200", icon: Wrench },
 };
-
-const QUICK_ACTIONS = [
-  { label: "Password Reset", icon: Key, wsSlug: "it", serviceSearch: "Password Reset" },
-  { label: "Report IT Issue", icon: AlertTriangle, wsSlug: "it", serviceSearch: "" },
-  { label: "Payroll Enquiry", icon: DollarSign, wsSlug: "payroll", serviceSearch: "Pay Enquiry" },
-  { label: "Leave Query", icon: Calendar, wsSlug: "hr", serviceSearch: "Leave Query" },
-  { label: "Contract Review", icon: FileText, wsSlug: "legal", serviceSearch: "Contract Review" },
-  { label: "Finance Query", icon: HelpCircle, wsSlug: "finance", serviceSearch: "Budget Query" },
-];
 
 export default function PortalPage() {
   const { profile, user } = useAuth();
@@ -91,6 +100,7 @@ export default function PortalPage() {
   const [dismissedAnnouncements, setDismissedAnnouncements] = useState<Set<string>>(new Set());
   const [recentRequests, setRecentRequests] = useState<RecentRequest[]>([]);
   const [kbArticles, setKBArticles] = useState<KBArticle[]>([]);
+  const [quickActions, setQuickActions] = useState<QuickAction[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -149,6 +159,13 @@ export default function PortalPage() {
       .order("views", { ascending: false })
       .limit(6)
       .then(({ data }) => { if (data) setKBArticles(data); });
+
+    supabase
+      .from("portal_quick_actions")
+      .select("id, label, description, icon, action_type, target_service_id, target_workspace_slug, target_kb_article_id, target_url, open_in_new_tab, badge_text, badge_colour, restricted_to_department_ids, workspace:workspace_id(id, slug, short_name, colour, is_active)")
+      .eq("is_active", true)
+      .order("sort_order")
+      .then(({ data }) => { if (data) setQuickActions(data as any); });
   }, []);
 
   // Search
@@ -341,25 +358,72 @@ export default function PortalPage() {
       </div>
 
       {/* Quick Actions */}
-      <div>
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick Actions</h2>
-        <div className="flex gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-3 lg:grid-cols-6 md:overflow-visible md:pb-0">
-          {QUICK_ACTIONS.filter(action => {
-            if (!allowedWsIds) return true;
-            const matchedWs = workspaces.find(w => w.slug === action.wsSlug);
-            return matchedWs && allowedWsIds.includes(matchedWs.id);
-          }).map(action => (
-            <button
-              key={action.label}
-              className="flex items-center gap-2 px-3 py-2 md:flex-col md:p-3 rounded-lg border bg-card hover:bg-muted/50 hover:shadow-sm transition-all text-center whitespace-nowrap flex-shrink-0 md:flex-shrink md:whitespace-normal min-h-[40px]"
-              onClick={() => navigate(`/portal/${action.wsSlug}`)}
-            >
-              <action.icon className="h-4 w-4 md:h-5 md:w-5 text-primary" />
-              <span className="text-xs font-medium leading-tight">{action.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      {(() => {
+        const userDeptId = profile?.department_id;
+        const filtered = quickActions
+          .filter(a => !a.workspace || a.workspace.is_active)
+          .filter(a => {
+            if (!allowedWsIds || !a.workspace) return true;
+            return allowedWsIds.includes(a.workspace.id);
+          })
+          .filter(a => {
+            if (!a.restricted_to_department_ids?.length) return true;
+            return userDeptId && a.restricted_to_department_ids.includes(userDeptId);
+          });
+
+        if (filtered.length === 0) return null;
+
+        const handleClick = (action: QuickAction) => {
+          switch (action.action_type) {
+            case "catalogue_service":
+              if (action.target_workspace_slug) navigate(`/portal/${action.target_workspace_slug}`);
+              break;
+            case "workspace_portal":
+              if (action.target_workspace_slug) navigate(`/portal/${action.target_workspace_slug}`);
+              break;
+            case "kb_article":
+              if (action.target_kb_article_id) navigate(`/knowledge/article/${action.target_kb_article_id}`);
+              break;
+            case "external_url":
+              if (action.target_url) {
+                if (action.open_in_new_tab) window.open(action.target_url, "_blank");
+                else window.location.href = action.target_url;
+              }
+              break;
+          }
+        };
+
+        return (
+          <div>
+            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick Actions</h2>
+            <div className="flex gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-3 lg:grid-cols-6 md:overflow-visible md:pb-0">
+              {filtered.map(action => {
+                const wsTheme = action.workspace?.slug ? (WORKSPACE_THEMES[action.workspace.slug] ?? PLATFORM_THEME) : PLATFORM_THEME;
+                const ActionIcon = ICON_MAP[action.icon] ?? Zap;
+                return (
+                  <button
+                    key={action.id}
+                    className="relative flex items-center gap-2 px-3 py-2 md:flex-col md:p-3 rounded-lg border bg-card hover:bg-muted/50 hover:shadow-sm transition-all text-center whitespace-nowrap flex-shrink-0 md:flex-shrink md:whitespace-normal min-h-[40px]"
+                    style={{ borderLeftColor: wsTheme.primary, borderLeftWidth: 3 }}
+                    onClick={() => handleClick(action)}
+                  >
+                    <ActionIcon className="h-4 w-4 md:h-5 md:w-5" style={{ color: wsTheme.primary }} />
+                    <div className="text-left md:text-center">
+                      <span className="text-xs font-medium leading-tight">{action.label}</span>
+                      {action.description && <p className="text-2xs text-muted-foreground leading-tight hidden md:block mt-0.5">{action.description}</p>}
+                    </div>
+                    {action.badge_text && (
+                      <span className="absolute -top-1.5 -right-1.5 text-2xs px-1.5 py-0.5 rounded-full text-white font-medium" style={{ backgroundColor: action.badge_colour ?? "#6B7280" }}>
+                        {action.badge_text}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Recent Requests */}
       {recentRequests.length > 0 && (

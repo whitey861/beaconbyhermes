@@ -7,11 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Users, Building2, MapPin, Shield } from "lucide-react";
+import { Users, Building2, MapPin, Shield, Zap } from "lucide-react";
 import UserManagementTab from "@/components/admin/UserManagementTab";
 import WorkspaceManagementTab from "@/components/admin/WorkspaceManagementTab";
 import OrgStructureTab from "@/components/admin/OrgStructureTab";
 import AuditLogTab from "@/components/admin/AuditLogTab";
+import QuickActionsAdminTab from "@/components/admin/QuickActionsAdminTab";
 
 export default function PlatformAdminPage() {
   const { isSuperAdmin } = useAuth();
@@ -47,11 +48,13 @@ export default function PlatformAdminPage() {
           <TabsTrigger value="users" className="text-xs gap-1"><Users className="h-3 w-3" /> Users</TabsTrigger>
           <TabsTrigger value="workspaces" className="text-xs gap-1"><Building2 className="h-3 w-3" /> Workspaces</TabsTrigger>
           <TabsTrigger value="org" className="text-xs gap-1"><MapPin className="h-3 w-3" /> Org Structure</TabsTrigger>
+          <TabsTrigger value="quick-actions" className="text-xs gap-1"><Zap className="h-3 w-3" /> Quick Actions</TabsTrigger>
           <TabsTrigger value="audit" className="text-xs gap-1"><Shield className="h-3 w-3" /> Audit Log</TabsTrigger>
         </TabsList>
         <TabsContent value="users"><UserManagementTab /></TabsContent>
         <TabsContent value="workspaces"><WorkspaceManagementTab /></TabsContent>
         <TabsContent value="org"><OrgStructureTab /></TabsContent>
+        <TabsContent value="quick-actions"><QuickActionsAdminTab /></TabsContent>
         <TabsContent value="audit"><AuditLogTab /></TabsContent>
       </Tabs>
     </div>
