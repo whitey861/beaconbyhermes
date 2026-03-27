@@ -84,6 +84,13 @@ interface QuickAction {
   workspace: { id: string; slug: string; short_name: string; colour: string; is_active: boolean } | null;
 }
 
+const ANNOUNCEMENT_STYLES: Record<string, { bg: string; border: string; icon: typeof Info }> = {
+  info: { bg: "bg-blue-50", border: "border-blue-200", icon: Info },
+  warning: { bg: "bg-amber-50", border: "border-amber-200", icon: AlertCircle },
+  critical: { bg: "bg-red-50", border: "border-red-200", icon: AlertTriangle },
+  maintenance: { bg: "bg-gray-50", border: "border-gray-200", icon: Wrench },
+};
+
 export default function PortalPage() {
   const { profile, user } = useAuth();
   const navigate = useNavigate();
@@ -93,6 +100,7 @@ export default function PortalPage() {
   const [dismissedAnnouncements, setDismissedAnnouncements] = useState<Set<string>>(new Set());
   const [recentRequests, setRecentRequests] = useState<RecentRequest[]>([]);
   const [kbArticles, setKBArticles] = useState<KBArticle[]>([]);
+  const [quickActions, setQuickActions] = useState<QuickAction[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -151,6 +159,13 @@ export default function PortalPage() {
       .order("views", { ascending: false })
       .limit(6)
       .then(({ data }) => { if (data) setKBArticles(data); });
+
+    supabase
+      .from("portal_quick_actions")
+      .select("id, label, description, icon, action_type, target_service_id, target_workspace_slug, target_kb_article_id, target_url, open_in_new_tab, badge_text, badge_colour, restricted_to_department_ids, workspace:workspace_id(id, slug, short_name, colour, is_active)")
+      .eq("is_active", true)
+      .order("sort_order")
+      .then(({ data }) => { if (data) setQuickActions(data as any); });
   }, []);
 
   // Search
