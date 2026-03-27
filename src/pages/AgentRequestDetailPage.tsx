@@ -18,7 +18,7 @@ import { SLAProgressBar } from "@/components/SLAProgressBar";
 import { toast } from "sonner";
 import {
   ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
-  Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle,
+  Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle, CalendarClock,
 } from "lucide-react";
 import { CannedResponsePicker } from "@/components/CannedResponsePicker";
 
@@ -312,6 +312,11 @@ export default function AgentRequestDetailPage() {
         {request.legacy_source === "manageengine" && (
           <Badge variant="outline" className="text-[10px] px-1.5 text-muted-foreground border-muted-foreground/30">
             Imported from ManageEngine #{request.legacy_id}
+          </Badge>
+        )}
+        {(request as any).is_scheduled && (
+          <Badge variant="outline" className="text-[10px] px-1.5 text-muted-foreground border-muted-foreground/30 gap-0.5">
+            <CalendarClock className="h-3 w-3" /> Scheduled
           </Badge>
         )}
         <h1 className="text-base md:text-lg font-semibold flex-1 basis-full md:basis-auto truncate">{request.title}</h1>
