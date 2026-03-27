@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, Search, Upload, Download, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -29,7 +30,10 @@ export default function UserManagementTab() {
   const [showCreate, setShowCreate] = useState(false);
   const [departments, setDepartments] = useState<any[]>([]);
   const [locations, setLocations] = useState<any[]>([]);
+  const [allWorkspaces, setAllWorkspaces] = useState<{ id: string; name: string; short_name: string }[]>([]);
   const [agentWorkspaces, setAgentWorkspaces] = useState<Record<string, any[]>>({});
+  const [staffWsAccess, setStaffWsAccess] = useState<Record<string, string[]>>({});
+  const [editWsAccess, setEditWsAccess] = useState<string[]>([]);
   const { toast } = useToast();
 
   const fetchUsers = async () => {
@@ -39,10 +43,22 @@ export default function UserManagementTab() {
     setUsers(data ?? []);
   };
 
+  const fetchStaffAccess = async () => {
+    const { data } = await supabase.from("staff_workspace_access").select("profile_id, workspace_id");
+    const map: Record<string, string[]> = {};
+    (data ?? []).forEach(r => {
+      if (!map[r.profile_id]) map[r.profile_id] = [];
+      map[r.profile_id].push(r.workspace_id);
+    });
+    setStaffWsAccess(map);
+  };
+
   useEffect(() => {
     fetchUsers();
+    fetchStaffAccess();
     supabase.from("org_departments").select("id, name").eq("is_active", true).then(r => setDepartments(r.data ?? []));
     supabase.from("locations").select("id, name").eq("is_active", true).then(r => setLocations(r.data ?? []));
+    supabase.from("workspaces").select("id, name, short_name").eq("is_active", true).order("sort_order").then(r => setAllWorkspaces(r.data ?? []));
     supabase.from("workspace_agents").select("profile_id, workspace_role, workspaces!inner(name)").eq("is_active", true)
       .then(r => {
         const map: Record<string, any[]> = {};
@@ -74,9 +90,24 @@ export default function UserManagementTab() {
       phone: user.phone, mobile: user.mobile, employee_id: user.employee_id,
       reporting_access: user.reporting_access ?? false,
     }).eq("id", user.id);
+
+    // Update workspace access
+    const currentAccess = staffWsAccess[user.id] ?? [];
+    const toAdd = editWsAccess.filter(id => !currentAccess.includes(id));
+    const toRemove = currentAccess.filter(id => !editWsAccess.includes(id));
+    if (toRemove.length > 0) {
+      await supabase.from("staff_workspace_access").delete().eq("profile_id", user.id).in("workspace_id", toRemove);
+    }
+    if (toAdd.length > 0) {
+      await supabase.from("staff_workspace_access").insert(
+        toAdd.map(wsId => ({ profile_id: user.id, workspace_id: wsId }))
+      );
+    }
+
     toast({ title: "User updated" });
     setEditUser(null);
     fetchUsers();
+    fetchStaffAccess();
   };
 
   const toggleReportingAccess = async (user: Profile) => {
@@ -163,7 +194,7 @@ export default function UserManagementTab() {
                       <Switch checked={u.is_active ?? true} onCheckedChange={() => toggleActive(u)} className="scale-75" />
                     </td>
                     <td className="text-right">
-                      <Button size="sm" variant="ghost" className="h-6 text-[10px] px-2" onClick={() => setEditUser(u)}>Edit</Button>
+                      <Button size="sm" variant="ghost" className="h-6 text-[10px] px-2" onClick={() => { setEditUser(u); setEditWsAccess(staffWsAccess[u.id] ?? []); }}>Edit</Button>
                       <Button size="sm" variant="ghost" className="h-6 text-[10px] px-2" onClick={() => sendMagicLink(u.email)}><Send className="h-3 w-3" /></Button>
                     </td>
                   </tr>
@@ -237,6 +268,30 @@ export default function UserManagementTab() {
                 <div><Label className="text-xs">Mobile</Label><Input value={editUser.mobile ?? ""} onChange={e => setEditUser({ ...editUser, mobile: e.target.value })} className="h-8 text-xs" /></div>
               </div>
               <Button size="sm" className="w-full" onClick={() => updateUser(editUser)}>Save Changes</Button>
+              {/* Workspace Access */}
+              <div className="border-t pt-3 mt-1">
+                <Label className="text-xs font-medium">Portal Workspace Access</Label>
+                <p className="text-[10px] text-muted-foreground mb-2">Select which workspaces this user can see on the portal. Leave all unchecked for unrestricted access.</p>
+                <div className="space-y-1.5">
+                  {allWorkspaces.map(ws => (
+                    <label key={ws.id} className="flex items-center gap-2 cursor-pointer">
+                      <Checkbox
+                        checked={editWsAccess.includes(ws.id)}
+                        onCheckedChange={(checked) => {
+                          setEditWsAccess(prev =>
+                            checked ? [...prev, ws.id] : prev.filter(id => id !== ws.id)
+                          );
+                        }}
+                        className="scale-90"
+                      />
+                      <span className="text-xs">{ws.name}</span>
+                    </label>
+                  ))}
+                </div>
+                {editWsAccess.length === 0 && (
+                  <p className="text-[10px] text-muted-foreground mt-1 italic">All workspaces visible (no restriction)</p>
+                )}
+              </div>
               <div className="flex items-center gap-2 pt-1">
                 <Switch checked={editUser.reporting_access ?? false} onCheckedChange={v => setEditUser({ ...editUser, reporting_access: v })} className="scale-75" />
                 <div>
