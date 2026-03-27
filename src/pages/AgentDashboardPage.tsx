@@ -114,6 +114,19 @@ export default function AgentDashboardPage() {
       setOnboardingRequests(onboardingReqs.slice(0, 5));
     }
 
+    // Load upcoming schedules for IT workspace
+    if (currentWorkspaceSlug === "it" && currentWorkspaceId) {
+      const { data: schedData } = await supabase
+        .from("scheduled_templates")
+        .select("id, name, generates, next_run_at")
+        .eq("workspace_id", currentWorkspaceId)
+        .eq("is_active", true)
+        .not("next_run_at", "is", null)
+        .order("next_run_at", { ascending: true })
+        .limit(5);
+      setUpcomingSchedules(schedData || []);
+    }
+
     // By status
     const statusMap: Record<string, { count: number; color: string }> = {};
     activeReqs.forEach((r: any) => {
