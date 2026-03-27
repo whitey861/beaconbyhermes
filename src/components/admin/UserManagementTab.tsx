@@ -193,7 +193,7 @@ export default function UserManagementTab() {
                       <Switch checked={u.is_active ?? true} onCheckedChange={() => toggleActive(u)} className="scale-75" />
                     </td>
                     <td className="text-right">
-                      <Button size="sm" variant="ghost" className="h-6 text-[10px] px-2" onClick={() => setEditUser(u)}>Edit</Button>
+                      <Button size="sm" variant="ghost" className="h-6 text-[10px] px-2" onClick={() => { setEditUser(u); setEditWsAccess(staffWsAccess[u.id] ?? []); }}>Edit</Button>
                       <Button size="sm" variant="ghost" className="h-6 text-[10px] px-2" onClick={() => sendMagicLink(u.email)}><Send className="h-3 w-3" /></Button>
                     </td>
                   </tr>
@@ -267,6 +267,30 @@ export default function UserManagementTab() {
                 <div><Label className="text-xs">Mobile</Label><Input value={editUser.mobile ?? ""} onChange={e => setEditUser({ ...editUser, mobile: e.target.value })} className="h-8 text-xs" /></div>
               </div>
               <Button size="sm" className="w-full" onClick={() => updateUser(editUser)}>Save Changes</Button>
+              {/* Workspace Access */}
+              <div className="border-t pt-3 mt-1">
+                <Label className="text-xs font-medium">Portal Workspace Access</Label>
+                <p className="text-[10px] text-muted-foreground mb-2">Select which workspaces this user can see on the portal. Leave all unchecked for unrestricted access.</p>
+                <div className="space-y-1.5">
+                  {allWorkspaces.map(ws => (
+                    <label key={ws.id} className="flex items-center gap-2 cursor-pointer">
+                      <Checkbox
+                        checked={editWsAccess.includes(ws.id)}
+                        onCheckedChange={(checked) => {
+                          setEditWsAccess(prev =>
+                            checked ? [...prev, ws.id] : prev.filter(id => id !== ws.id)
+                          );
+                        }}
+                        className="scale-90"
+                      />
+                      <span className="text-xs">{ws.name}</span>
+                    </label>
+                  ))}
+                </div>
+                {editWsAccess.length === 0 && (
+                  <p className="text-[10px] text-muted-foreground mt-1 italic">All workspaces visible (no restriction)</p>
+                )}
+              </div>
               <div className="flex items-center gap-2 pt-1">
                 <Switch checked={editUser.reporting_access ?? false} onCheckedChange={v => setEditUser({ ...editUser, reporting_access: v })} className="scale-75" />
                 <div>
