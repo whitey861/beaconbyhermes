@@ -56,6 +56,7 @@ export default function AgentDashboardPage() {
   const [breachedRequests, setBreachedRequests] = useState<any[]>([]);
   const [myRequests, setMyRequests] = useState<any[]>([]);
   const [onboardingRequests, setOnboardingRequests] = useState<any[]>([]);
+  const [upcomingSchedules, setUpcomingSchedules] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -417,6 +418,37 @@ export default function AgentDashboardPage() {
                 </div>
               ))}
             </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Upcoming Scheduled Tasks */}
+      {currentWorkspaceSlug === "it" && upcomingSchedules.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <CalendarClock className="h-4 w-4 text-primary" />
+              Upcoming Scheduled Tasks
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {upcomingSchedules.map((s: any) => (
+                <div key={s.id} className="flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 cursor-pointer transition-colors"
+                  onClick={() => navigate(`/agent/scheduled/${s.id}`)}>
+                  <span className="text-sm truncate flex-1">{s.name}</span>
+                  <Badge variant={s.generates === "request" ? "default" : "secondary"} className="text-2xs shrink-0">
+                    {s.generates === "request" ? "Request" : "Change"}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground shrink-0">
+                    {s.next_run_at ? new Date(s.next_run_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <Button variant="link" size="sm" className="mt-2 h-auto p-0 text-xs" onClick={() => navigate("/agent/scheduled")}>
+              View all schedules →
+            </Button>
           </CardContent>
         </Card>
       )}
