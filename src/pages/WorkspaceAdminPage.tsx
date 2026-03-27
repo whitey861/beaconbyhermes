@@ -5,13 +5,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Users, Layers, GitBranch, FileText, Clock, CheckSquare } from "lucide-react";
+import { Users, Layers, GitBranch, FileText, Clock, CheckSquare, Zap } from "lucide-react";
 import WorkspaceAgentsTab from "@/components/admin/WorkspaceAgentsTab";
 import WorkspaceCatalogueAdminTab from "@/components/admin/WorkspaceCatalogueAdminTab";
 import WorkspaceWorkflowsTab from "@/components/admin/WorkspaceWorkflowsTab";
 import WorkspaceFormsTab from "@/components/admin/WorkspaceFormsTab";
 import WorkspaceSLATab from "@/components/admin/WorkspaceSLATab";
 import WorkspaceApprovalChainsTab from "@/components/admin/WorkspaceApprovalChainsTab";
+import QuickActionsAdminTab from "@/components/admin/QuickActionsAdminTab";
 
 export default function WorkspaceAdminPage() {
   const { isAgent, isSuperAdmin } = useAuth();
@@ -52,6 +53,7 @@ export default function WorkspaceAdminPage() {
           <TabsTrigger value="forms" className="text-xs gap-1"><FileText className="h-3 w-3" /> Forms</TabsTrigger>
           <TabsTrigger value="sla" className="text-xs gap-1"><Clock className="h-3 w-3" /> SLA</TabsTrigger>
           <TabsTrigger value="approvals" className="text-xs gap-1"><CheckSquare className="h-3 w-3" /> Approvals</TabsTrigger>
+          <TabsTrigger value="quick-actions" className="text-xs gap-1"><Zap className="h-3 w-3" /> Quick Actions</TabsTrigger>
         </TabsList>
         <TabsContent value="agents"><WorkspaceAgentsTab workspaceId={currentWorkspaceId} /></TabsContent>
         <TabsContent value="catalogue"><WorkspaceCatalogueAdminTab workspaceId={currentWorkspaceId} /></TabsContent>
@@ -59,6 +61,7 @@ export default function WorkspaceAdminPage() {
         <TabsContent value="forms"><WorkspaceFormsTab workspaceId={currentWorkspaceId} /></TabsContent>
         <TabsContent value="sla"><WorkspaceSLATab workspaceId={currentWorkspaceId} /></TabsContent>
         <TabsContent value="approvals"><WorkspaceApprovalChainsTab workspaceId={currentWorkspaceId} /></TabsContent>
+        <TabsContent value="quick-actions"><QuickActionsAdminTab scopeWorkspaceId={currentWorkspaceId} /></TabsContent>
       </Tabs>
     </div>
   );
