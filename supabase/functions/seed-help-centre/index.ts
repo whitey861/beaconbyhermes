@@ -82,7 +82,7 @@ Beacon replaces the previous IT helpdesk system and the email-based processes us
 
 ## How to sign in
 
-1. Go to the ServiceHub URL
+1. Go to the Beacon URL
 2. Enter your PMHC email address
 3. Enter your password, or click **Send Magic Link** to receive a sign-in link by email
 4. Click **Sign In**
@@ -579,7 +579,7 @@ Use **Test Rule** to see which of your last 5 requests would have matched the co
 
 ## Adding an agent
 
-Go to **[Workspace] Admin → Agents & Teams → Add Agent**. Search for the staff member by name or email — they must already have a ServiceHub account created by the super admin.
+Go to **[Workspace] Admin → Agents & Teams → Add Agent**. Search for the staff member by name or email — they must already have a Beacon account created by the super admin.
 
 Assign a workspace role:
 - **Agent** — handles requests
