@@ -105,8 +105,8 @@ export default function HelpCentrePage() {
     <div className="max-w-5xl mx-auto space-y-6 md:space-y-8">
       {/* Hero Search */}
       <div className="text-center space-y-3 md:space-y-4 pt-2 md:pt-4">
-        <h1 className="text-xl md:text-3xl font-bold text-foreground">How can we help you?</h1>
-        <p className="text-sm text-muted-foreground hidden md:block">Search the ServiceHub help centre or browse by topic below</p>
+         <h1 className="text-xl md:text-3xl font-bold text-foreground">Beacon Help Centre</h1>
+        <p className="text-sm text-muted-foreground hidden md:block">Find. Guide. Resolve.</p>
         <div className="relative max-w-xl mx-auto">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
@@ -205,7 +205,7 @@ export default function HelpCentrePage() {
 
       {/* Manual Download Banner */}
       <div className="rounded-lg p-4 md:p-6 text-center" style={{ backgroundColor: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" }}>
-        <h2 className="text-base md:text-lg font-semibold mb-1">New to ServiceHub?</h2>
+         <h2 className="text-base md:text-lg font-semibold mb-1">New to Beacon?</h2>
         <p className="text-xs md:text-sm opacity-90 mb-3 md:mb-4">Download your comprehensive guide to get started quickly.</p>
         <div className="flex flex-col md:flex-row flex-wrap gap-2 justify-center">
           <button onClick={() => window.open("/help/manuals/staff", "_blank")} className="px-4 py-2.5 md:py-2 rounded-md text-sm font-medium bg-white/20 hover:bg-white/30 transition-colors min-h-[44px]">📘 Staff Guide</button>
