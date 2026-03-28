@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
 
   // Seed sections
   const sections = [
-    { slug: "getting-started", title: "Getting Started", description: "First steps with PMHC ServiceHub", icon: "rocket", colour: "#0369A1", audience: ["staff","agent","workspace_admin","super_admin"], sort_order: 1 },
+    { slug: "getting-started", title: "Getting Started", description: "First steps with Beacon", icon: "rocket", colour: "#0369A1", audience: ["staff","agent","workspace_admin","super_admin"], sort_order: 1 },
     { slug: "submitting-requests", title: "Submitting & Tracking Requests", description: "How to submit, track and manage your service requests", icon: "send", colour: "#7C3AED", audience: ["staff"], sort_order: 2 },
     { slug: "agent-requests", title: "Working with Requests", description: "Agent guide to managing the request queue and resolving issues", icon: "inbox", colour: "#1B4F8A", audience: ["agent","workspace_admin","super_admin"], sort_order: 3 },
     { slug: "sla-priorities", title: "SLA & Priorities", description: "Understanding service level agreements and priority settings", icon: "clock", colour: "#D97706", audience: ["agent","workspace_admin","super_admin"], sort_order: 4 },
@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     { slug: "workspace-admin", title: "Workspace Administration", description: "Configure your workspace — catalogue, forms, automation, teams", icon: "settings", colour: "#B45309", audience: ["workspace_admin","super_admin"], sort_order: 8 },
     { slug: "platform-admin", title: "Platform Administration", description: "Platform-wide settings, users, workspaces and audit", icon: "shield", colour: "#DC2626", audience: ["super_admin"], sort_order: 9 },
     { slug: "reports-help", title: "Reports & Analytics", description: "Using the reporting tools and understanding metrics", icon: "bar-chart-3", colour: "#D97706", audience: ["agent","workspace_admin","super_admin"], sort_order: 10 },
-    { slug: "tips", title: "Tips & Best Practices", description: "Get the most out of ServiceHub with these practical tips", icon: "lightbulb", colour: "#047857", audience: ["staff","agent","workspace_admin","super_admin"], sort_order: 11 },
+    { slug: "tips", title: "Tips & Best Practices", description: "Get the most out of Beacon with these practical tips", icon: "lightbulb", colour: "#047857", audience: ["staff","agent","workspace_admin","super_admin"], sort_order: 11 },
   ];
 
   const { data: insertedSections, error: secErr } = await supabase

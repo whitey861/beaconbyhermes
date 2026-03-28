@@ -663,7 +663,7 @@ export default function ScheduledTaskFormPage() {
                 <Label>Notify assigned team</Label>
                 <Switch checked={scheduleForm.notify_team} onCheckedChange={v => updateSchedule("notify_team", v)} />
               </div>
-              <p className="text-xs text-muted-foreground">Schedules run when an IT agent has ServiceHub open. For critical daily schedules, ensure the app is open at the scheduled time.</p>
+              <p className="text-xs text-muted-foreground">Schedules run when an IT agent has Beacon open. For critical daily schedules, ensure the app is open at the scheduled time.</p>
             </CardContent>
           </Card>
 
