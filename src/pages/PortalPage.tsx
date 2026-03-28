@@ -326,6 +326,7 @@ export default function PortalPage() {
           </div>
         )}
       </div>
+      </div>
 
       {/* Department Tiles */}
       <div className="mb-10">
