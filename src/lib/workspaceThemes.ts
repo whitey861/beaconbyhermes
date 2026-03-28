@@ -1,5 +1,5 @@
 /**
- * PMHC ServiceHub — Workspace Colour Themes
+ * Beacon — Workspace Colour Themes
  *
  * IT (#1B4F8A navy): PMHC's established brand colour. Technology, trust, infrastructure.
  *

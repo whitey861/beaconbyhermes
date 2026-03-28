@@ -4,6 +4,7 @@ import {
   AlertTriangle, GitBranch, Bug, HardDrive,
   ChevronDown, LogOut, Megaphone, Zap, MessageSquare, Bell, TrendingUp, LifeBuoy, Upload, CalendarClock
 } from "lucide-react";
+import { BeaconIcon } from "@/components/BeaconIcon";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
 import { useWorkspace } from "@/hooks/useWorkspace";
@@ -79,10 +80,8 @@ export function AppSidebar() {
       <SidebarHeader className="p-3" style={{ backgroundColor: theme.dark }}>
         {!collapsed && (
           <div className="flex items-center gap-2 px-1 mb-2">
-            <div className="h-7 w-7 rounded flex items-center justify-center" style={{ backgroundColor: theme.accent }}>
-              <span className="text-xs font-bold" style={{ color: theme.text }}>SH</span>
-            </div>
-            <span className="text-sm font-semibold text-sidebar-foreground">PMHC ServiceHub</span>
+            <BeaconIcon size={28} arcColor="white" dotColor={theme.accent} />
+            <span className="text-sm font-bold tracking-[0.04em] text-sidebar-foreground">Beacon</span>
           </div>
         )}
 

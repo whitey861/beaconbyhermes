@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
 
   // Seed sections
   const sections = [
-    { slug: "getting-started", title: "Getting Started", description: "First steps with PMHC ServiceHub", icon: "rocket", colour: "#0369A1", audience: ["staff","agent","workspace_admin","super_admin"], sort_order: 1 },
+    { slug: "getting-started", title: "Getting Started", description: "First steps with Beacon", icon: "rocket", colour: "#0369A1", audience: ["staff","agent","workspace_admin","super_admin"], sort_order: 1 },
     { slug: "submitting-requests", title: "Submitting & Tracking Requests", description: "How to submit, track and manage your service requests", icon: "send", colour: "#7C3AED", audience: ["staff"], sort_order: 2 },
     { slug: "agent-requests", title: "Working with Requests", description: "Agent guide to managing the request queue and resolving issues", icon: "inbox", colour: "#1B4F8A", audience: ["agent","workspace_admin","super_admin"], sort_order: 3 },
     { slug: "sla-priorities", title: "SLA & Priorities", description: "Understanding service level agreements and priority settings", icon: "clock", colour: "#D97706", audience: ["agent","workspace_admin","super_admin"], sort_order: 4 },
@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     { slug: "workspace-admin", title: "Workspace Administration", description: "Configure your workspace — catalogue, forms, automation, teams", icon: "settings", colour: "#B45309", audience: ["workspace_admin","super_admin"], sort_order: 8 },
     { slug: "platform-admin", title: "Platform Administration", description: "Platform-wide settings, users, workspaces and audit", icon: "shield", colour: "#DC2626", audience: ["super_admin"], sort_order: 9 },
     { slug: "reports-help", title: "Reports & Analytics", description: "Using the reporting tools and understanding metrics", icon: "bar-chart-3", colour: "#D97706", audience: ["agent","workspace_admin","super_admin"], sort_order: 10 },
-    { slug: "tips", title: "Tips & Best Practices", description: "Get the most out of ServiceHub with these practical tips", icon: "lightbulb", colour: "#047857", audience: ["staff","agent","workspace_admin","super_admin"], sort_order: 11 },
+    { slug: "tips", title: "Tips & Best Practices", description: "Get the most out of Beacon with these practical tips", icon: "lightbulb", colour: "#047857", audience: ["staff","agent","workspace_admin","super_admin"], sort_order: 11 },
   ];
 
   const { data: insertedSections, error: secErr } = await supabase
@@ -41,19 +41,19 @@ Deno.serve(async (req) => {
   // Seed articles
   const articles = [
     {
-      slug: "welcome-to-servicehub",
-      title: "Welcome to PMHC ServiceHub",
-      summary: "An introduction to what ServiceHub does and how it helps you get things done.",
+      slug: "welcome-to-beacon",
+      title: "Welcome to Beacon",
+      summary: "An introduction to what Beacon does and how it helps you get things done.",
       section_id: sectionMap["getting-started"],
       audience: ["staff","agent","workspace_admin","super_admin"],
       is_featured: true,
       sort_order: 1,
       tags: ["getting started","overview","introduction"],
-      content: `# Welcome to PMHC ServiceHub
+      content: `# Welcome to Beacon
 
-PMHC ServiceHub is your one-stop portal for all internal council services. Whether you need IT support, have an HR question, need a contract reviewed by Legal, or have a payroll enquiry — you submit it all through ServiceHub and the right team will handle it.
+Beacon is your one-stop portal for all internal council services. Whether you need IT support, have an HR question, need a contract reviewed by Legal, or have a payroll enquiry — you submit it all through Beacon and the right team will handle it.
 
-## What can I do in ServiceHub?
+## What can I do in Beacon?
 
 - **Submit a request** to any internal service team — IT, HR, Legal, Finance, or Payroll
 - **Track your requests** and see real-time updates on progress
@@ -61,13 +61,13 @@ PMHC ServiceHub is your one-stop portal for all internal council services. Wheth
 - **Approve or reject requests** if you are a designated approver
 - **Use self-service tools** to fix common IT issues instantly (no ticket required)
 
-## Who do I contact if I need help with ServiceHub itself?
+## Who do I contact if I need help with Beacon itself?
 
-Contact the IT Service Desk through ServiceHub — submit a request under IT & Digital Services → Business Applications → ServiceHub.
+Contact the IT Service Desk through Beacon — submit a request under IT & Digital Services → Business Applications → Beacon.
 
 ## What happened to the old systems?
 
-ServiceHub replaces the previous IT helpdesk system and the email-based processes used by HR, Legal, Finance, and Payroll. Everything now goes through ServiceHub.`
+Beacon replaces the previous IT helpdesk system and the email-based processes used by HR, Legal, Finance, and Payroll. Everything now goes through Beacon.`
     },
     {
       slug: "signing-in",
@@ -82,7 +82,7 @@ ServiceHub replaces the previous IT helpdesk system and the email-based processe
 
 ## How to sign in
 
-1. Go to the ServiceHub URL
+1. Go to the Beacon URL
 2. Enter your PMHC email address
 3. Enter your password, or click **Send Magic Link** to receive a sign-in link by email
 4. Click **Sign In**
@@ -579,7 +579,7 @@ Use **Test Rule** to see which of your last 5 requests would have matched the co
 
 ## Adding an agent
 
-Go to **[Workspace] Admin → Agents & Teams → Add Agent**. Search for the staff member by name or email — they must already have a ServiceHub account created by the super admin.
+Go to **[Workspace] Admin → Agents & Teams → Add Agent**. Search for the staff member by name or email — they must already have a Beacon account created by the super admin.
 
 Assign a workspace role:
 - **Agent** — handles requests
