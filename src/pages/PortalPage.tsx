@@ -279,13 +279,15 @@ export default function PortalPage() {
       )}
 
       {/* Search */}
-      <div className="relative">
+      <div className="relative mb-10">
+        <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/60 mb-2">What are you looking for?</p>
+        <div className="relative">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <Input
-          placeholder="Search services, articles..."
+          placeholder="Search services, articles and guides..."
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          className="h-[52px] md:h-12 pl-11 text-base bg-card border shadow-sm"
+          className="h-[52px] md:h-[52px] pl-11 text-base bg-card border rounded-xl shadow-sm focus:ring-0 focus:shadow-[0_0_0_3px_rgba(0,166,81,0.15)]"
         />
         {searchQuery && searchResults.length > 0 && (
           <div className="absolute z-50 top-full mt-1 w-full bg-card border rounded-lg shadow-lg max-h-80 overflow-auto">
@@ -326,29 +328,29 @@ export default function PortalPage() {
       </div>
 
       {/* Department Tiles */}
-      <div>
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Service Departments</h2>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-3">
+      <div className="mb-10">
+        <h2 className="text-[13px] font-semibold tracking-[0.06em] uppercase text-muted-foreground mb-4">Services</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           {workspaces.filter(ws => !allowedWsIds || allowedWsIds.includes(ws.id)).map(ws => {
             const Icon = WS_ICONS[ws.icon ?? ""] ?? Monitor;
             const wsTheme = WORKSPACE_THEMES[ws.slug] || PLATFORM_THEME;
             return (
               <Card
                 key={ws.id}
-                className="cursor-pointer hover:shadow-md transition-all border group overflow-hidden"
+                className="cursor-pointer transition-all duration-200 border group overflow-hidden hover:-translate-y-[3px] hover:shadow-[0_8px_24px_rgba(0,0,0,0.10)] active:-translate-y-px active:shadow-md min-h-[120px] md:min-h-[180px]"
                 style={{ borderLeftColor: wsTheme.primary, borderLeftWidth: 4 }}
                 onClick={() => navigate(`/portal/${ws.slug}`)}
               >
-                <CardContent className="p-3 md:p-4 flex items-center gap-3 md:flex-col md:text-center">
+                <CardContent className="p-4 pt-6 md:p-5 md:pt-8 md:pb-7 flex items-center gap-4 md:flex-col md:text-center">
                   <div
-                    className="h-8 w-8 md:h-10 md:w-10 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 md:mx-auto md:mb-1"
+                    className="h-10 w-10 md:h-[52px] md:w-[52px] rounded-[14px] flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 md:mx-auto md:mb-1"
                     style={{ backgroundColor: wsTheme.light }}
                   >
-                    <Icon className="h-4 w-4 md:h-5 md:w-5" style={{ color: wsTheme.primary }} />
+                    <Icon className="h-5 w-5 md:h-[26px] md:w-[26px]" style={{ color: wsTheme.primary }} />
                   </div>
                   <div className="min-w-0 md:w-full">
-                    <p className="text-sm font-medium truncate">{ws.short_name}</p>
-                    <p className="text-2xs text-muted-foreground line-clamp-1 md:line-clamp-2 md:mt-0.5">{ws.name}</p>
+                    <p className="text-base font-bold truncate">{ws.short_name}</p>
+                    <p className="text-[13px] text-muted-foreground line-clamp-1 md:line-clamp-2 mt-1">{ws.name}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -394,8 +396,8 @@ export default function PortalPage() {
         };
 
         return (
-          <div>
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick Actions</h2>
+          <div className="mb-10">
+            <h2 className="text-[13px] font-semibold tracking-[0.06em] uppercase text-muted-foreground mb-4">Quick Actions</h2>
             <div className="flex gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-3 lg:grid-cols-6 md:overflow-visible md:pb-0">
               {filtered.map(action => {
                 const wsTheme = action.workspace?.slug ? (WORKSPACE_THEMES[action.workspace.slug] ?? PLATFORM_THEME) : PLATFORM_THEME;
@@ -427,9 +429,9 @@ export default function PortalPage() {
 
       {/* Recent Requests */}
       {recentRequests.length > 0 && (
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">My Recent Requests</h2>
+        <div className="mb-10">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[13px] font-semibold tracking-[0.06em] uppercase text-muted-foreground">My Recent Requests</h2>
             <button
               onClick={() => navigate("/my-requests")}
               className="text-xs text-primary hover:underline font-medium"
@@ -494,9 +496,9 @@ export default function PortalPage() {
 
       {/* Helpful Articles */}
       {kbArticles.length > 0 && (
-        <div>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Helpful Articles</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="mb-10">
+          <h2 className="text-[13px] font-semibold tracking-[0.06em] uppercase text-muted-foreground mb-4">Helpful Articles</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {kbArticles.map(article => {
               const ws = article.workspace_id ? wsMap[article.workspace_id] : null;
               return (
