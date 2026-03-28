@@ -41,19 +41,19 @@ Deno.serve(async (req) => {
   // Seed articles
   const articles = [
     {
-      slug: "welcome-to-servicehub",
-      title: "Welcome to PMHC ServiceHub",
-      summary: "An introduction to what ServiceHub does and how it helps you get things done.",
+      slug: "welcome-to-beacon",
+      title: "Welcome to Beacon",
+      summary: "An introduction to what Beacon does and how it helps you get things done.",
       section_id: sectionMap["getting-started"],
       audience: ["staff","agent","workspace_admin","super_admin"],
       is_featured: true,
       sort_order: 1,
       tags: ["getting started","overview","introduction"],
-      content: `# Welcome to PMHC ServiceHub
+      content: `# Welcome to Beacon
 
-PMHC ServiceHub is your one-stop portal for all internal council services. Whether you need IT support, have an HR question, need a contract reviewed by Legal, or have a payroll enquiry — you submit it all through ServiceHub and the right team will handle it.
+Beacon is your one-stop portal for all internal council services. Whether you need IT support, have an HR question, need a contract reviewed by Legal, or have a payroll enquiry — you submit it all through Beacon and the right team will handle it.
 
-## What can I do in ServiceHub?
+## What can I do in Beacon?
 
 - **Submit a request** to any internal service team — IT, HR, Legal, Finance, or Payroll
 - **Track your requests** and see real-time updates on progress
@@ -61,13 +61,13 @@ PMHC ServiceHub is your one-stop portal for all internal council services. Wheth
 - **Approve or reject requests** if you are a designated approver
 - **Use self-service tools** to fix common IT issues instantly (no ticket required)
 
-## Who do I contact if I need help with ServiceHub itself?
+## Who do I contact if I need help with Beacon itself?
 
-Contact the IT Service Desk through ServiceHub — submit a request under IT & Digital Services → Business Applications → ServiceHub.
+Contact the IT Service Desk through Beacon — submit a request under IT & Digital Services → Business Applications → Beacon.
 
 ## What happened to the old systems?
 
-ServiceHub replaces the previous IT helpdesk system and the email-based processes used by HR, Legal, Finance, and Payroll. Everything now goes through ServiceHub.`
+Beacon replaces the previous IT helpdesk system and the email-based processes used by HR, Legal, Finance, and Payroll. Everything now goes through Beacon.`
     },
     {
       slug: "signing-in",
