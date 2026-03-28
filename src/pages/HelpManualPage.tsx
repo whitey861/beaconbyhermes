@@ -6,19 +6,19 @@ import "./HelpManualPrint.css";
 
 /* ---------- cover accent by manual slug ---------- */
 const MANUAL_META: Record<string, { title: string; accent: string; filename: string }> = {
-  staff: { title: "Staff User Guide", accent: "#00A651", filename: "PMHC_ServiceHub_Staff_Guide_v1.pdf" },
-  agent: { title: "Agent Guide", accent: "#1B4F8A", filename: "PMHC_ServiceHub_Agent_Guide_v1.pdf" },
-  "workspace-admin": { title: "Workspace Admin Guide", accent: "#B45309", filename: "PMHC_ServiceHub_WorkspaceAdmin_Guide_v1.pdf" },
-  "platform-admin": { title: "Platform Admin & Super Admin Guide", accent: "#DC2626", filename: "PMHC_ServiceHub_PlatformAdmin_Guide_v1.pdf" },
+  staff: { title: "Staff User Guide", accent: "#00A651", filename: "Beacon_Staff_Guide_v1.pdf" },
+  agent: { title: "Agent Guide", accent: "#1B4F8A", filename: "Beacon_Agent_Guide_v1.pdf" },
+  "workspace-admin": { title: "Workspace Admin Guide", accent: "#B45309", filename: "Beacon_WorkspaceAdmin_Guide_v1.pdf" },
+  "platform-admin": { title: "Platform Admin & Super Admin Guide", accent: "#DC2626", filename: "Beacon_PlatformAdmin_Guide_v1.pdf" },
 };
 
 /* ---------- chapter content (condensed) ---------- */
 function StaffChapters() {
   return (
     <>
-      <Chapter n={1} title="Welcome to ServiceHub">
-        <H2>What is ServiceHub?</H2>
-        <P>PMHC ServiceHub is your single portal for all internal council services — IT support, HR enquiries, Legal contract reviews, Finance and Payroll requests. It replaces the previous IT helpdesk system and the email-based processes previously used by other departments.</P>
+      <Chapter n={1} title="Welcome to Beacon">
+        <H2>What is Beacon?</H2>
+        <P>Beacon is your single portal for all internal council services — IT support, HR enquiries, Legal contract reviews, Finance and Payroll requests. It replaces the previous IT helpdesk system and the email-based processes previously used by other departments.</P>
         <H2>What you can do</H2>
         <Ul items={["Submit a request to any internal service team", "Track your requests and see real-time updates", "Browse the knowledge base for self-help articles", "Approve or reject requests if you are a designated approver", "Use self-service tools to fix common IT issues instantly"]} />
         <H2>Getting started checklist</H2>
@@ -27,7 +27,7 @@ function StaffChapters() {
 
       <Chapter n={2} title="Signing In">
         <H2>How to sign in</H2>
-        <Ol items={["Go to the ServiceHub URL provided by IT", "Enter your PMHC email address", "Enter your password or click Send Magic Link", "Click Sign In"]} />
+        <Ol items={["Go to the Beacon URL provided by IT", "Enter your PMHC email address", "Enter your password or click Send Magic Link", "Click Sign In"]} />
         <H2>First-time sign-in</H2>
         <P>You will be asked to confirm your profile details: full name, department, location, and phone number. Complete these and click Save Profile.</P>
         <H2>Forgotten your password?</H2>
@@ -137,7 +137,7 @@ function StaffChapters() {
 function AgentChapters() {
   return (
     <>
-      <Chapter n={1} title="Your Role in ServiceHub">
+      <Chapter n={1} title="Your Role in Beacon">
         <H2>What is a workspace agent?</H2>
         <P>As an agent, you handle requests submitted by council staff to your workspace (IT, HR, Legal, Finance, or Payroll). You are the front line of internal service delivery.</P>
         <H2>Workspace structure</H2>
@@ -368,7 +368,7 @@ function PlatformAdminChapters() {
     <>
       <Chapter n={1} title="Platform Architecture">
         <H2>The workspace model</H2>
-        <P>ServiceHub is a multi-workspace platform. Each department (IT, HR, Legal, Finance, Payroll) is a workspace with its own agents, catalogue, workflows, SLA policies, and automation rules. Data is isolated between workspaces through row-level security.</P>
+        <P>Beacon is a multi-workspace platform. Each department (IT, HR, Legal, Finance, Payroll) is a workspace with its own agents, catalogue, workflows, SLA policies, and automation rules. Data is isolated between workspaces through row-level security.</P>
         <H2>Principle of least privilege</H2>
         <P>Users should have only the access they need. Staff = portal access. Agent = workspace access. Workspace Admin = workspace configuration. Super Admin = platform-wide access. Grant Super Admin sparingly.</P>
       </Chapter>
@@ -519,9 +519,16 @@ export default function HelpManualPage() {
 
       {/* COVER */}
       <div className="manual-cover" style={{ backgroundColor: "#1B4F8A" }}>
-        <div className="manual-cover-logo">SH</div>
+        <svg width="80" height="80" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ margin: "0 auto" }}>
+          <circle cx="8" cy="24" r="3" fill="white"/>
+          <path d="M12 20a8 8 0 0 0 0-11.31" stroke="white" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
+          <path d="M16.5 24.5a16 16 0 0 0 0-22.63" stroke="white" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.7"/>
+          <path d="M21.5 29a24 24 0 0 0 0-33.94" stroke="white" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.4"/>
+        </svg>
         <div className="manual-cover-org">PORT MACQUARIE-HASTINGS COUNCIL</div>
-        <div className="manual-cover-product">ServiceHub</div>
+        <div className="manual-cover-product">Beacon</div>
+        <div style={{ color: "white", fontSize: "14px", letterSpacing: "0.15em", opacity: 0.9, marginTop: "8px" }}>Find. Guide. Resolve.</div>
+        <div style={{ color: "rgba(255,255,255,0.5)", fontSize: "11px", marginTop: "12px" }}>by Adevus</div>
         <div className="manual-cover-title">{meta.title}</div>
         <div className="manual-cover-version">Version 1.0 — March 2026</div>
         <div className="manual-cover-rule" style={{ backgroundColor: meta.accent }} />
@@ -549,8 +556,8 @@ export default function HelpManualPage() {
 
       {/* BACK COVER */}
       <div className="manual-back-cover" style={{ backgroundColor: "#1B4F8A" }}>
-        <p>Need help? Contact the IT Service Desk through ServiceHub.</p>
-        <p className="manual-back-disclaimer">This document is for internal use only and is subject to change without notice.</p>
+        <p>Need help? Contact the IT Service Desk through the Beacon portal.</p>
+        <p style={{ marginTop: "16px", fontSize: "11px", opacity: 0.7 }}>Beacon is an Adevus product. Find. Guide. Resolve.</p>
         <p className="manual-back-version">Version 1.0 — March 2026</p>
       </div>
     </div>
