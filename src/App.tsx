@@ -63,12 +63,22 @@ function ProtectedRoutes() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-            <span className="text-primary-foreground text-xs font-bold">SH</span>
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#0F2D54" }}>
+        <div className="flex flex-col items-center gap-4">
+          <div className="animate-pulse">
+            <svg width="48" height="48" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="8" cy="24" r="3" fill="#00A651"/>
+              <path d="M12 20a8 8 0 0 0 0-11.31" stroke="white" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
+              <path d="M16.5 24.5a16 16 0 0 0 0-22.63" stroke="white" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.7"/>
+              <path d="M21.5 29a24 24 0 0 0 0-33.94" stroke="white" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.4"/>
+            </svg>
           </div>
-          <p className="text-sm text-muted-foreground">Loading...</p>
+          <p className="text-sm font-bold tracking-[0.04em] text-white">Beacon</p>
+          <div className="flex gap-2 text-xs text-white/60 tracking-[0.1em]">
+            <span className="animate-fade-in" style={{ animationDelay: "0ms", animationFillMode: "both" }}>Find.</span>
+            <span className="animate-fade-in" style={{ animationDelay: "400ms", animationFillMode: "both" }}>Guide.</span>
+            <span className="animate-fade-in" style={{ animationDelay: "800ms", animationFillMode: "both" }}>Resolve.</span>
+          </div>
         </div>
       </div>
     );

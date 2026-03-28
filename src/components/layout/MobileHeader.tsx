@@ -19,7 +19,7 @@ export function MobileHeader() {
 
       <div className="flex-1 flex items-center justify-center gap-2">
         <span className="text-sm font-semibold text-foreground">
-          {isAgent && currentWorkspaceShortName ? currentWorkspaceShortName : "ServiceHub"}
+          {isAgent && currentWorkspaceShortName ? currentWorkspaceShortName : "Beacon"}
         </span>
         {isAgent && currentWorkspaceShortName && currentWorkspaceColour && (
           <div className="h-2 w-2 rounded-full" style={{ backgroundColor: currentWorkspaceColour }} />
