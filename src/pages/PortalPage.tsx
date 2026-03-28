@@ -249,23 +249,11 @@ export default function PortalPage() {
   const firstName = profile?.full_name?.split(" ")[0] ?? "there";
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 md:space-y-8">
-      {/* Welcome */}
-      <div className="flex items-center gap-3">
-        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="8" cy="24" r="3" fill="#00A651"/>
-          <path d="M12 20a8 8 0 0 0 0-11.31" stroke="#1B4F8A" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
-          <path d="M16.5 24.5a16 16 0 0 0 0-22.63" stroke="#1B4F8A" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.7"/>
-          <path d="M21.5 29a24 24 0 0 0 0-33.94" stroke="#1B4F8A" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.4"/>
-        </svg>
-        <div>
-          <span className="text-sm font-bold tracking-[0.04em]" style={{ color: "#1B4F8A" }}>Beacon</span>
-          <p className="text-2xs text-muted-foreground tracking-[0.1em]">Find. Guide. Resolve.</p>
-        </div>
-      </div>
-      <div>
-        <h1 className="text-lg md:text-xl font-semibold">{greeting}, {firstName}</h1>
-        <p className="text-xs md:text-sm text-muted-foreground">What do you need help with today?</p>
+    <div className="max-w-[1100px] mx-auto px-4 md:px-6 lg:px-10">
+      {/* Greeting */}
+      <div className="pt-6 md:pt-10 mb-8">
+        <h1 className="text-2xl md:text-[32px] font-bold leading-tight">{greeting}, {firstName}</h1>
+        <p className="text-sm md:text-base text-muted-foreground mt-1.5">What do you need help with today?</p>
       </div>
 
       {/* Announcements */}
