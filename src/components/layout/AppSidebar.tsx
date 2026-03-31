@@ -82,7 +82,7 @@ export function AppSidebar() {
         {!collapsed && (
           <div className="flex items-center gap-2 px-1 mb-2">
             <BeaconIcon size={28} arcColor="white" dotColor={theme.accent} />
-            <span className="text-sm font-bold tracking-[0.04em] text-sidebar-foreground">Beacon</span>
+            <span className="text-base font-bold tracking-[0.04em] text-sidebar-foreground">Beacon</span>
           </div>
         )}
 
