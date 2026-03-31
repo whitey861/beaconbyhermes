@@ -97,7 +97,7 @@ export function AppSidebar() {
                   />
                   {!collapsed && (
                     <>
-                      <span className="flex-1 truncate ws-transition" style={{ color: theme.accent }}>
+                      <span className="flex-1 truncate ws-transition text-sidebar-foreground">
                         {currentWs.workspace_short_name}
                       </span>
                       <ChevronDown className="h-3.5 w-3.5 opacity-60" />
