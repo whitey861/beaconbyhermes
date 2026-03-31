@@ -50,6 +50,7 @@ export default function AuthPage() {
     { email: "admin@pmhc.test", password: "Test1234!", label: "Super Admin", color: "bg-destructive text-destructive-foreground" },
     { email: "it.agent@pmhc.test", password: "Test1234!", label: "IT Agent", color: "bg-[#1B4F8A] text-white" },
     { email: "hr.agent@pmhc.test", password: "Test1234!", label: "HR Agent", color: "bg-[#7C3AED] text-white" },
+    { email: "legal.agent@pmhc.test", password: "Test1234!", label: "Legal Agent", color: "bg-[#047857] text-white" },
     { email: "staff@pmhc.test", password: "Test1234!", label: "Staff User", color: "bg-secondary text-secondary-foreground" },
   ];
 
