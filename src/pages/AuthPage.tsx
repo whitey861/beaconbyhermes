@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Mail, Lock, User } from "lucide-react";
+import { Mail, Lock, User, ExternalLink } from "lucide-react";
 import { BeaconIcon } from "@/components/BeaconIcon";
 
 export default function AuthPage() {
@@ -50,6 +50,7 @@ export default function AuthPage() {
     { email: "admin@pmhc.test", password: "Test1234!", label: "Super Admin", color: "bg-destructive text-destructive-foreground" },
     { email: "it.agent@pmhc.test", password: "Test1234!", label: "IT Agent", color: "bg-[#1B4F8A] text-white" },
     { email: "hr.agent@pmhc.test", password: "Test1234!", label: "HR Agent", color: "bg-[#7C3AED] text-white" },
+    { email: "legal.agent@pmhc.test", password: "Test1234!", label: "Legal Agent", color: "bg-[#047857] text-white" },
     { email: "staff@pmhc.test", password: "Test1234!", label: "Staff User", color: "bg-secondary text-secondary-foreground" },
   ];
 
@@ -91,6 +92,19 @@ export default function AuthPage() {
                   </Button>
                 ))}
               </div>
+            </div>
+
+            <div className="space-y-2 text-left">
+              <p className="text-xs font-medium text-muted-foreground">External Access (Testing)</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full h-9 text-xs font-medium gap-2"
+                onClick={() => window.open("/external/matter/test-external-token-2026", "_blank")}
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                View External Matter Link
+              </Button>
             </div>
 
             <div className="border-t my-4" />
