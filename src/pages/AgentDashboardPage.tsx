@@ -286,6 +286,48 @@ export default function AgentDashboardPage() {
         </div>
       )}
 
+      {/* Legal Matters KPIs */}
+      {isLegal && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-2xs text-muted-foreground uppercase tracking-wide">Open Matters</span>
+                <Briefcase className="h-4 w-4 text-primary" />
+              </div>
+              <p className="text-xl font-bold">{legalStats.openMatters}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-2xs text-muted-foreground uppercase tracking-wide">Overdue Milestones</span>
+                <AlertTriangle className="h-4 w-4 text-destructive" />
+              </div>
+              <p className="text-xl font-bold">{legalStats.overdueMilestones}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-2xs text-muted-foreground uppercase tracking-wide">Deadlines This Week</span>
+                <Clock className="h-4 w-4 text-warning" />
+              </div>
+              <p className="text-xl font-bold">{legalStats.statutoryThisWeek}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-2xs text-muted-foreground uppercase tracking-wide">Awaiting Export</span>
+                <Download className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <p className="text-xl font-bold">{legalStats.awaitingExport}</p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="lg:col-span-2">
