@@ -205,6 +205,21 @@ export function AppSidebar() {
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))}
+                  {isLegal && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild>
+                        <NavLink
+                          to="/agent/matters"
+                          className={`${navItemClass} hover:bg-white/10`}
+                          activeClassName={navActiveClass}
+                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                        >
+                          <Briefcase className="h-4 w-4" />
+                          {!collapsed && <span>Matters</span>}
+                        </NavLink>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
                   {kbNav.map(item => (
                     <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton asChild>
