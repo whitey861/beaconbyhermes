@@ -94,6 +94,19 @@ export default function AuthPage() {
               </div>
             </div>
 
+            <div className="space-y-2 text-left">
+              <p className="text-xs font-medium text-muted-foreground">External Access (Testing)</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full h-9 text-xs font-medium gap-2"
+                onClick={() => window.open("/external/matter/test-external-token-2026", "_blank")}
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                View External Matter Link
+              </Button>
+            </div>
+
             <div className="border-t my-4" />
 
             <Tabs defaultValue="signin" className="w-full">
