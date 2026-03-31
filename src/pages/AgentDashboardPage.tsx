@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import {
   Inbox, CheckCircle2, AlertTriangle, Clock, Users, TrendingUp,
-  ShieldAlert, UserPlus, ClipboardCheck, CalendarDays, CalendarClock,
+  ShieldAlert, UserPlus, ClipboardCheck, CalendarDays, CalendarClock, Briefcase, Scale, Download,
 } from "lucide-react";
 
 // Payroll pay period helper
