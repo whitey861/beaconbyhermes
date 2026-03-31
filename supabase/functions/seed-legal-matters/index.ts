@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
       title: "Airport Terminal Lease — Qantas Regional",
       description: "Negotiation of a new 10-year lease for Qantas Regional terminal operations at Port Macquarie Airport. Current lease expires 30 June 2026. Key issues include rent review mechanism, maintenance obligations, and sub-licensing rights for ground handling services. Draft lease prepared and under review by Qantas legal team.",
       matter_type: "contract",
-      status: "review",
+      status: "under_review",
       priority: "high",
       origin: "manual",
       requesting_department_id: DEPT_AIRPORT,
