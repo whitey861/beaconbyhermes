@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -19,6 +20,7 @@ import { toast } from "sonner";
 import {
   ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
   Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle, CalendarClock, Briefcase,
+  PauseCircle, ArrowRightLeft, AlertTriangle,
 } from "lucide-react";
 import { CannedResponsePicker } from "@/components/CannedResponsePicker";
 
@@ -425,130 +427,133 @@ export default function AgentRequestDetailPage() {
         </div>
 
         {/* RIGHT COLUMN */}
-        <div className="space-y-4">
-          {/* Status & Transitions */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Status</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Badge className="text-xs" style={{
-                backgroundColor: `${request.workflow_statuses?.colour}20`,
-                color: request.workflow_statuses?.colour,
-              }}>
+        <div className="space-y-3">
+          {/* Status & Actions — unified card */}
+          <div className="rounded-[10px] border border-[#E5E7EB] bg-card p-4 space-y-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">Status</span>
+
+            {/* Status badge — larger pill */}
+            <div>
+              <span
+                className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold"
+                style={{
+                  backgroundColor: `${request.workflow_statuses?.colour}26`,
+                  color: request.workflow_statuses?.colour,
+                }}
+              >
+                <span
+                  className="h-2 w-2 rounded-full flex-shrink-0"
+                  style={{ backgroundColor: request.workflow_statuses?.colour }}
+                />
                 {request.workflow_statuses?.name}
-              </Badge>
-              {transitions.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {transitions.map((t: any) => (
-                    <Button
-                      key={t.id}
-                      size="sm"
-                      variant="outline"
-                      className="text-xs h-7"
-                      onClick={() => handleStatusChange(t.to_status.id, t.to_status.name)}
-                    >
-                      {t.label || t.to_status.name}
-                    </Button>
-                  ))}
-                </div>
-              )}
-              <div className="flex gap-1.5">
-                {request.on_hold ? (
-                  <Button size="sm" variant="outline" className="text-xs h-7" onClick={handleToggleHold}>
-                    <Play className="h-3 w-3 mr-1" /> Remove Hold
-                  </Button>
-                ) : (
-                  <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => setShowHold(true)}>
-                    <Pause className="h-3 w-3 mr-1" /> Put On Hold
-                  </Button>
-                )}
-                <Button size="sm" variant="outline" className="text-xs h-7 text-accent" onClick={() => setShowResolve(true)}>
-                  <CheckCircle2 className="h-3 w-3 mr-1" /> Resolve
-                </Button>
-                {isLegal && (
-                  <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => navigate(`/agent/matters/new?from_request=${request.id}`)}>
-                    <Briefcase className="h-3 w-3 mr-1" /> Convert to Matter
-                  </Button>
-                )}
-              </div>
-              {request.on_hold && (
-                <div className="text-xs text-warning bg-warning/10 p-2 rounded">
-                  <strong>On Hold:</strong> {request.hold_reason}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              </span>
+            </div>
 
-          {/* Approval Panel */}
-          {approvals.length > 0 && (
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Approvals</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Badge variant="secondary" className={`text-[10px] px-1.5 ${
-                  request.approval_status === "approved" ? "bg-accent/10 text-accent" :
-                  request.approval_status === "rejected" ? "bg-destructive/10 text-destructive" :
-                  "bg-warning/10 text-warning"
-                }`}>
-                  {request.approval_status === "approved" ? "Approved" :
-                   request.approval_status === "rejected" ? "Rejected" : "Pending Approval"}
-                </Badge>
-                {approvals.map((a: any) => (
-                  <div key={a.id} className="border rounded-md p-2.5 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-muted-foreground">Step {a.step_number}</span>
-                        <span className="text-xs font-medium">{a.approver?.full_name}</span>
-                      </div>
-                      <Badge variant="outline" className={`text-[9px] ${
-                        a.status === "approved" ? "border-accent/30 text-accent" :
-                        a.status === "rejected" ? "border-destructive/30 text-destructive" :
-                        "border-warning/30 text-warning"
-                      }`}>
-                        {a.status}
-                      </Badge>
-                    </div>
-                    {a.step_name && <p className="text-2xs text-muted-foreground">{a.step_name}</p>}
-                    {a.comments && <p className="text-xs bg-muted/30 p-1.5 rounded">{a.comments}</p>}
-                    {a.decided_at && (
-                      <p className="text-2xs text-muted-foreground">
-                        Decided: {new Date(a.decided_at).toLocaleDateString("en-AU")}
-                      </p>
-                    )}
-                    {/* Show approve/reject buttons if this user is the approver and status is pending */}
-                    {a.status === "pending" && a.approver_id === user?.id && (
-                      <div className="flex gap-1.5 pt-1">
-                        <Button size="sm" variant="outline" className="text-xs h-7 flex-1 text-destructive border-destructive/30"
-                          onClick={() => handleApprovalDecision(a.id, "rejected")}>
-                          <XCircle className="h-3 w-3 mr-1" /> Reject
-                        </Button>
-                        <Button size="sm" className="text-xs h-7 flex-1"
-                          onClick={() => handleApprovalDecision(a.id, "approved")}>
-                          <CheckCircle2 className="h-3 w-3 mr-1" /> Approve
-                        </Button>
-                      </div>
-                    )}
-                  </div>
+            {/* Workflow transitions */}
+            {transitions.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {transitions.map((t: any) => (
+                  <Button
+                    key={t.id}
+                    size="sm"
+                    variant="outline"
+                    className="text-xs h-7"
+                    onClick={() => handleStatusChange(t.to_status.id, t.to_status.name)}
+                  >
+                    {t.label || t.to_status.name}
+                  </Button>
                 ))}
-              </CardContent>
-            </Card>
-          )}
+              </div>
+            )}
 
-          {/* SLA */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm">SLA</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <SLAProgressBar createdAt={request.created_at} dueAt={request.response_due_at} label="Response" />
-              <SLAProgressBar createdAt={request.created_at} dueAt={request.resolution_due_at} label="Resolution" />
-              {request.sla_policy && (
-                <p className="text-2xs text-muted-foreground">Policy: {request.sla_policy.name}</p>
+            {/* Action buttons — row 1: Hold + Resolve */}
+            <div className="flex gap-2">
+              {request.on_hold ? (
+                <Button
+                  variant="outline"
+                  className="flex-1 h-10 text-sm font-medium border-[1.5px] border-[#D1D5DB] text-[#374151] hover:bg-[#F9FAFB]"
+                  onClick={handleToggleHold}
+                >
+                  <Play className="h-4 w-4 mr-1.5 text-[#6B7280]" /> Remove Hold
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="flex-1 h-10 text-sm font-medium border-[1.5px] border-[#D1D5DB] text-[#374151] hover:bg-[#F9FAFB]"
+                  onClick={() => setShowHold(true)}
+                >
+                  <PauseCircle className="h-4 w-4 mr-1.5 text-[#6B7280]" /> Put On Hold
+                </Button>
               )}
-            </CardContent>
-          </Card>
+              <Button
+                className="flex-1 h-10 text-sm font-semibold bg-[#16A34A] hover:bg-[#15803D] text-white"
+                onClick={() => setShowResolve(true)}
+              >
+                <CheckCircle2 className="h-4 w-4 mr-1.5" /> Resolve
+              </Button>
+            </div>
+
+            {/* Action buttons — row 2: Convert (Legal only) */}
+            {isLegal && (
+              <Button
+                variant="outline"
+                className="w-full h-9 text-sm font-medium border-[1.5px] border-[#D1D5DB] text-[#374151] hover:bg-[#F9FAFB]"
+                onClick={() => navigate(`/agent/matters/new?from_request=${request.id}`)}
+              >
+                <ArrowRightLeft className="h-4 w-4 mr-1.5 text-[#6B7280]" /> Convert
+              </Button>
+            )}
+
+            {request.on_hold && (
+              <div className="text-xs text-warning bg-warning/10 p-2 rounded">
+                <strong>On Hold:</strong> {request.hold_reason}
+              </div>
+            )}
+          </div>
+
+          {/* SLA Performance card */}
+          {(() => {
+            const isResBreached = request.sla_resolution_breached || (request.resolution_due_at && new Date(request.resolution_due_at) < new Date());
+            const isRespBreached = request.sla_response_breached || (request.response_due_at && new Date(request.response_due_at) < new Date());
+            const anyBreached = isResBreached || isRespBreached;
+
+            return (
+              <div
+                className={cn(
+                  "rounded-[10px] border border-[#E5E7EB] overflow-hidden",
+                  anyBreached ? "bg-[#FFF9F9]" : "bg-card"
+                )}
+              >
+                {/* Breach banner */}
+                {anyBreached && (
+                  <div className="flex items-center gap-1.5 px-4 py-2 bg-[#FEF2F2] border-b border-[#FECACA]">
+                    <AlertTriangle className="h-3.5 w-3.5 text-[#DC2626]" />
+                    <span className="text-xs font-semibold text-[#DC2626]">
+                      {isResBreached ? "Resolution" : "Response"} SLA Breached
+                    </span>
+                  </div>
+                )}
+
+                <div className="p-4 space-y-3">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">SLA Performance</span>
+                  <SLAProgressBar
+                    createdAt={request.created_at}
+                    dueAt={request.response_due_at}
+                    label="Response"
+                    metAt={request.first_responded_at}
+                  />
+                  <SLAProgressBar
+                    createdAt={request.created_at}
+                    dueAt={request.resolution_due_at}
+                    label="Resolution"
+                  />
+                  {request.sla_policy && (
+                    <p className="text-2xs text-muted-foreground">Policy: {request.sla_policy.name}</p>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Assignment */}
           <Card>
