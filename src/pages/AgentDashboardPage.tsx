@@ -59,6 +59,8 @@ export default function AgentDashboardPage() {
   const [myRequests, setMyRequests] = useState<any[]>([]);
   const [onboardingRequests, setOnboardingRequests] = useState<any[]>([]);
   const [upcomingSchedules, setUpcomingSchedules] = useState<any[]>([]);
+  const [legalStats, setLegalStats] = useState({ openMatters: 0, overdueMilestones: 0, statutoryThisWeek: 0, awaitingExport: 0 });
+  const [myMatters, setMyMatters] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
