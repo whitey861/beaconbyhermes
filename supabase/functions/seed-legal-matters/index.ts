@@ -147,6 +147,18 @@ Deno.serve(async (req) => {
   const results: string[] = [];
 
   for (const m of matters) {
+    // Skip if already exists
+    const { data: existing } = await supabase
+      .from("legal_matters")
+      .select("id, matter_number")
+      .eq("matter_number", m.matter_number)
+      .maybeSingle();
+
+    if (existing) {
+      results.push(`SKIPPED ${m.matter_number} (already exists)`);
+      continue;
+    }
+
     const { data: matter, error } = await supabase
       .from("legal_matters")
       .insert({
