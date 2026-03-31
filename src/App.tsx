@@ -57,6 +57,7 @@ import HelpSectionPage from "@/pages/HelpSectionPage";
 import HelpArticlePage from "@/pages/HelpArticlePage";
 import HelpManualPage from "@/pages/HelpManualPage";
 import HelpAdminPage from "@/pages/HelpAdminPage";
+import ExternalMatterViewPage from "@/pages/ExternalMatterViewPage";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -160,6 +161,7 @@ const App = () => (
       <BrowserRouter>
         <AuthProvider>
           <Routes>
+            <Route path="/external/matter/:token" element={<ExternalMatterViewPage />} />
             <Route path="/*" element={<ProtectedRoutes />} />
           </Routes>
         </AuthProvider>

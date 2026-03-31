@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AccessManagementPanel } from "@/components/legal/AccessManagementPanel";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -611,20 +612,12 @@ export default function LegalMatterDetailPage() {
           </Card>
 
           {/* Access panel */}
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm">Access</CardTitle></CardHeader>
-            <CardContent className="space-y-2">
-              {accessList.map(a => (
-                <div key={a.id} className="flex items-center gap-2">
-                  <Avatar className="h-6 w-6">
-                    <AvatarFallback className="text-2xs">{(a.profile?.full_name || a.external_name || "?").charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <span className="text-xs flex-1 truncate">{a.profile?.full_name || a.external_name || a.external_email}</span>
-                  <Badge variant="outline" className="text-2xs capitalize">{a.access_type.replace("_", " ")}</Badge>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+          <AccessManagementPanel
+            matterId={id!}
+            matterNumber={matter.matter_number}
+            accessList={accessList}
+            onRefresh={loadMatter}
+          />
 
           {/* TRIM Export */}
           {(matter.status === "closed" || matter.status === "exported") && (
