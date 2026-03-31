@@ -29,19 +29,19 @@ export type WorkspaceTheme = {
 export const WORKSPACE_THEMES: Record<string, WorkspaceTheme> = {
   it: {
     slug: "it",
-    primary: "#1B4F8A",
-    dark: "#0F2D54",
+    primary: "#2563EB",
+    dark: "#1E3A5F",
     light: "#EFF6FF",
-    accent: "#3B82F6",
+    accent: "#60A5FA",
     text: "#FFFFFF",
     cssVars: {
-      "--ws-primary": "#1B4F8A",
-      "--ws-dark": "#0F2D54",
+      "--ws-primary": "#2563EB",
+      "--ws-dark": "#1E3A5F",
       "--ws-light": "#EFF6FF",
-      "--ws-accent": "#3B82F6",
+      "--ws-accent": "#60A5FA",
       "--ws-text": "#FFFFFF",
-      "--ws-primary-rgb": "27, 79, 138",
-      "--ws-accent-rgb": "59, 130, 246",
+      "--ws-primary-rgb": "37, 99, 235",
+      "--ws-accent-rgb": "96, 165, 250",
     },
   },
   hr: {
