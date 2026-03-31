@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
       is_privileged: false,
       estimated_cost: 5000,
       actual_cost: 4200,
-      outcome: "completed",
+      outcome: "advice_provided",
       outcome_summary: "Revised Code of Conduct adopted by Council resolution on 20 February 2026. Training rollout commenced 1 March 2026.",
       tags: ["governance", "policy", "compliance"],
     },
