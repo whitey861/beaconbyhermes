@@ -33,6 +33,7 @@ export function AppSidebar() {
 
   const currentWs = agentWorkspaces.find(w => w.workspace_slug === currentWorkspaceSlug);
   const isIT = currentWorkspaceSlug === "it";
+  const isLegal = currentWorkspaceSlug === "legal";
 
   const staffNav = [
     { title: "Portal", url: "/portal", icon: Home },
