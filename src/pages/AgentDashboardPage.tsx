@@ -42,6 +42,7 @@ export default function AgentDashboardPage() {
 
   const isHR = currentWorkspaceSlug === "hr";
   const isPayroll = currentWorkspaceSlug === "payroll";
+  const isLegal = currentWorkspaceSlug === "legal";
   const payPeriod = isPayroll ? getPayPeriod() : null;
   const currentAgentWorkspace = agentWorkspaces.find(w => w.workspace_id === currentWorkspaceId);
   const isTeamLeadOrAdmin = currentAgentWorkspace?.workspace_role === "team_lead" || currentAgentWorkspace?.workspace_role === "workspace_admin";
