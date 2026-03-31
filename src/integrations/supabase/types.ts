@@ -1795,6 +1795,529 @@ export type Database = {
           },
         ]
       }
+      legal_email_routing: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          matter_id: string
+          subject_pattern: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          matter_id: string
+          subject_pattern: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          matter_id?: string
+          subject_pattern?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_email_routing_matter_id_fkey"
+            columns: ["matter_id"]
+            isOneToOne: false
+            referencedRelation: "legal_matters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_matter_access: {
+        Row: {
+          access_type: string
+          can_add_notes: boolean | null
+          can_view_documents: boolean | null
+          can_view_privileged: boolean | null
+          external_email: string | null
+          external_name: string | null
+          external_token: string | null
+          external_token_expires_at: string | null
+          granted_at: string | null
+          granted_by: string | null
+          id: string
+          matter_id: string
+          profile_id: string | null
+        }
+        Insert: {
+          access_type: string
+          can_add_notes?: boolean | null
+          can_view_documents?: boolean | null
+          can_view_privileged?: boolean | null
+          external_email?: string | null
+          external_name?: string | null
+          external_token?: string | null
+          external_token_expires_at?: string | null
+          granted_at?: string | null
+          granted_by?: string | null
+          id?: string
+          matter_id: string
+          profile_id?: string | null
+        }
+        Update: {
+          access_type?: string
+          can_add_notes?: boolean | null
+          can_view_documents?: boolean | null
+          can_view_privileged?: boolean | null
+          external_email?: string | null
+          external_name?: string | null
+          external_token?: string | null
+          external_token_expires_at?: string | null
+          granted_at?: string | null
+          granted_by?: string | null
+          id?: string
+          matter_id?: string
+          profile_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_matter_access_granted_by_fkey"
+            columns: ["granted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_matter_access_matter_id_fkey"
+            columns: ["matter_id"]
+            isOneToOne: false
+            referencedRelation: "legal_matters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_matter_access_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_matter_documents: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          document_type: string | null
+          email_date: string | null
+          email_from: string | null
+          email_message_id: string | null
+          email_subject: string | null
+          email_to: string | null
+          file_name: string
+          file_size: number | null
+          id: string
+          include_in_trim_export: boolean | null
+          is_current_version: boolean | null
+          is_privileged: boolean | null
+          matter_id: string
+          mime_type: string | null
+          storage_path: string
+          supersedes_document_id: string | null
+          title: string
+          trim_author: string | null
+          trim_date_created: string | null
+          trim_record_type: string | null
+          trim_title_override: string | null
+          updated_at: string | null
+          uploaded_by: string | null
+          version: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          document_type?: string | null
+          email_date?: string | null
+          email_from?: string | null
+          email_message_id?: string | null
+          email_subject?: string | null
+          email_to?: string | null
+          file_name: string
+          file_size?: number | null
+          id?: string
+          include_in_trim_export?: boolean | null
+          is_current_version?: boolean | null
+          is_privileged?: boolean | null
+          matter_id: string
+          mime_type?: string | null
+          storage_path: string
+          supersedes_document_id?: string | null
+          title: string
+          trim_author?: string | null
+          trim_date_created?: string | null
+          trim_record_type?: string | null
+          trim_title_override?: string | null
+          updated_at?: string | null
+          uploaded_by?: string | null
+          version?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          document_type?: string | null
+          email_date?: string | null
+          email_from?: string | null
+          email_message_id?: string | null
+          email_subject?: string | null
+          email_to?: string | null
+          file_name?: string
+          file_size?: number | null
+          id?: string
+          include_in_trim_export?: boolean | null
+          is_current_version?: boolean | null
+          is_privileged?: boolean | null
+          matter_id?: string
+          mime_type?: string | null
+          storage_path?: string
+          supersedes_document_id?: string | null
+          title?: string
+          trim_author?: string | null
+          trim_date_created?: string | null
+          trim_record_type?: string | null
+          trim_title_override?: string | null
+          updated_at?: string | null
+          uploaded_by?: string | null
+          version?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_matter_documents_matter_id_fkey"
+            columns: ["matter_id"]
+            isOneToOne: false
+            referencedRelation: "legal_matters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_matter_documents_supersedes_document_id_fkey"
+            columns: ["supersedes_document_id"]
+            isOneToOne: false
+            referencedRelation: "legal_matter_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_matter_documents_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_matter_milestones: {
+        Row: {
+          completed_date: string | null
+          created_at: string | null
+          created_by: string | null
+          due_date: string
+          id: string
+          is_statutory: boolean | null
+          matter_id: string
+          notes: string | null
+          title: string
+        }
+        Insert: {
+          completed_date?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          due_date: string
+          id?: string
+          is_statutory?: boolean | null
+          matter_id: string
+          notes?: string | null
+          title: string
+        }
+        Update: {
+          completed_date?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          due_date?: string
+          id?: string
+          is_statutory?: boolean | null
+          matter_id?: string
+          notes?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_matter_milestones_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_matter_milestones_matter_id_fkey"
+            columns: ["matter_id"]
+            isOneToOne: false
+            referencedRelation: "legal_matters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_matter_notes: {
+        Row: {
+          author_external_name: string | null
+          author_id: string | null
+          body: string
+          created_at: string | null
+          id: string
+          is_internal: boolean | null
+          is_privileged: boolean | null
+          matter_id: string
+          note_type: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          author_external_name?: string | null
+          author_id?: string | null
+          body: string
+          created_at?: string | null
+          id?: string
+          is_internal?: boolean | null
+          is_privileged?: boolean | null
+          matter_id: string
+          note_type?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          author_external_name?: string | null
+          author_id?: string | null
+          body?: string
+          created_at?: string | null
+          id?: string
+          is_internal?: boolean | null
+          is_privileged?: boolean | null
+          matter_id?: string
+          note_type?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_matter_notes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_matter_notes_matter_id_fkey"
+            columns: ["matter_id"]
+            isOneToOne: false
+            referencedRelation: "legal_matters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_matter_parties: {
+        Row: {
+          created_at: string | null
+          email: string | null
+          id: string
+          matter_id: string
+          name: string
+          notes: string | null
+          organisation: string | null
+          party_role: string
+          phone: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          matter_id: string
+          name: string
+          notes?: string | null
+          organisation?: string | null
+          party_role: string
+          phone?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          matter_id?: string
+          name?: string
+          notes?: string | null
+          organisation?: string | null
+          party_role?: string
+          phone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_matter_parties_matter_id_fkey"
+            columns: ["matter_id"]
+            isOneToOne: false
+            referencedRelation: "legal_matters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_matters: {
+        Row: {
+          actual_completion_date: string | null
+          actual_cost: number | null
+          assigned_to_id: string
+          created_at: string | null
+          created_by: string
+          custom_fields: Json | null
+          description: string | null
+          estimated_cost: number | null
+          external_counsel_engaged: boolean | null
+          external_counsel_firm: string | null
+          external_counsel_name: string | null
+          id: string
+          is_confidential: boolean | null
+          is_privileged: boolean | null
+          matter_number: string
+          matter_type: string
+          origin: string | null
+          outcome: string | null
+          outcome_summary: string | null
+          priority: string | null
+          received_date: string | null
+          requesting_contact_id: string | null
+          requesting_department_id: string | null
+          source_request_id: string | null
+          status: string
+          statutory_deadline: string | null
+          statutory_deadline_type: string | null
+          tags: string[] | null
+          target_completion_date: string | null
+          title: string
+          trim_classification: string | null
+          trim_container_reference: string | null
+          trim_export_completed_at: string | null
+          trim_export_filename: string | null
+          trim_export_requested_at: string | null
+          updated_at: string | null
+          workspace_id: string
+        }
+        Insert: {
+          actual_completion_date?: string | null
+          actual_cost?: number | null
+          assigned_to_id: string
+          created_at?: string | null
+          created_by: string
+          custom_fields?: Json | null
+          description?: string | null
+          estimated_cost?: number | null
+          external_counsel_engaged?: boolean | null
+          external_counsel_firm?: string | null
+          external_counsel_name?: string | null
+          id?: string
+          is_confidential?: boolean | null
+          is_privileged?: boolean | null
+          matter_number: string
+          matter_type: string
+          origin?: string | null
+          outcome?: string | null
+          outcome_summary?: string | null
+          priority?: string | null
+          received_date?: string | null
+          requesting_contact_id?: string | null
+          requesting_department_id?: string | null
+          source_request_id?: string | null
+          status?: string
+          statutory_deadline?: string | null
+          statutory_deadline_type?: string | null
+          tags?: string[] | null
+          target_completion_date?: string | null
+          title: string
+          trim_classification?: string | null
+          trim_container_reference?: string | null
+          trim_export_completed_at?: string | null
+          trim_export_filename?: string | null
+          trim_export_requested_at?: string | null
+          updated_at?: string | null
+          workspace_id: string
+        }
+        Update: {
+          actual_completion_date?: string | null
+          actual_cost?: number | null
+          assigned_to_id?: string
+          created_at?: string | null
+          created_by?: string
+          custom_fields?: Json | null
+          description?: string | null
+          estimated_cost?: number | null
+          external_counsel_engaged?: boolean | null
+          external_counsel_firm?: string | null
+          external_counsel_name?: string | null
+          id?: string
+          is_confidential?: boolean | null
+          is_privileged?: boolean | null
+          matter_number?: string
+          matter_type?: string
+          origin?: string | null
+          outcome?: string | null
+          outcome_summary?: string | null
+          priority?: string | null
+          received_date?: string | null
+          requesting_contact_id?: string | null
+          requesting_department_id?: string | null
+          source_request_id?: string | null
+          status?: string
+          statutory_deadline?: string | null
+          statutory_deadline_type?: string | null
+          tags?: string[] | null
+          target_completion_date?: string | null
+          title?: string
+          trim_classification?: string | null
+          trim_container_reference?: string | null
+          trim_export_completed_at?: string | null
+          trim_export_filename?: string | null
+          trim_export_requested_at?: string | null
+          updated_at?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_matters_assigned_to_id_fkey"
+            columns: ["assigned_to_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_matters_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_matters_requesting_contact_id_fkey"
+            columns: ["requesting_contact_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_matters_requesting_department_id_fkey"
+            columns: ["requesting_department_id"]
+            isOneToOne: false
+            referencedRelation: "org_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_matters_source_request_id_fkey"
+            columns: ["source_request_id"]
+            isOneToOne: false
+            referencedRelation: "requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_matters_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       locations: {
         Row: {
           address: string | null
