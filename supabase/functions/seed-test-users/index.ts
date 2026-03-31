@@ -10,6 +10,7 @@ const TEST_USERS = [
   { email: "it.agent@pmhc.test", password: "Test1234!", fullName: "Ian IT-Agent", role: "staff", workspace: "it" },
   { email: "hr.agent@pmhc.test", password: "Test1234!", fullName: "Hannah HR-Agent", role: "staff", workspace: "hr" },
   { email: "staff@pmhc.test", password: "Test1234!", fullName: "Sam Staff", role: "staff" },
+  { email: "legal.agent@pmhc.test", password: "Test1234!", fullName: "Laura Legal-Agent", role: "staff", workspace: "legal" },
 ];
 
 Deno.serve(async (req) => {
