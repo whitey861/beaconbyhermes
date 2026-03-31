@@ -18,7 +18,7 @@ import { SLAProgressBar } from "@/components/SLAProgressBar";
 import { toast } from "sonner";
 import {
   ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
-  Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle, CalendarClock,
+  Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle, CalendarClock, Briefcase,
 } from "lucide-react";
 import { CannedResponsePicker } from "@/components/CannedResponsePicker";
 
@@ -466,6 +466,11 @@ export default function AgentRequestDetailPage() {
                 <Button size="sm" variant="outline" className="text-xs h-7 text-accent" onClick={() => setShowResolve(true)}>
                   <CheckCircle2 className="h-3 w-3 mr-1" /> Resolve
                 </Button>
+                {isLegal && (
+                  <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => navigate(`/agent/matters/new?from_request=${request.id}`)}>
+                    <Briefcase className="h-3 w-3 mr-1" /> Convert to Matter
+                  </Button>
+                )}
               </div>
               {request.on_hold && (
                 <div className="text-xs text-warning bg-warning/10 p-2 rounded">

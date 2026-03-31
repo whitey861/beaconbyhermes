@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import {
   Inbox, CheckCircle2, AlertTriangle, Clock, Users, TrendingUp,
-  ShieldAlert, UserPlus, ClipboardCheck, CalendarDays, CalendarClock,
+  ShieldAlert, UserPlus, ClipboardCheck, CalendarDays, CalendarClock, Briefcase, Scale, Download,
 } from "lucide-react";
 
 // Payroll pay period helper
@@ -42,6 +42,7 @@ export default function AgentDashboardPage() {
 
   const isHR = currentWorkspaceSlug === "hr";
   const isPayroll = currentWorkspaceSlug === "payroll";
+  const isLegal = currentWorkspaceSlug === "legal";
   const payPeriod = isPayroll ? getPayPeriod() : null;
   const currentAgentWorkspace = agentWorkspaces.find(w => w.workspace_id === currentWorkspaceId);
   const isTeamLeadOrAdmin = currentAgentWorkspace?.workspace_role === "team_lead" || currentAgentWorkspace?.workspace_role === "workspace_admin";
@@ -58,6 +59,8 @@ export default function AgentDashboardPage() {
   const [myRequests, setMyRequests] = useState<any[]>([]);
   const [onboardingRequests, setOnboardingRequests] = useState<any[]>([]);
   const [upcomingSchedules, setUpcomingSchedules] = useState<any[]>([]);
+  const [legalStats, setLegalStats] = useState({ openMatters: 0, overdueMilestones: 0, statutoryThisWeek: 0, awaitingExport: 0 });
+  const [myMatters, setMyMatters] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -125,6 +128,29 @@ export default function AgentDashboardPage() {
         .order("next_run_at", { ascending: true })
         .limit(5);
       setUpcomingSchedules(schedData || []);
+    }
+
+    // Legal matters stats
+    if (isLegal && currentWorkspaceId && user) {
+      const { data: mattersData } = await supabase
+        .from("legal_matters")
+        .select("id, status, statutory_deadline, milestones:legal_matter_milestones(id, due_date, completed_date), assigned_to_id")
+        .eq("workspace_id", currentWorkspaceId);
+      
+      const matters = mattersData || [];
+      const activeStatuses = ["intake", "active", "pending_external", "pending_client", "under_review"];
+      const openMatters = matters.filter(m => activeStatuses.includes(m.status)).length;
+      const overdueMilestones = matters.reduce((count, m) => {
+        return count + ((m.milestones || []) as any[]).filter((ml: any) => !ml.completed_date && new Date(ml.due_date) < new Date()).length;
+      }, 0);
+      const now = new Date();
+      const weekLater = new Date(Date.now() + 7 * 86400000);
+      const statutoryThisWeek = matters.filter(m => 
+        m.statutory_deadline && new Date(m.statutory_deadline) >= now && new Date(m.statutory_deadline) <= weekLater && activeStatuses.includes(m.status)
+      ).length;
+      const awaitingExport = matters.filter(m => m.status === "closed").length;
+      setLegalStats({ openMatters, overdueMilestones, statutoryThisWeek, awaitingExport });
+      setMyMatters(matters.filter(m => m.assigned_to_id === user?.id && activeStatuses.includes(m.status)).slice(0, 5));
     }
 
     // By status
@@ -255,6 +281,48 @@ export default function AgentDashboardPage() {
                 <ClipboardCheck className="h-4 w-4 text-warning" />
               </div>
               <p className="text-xl font-bold">{hrStats.pendingApproval}</p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Legal Matters KPIs */}
+      {isLegal && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-2xs text-muted-foreground uppercase tracking-wide">Open Matters</span>
+                <Briefcase className="h-4 w-4 text-primary" />
+              </div>
+              <p className="text-xl font-bold">{legalStats.openMatters}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-2xs text-muted-foreground uppercase tracking-wide">Overdue Milestones</span>
+                <AlertTriangle className="h-4 w-4 text-destructive" />
+              </div>
+              <p className="text-xl font-bold">{legalStats.overdueMilestones}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-2xs text-muted-foreground uppercase tracking-wide">Deadlines This Week</span>
+                <Clock className="h-4 w-4 text-warning" />
+              </div>
+              <p className="text-xl font-bold">{legalStats.statutoryThisWeek}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-2xs text-muted-foreground uppercase tracking-wide">Awaiting Export</span>
+                <Download className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <p className="text-xl font-bold">{legalStats.awaitingExport}</p>
             </CardContent>
           </Card>
         </div>

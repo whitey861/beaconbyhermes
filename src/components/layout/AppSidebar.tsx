@@ -2,7 +2,7 @@ import {
   Monitor, Users, Scale, Landmark, Wallet,
   Home, Inbox, BookOpen, BarChart3, Settings,
   AlertTriangle, GitBranch, Bug, HardDrive,
-  ChevronDown, LogOut, Megaphone, Zap, MessageSquare, Bell, TrendingUp, LifeBuoy, Upload, CalendarClock
+  ChevronDown, LogOut, Megaphone, Zap, MessageSquare, Bell, TrendingUp, LifeBuoy, Upload, CalendarClock, Briefcase
 } from "lucide-react";
 import { BeaconIcon } from "@/components/BeaconIcon";
 import { NavLink } from "@/components/NavLink";
@@ -33,6 +33,7 @@ export function AppSidebar() {
 
   const currentWs = agentWorkspaces.find(w => w.workspace_slug === currentWorkspaceSlug);
   const isIT = currentWorkspaceSlug === "it";
+  const isLegal = currentWorkspaceSlug === "legal";
 
   const staffNav = [
     { title: "Portal", url: "/portal", icon: Home },
@@ -204,6 +205,21 @@ export function AppSidebar() {
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))}
+                  {isLegal && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild>
+                        <NavLink
+                          to="/agent/matters"
+                          className={`${navItemClass} hover:bg-white/10`}
+                          activeClassName={navActiveClass}
+                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                        >
+                          <Briefcase className="h-4 w-4" />
+                          {!collapsed && <span>Matters</span>}
+                        </NavLink>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
                   {kbNav.map(item => (
                     <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton asChild>

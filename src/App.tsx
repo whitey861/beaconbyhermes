@@ -49,6 +49,9 @@ import IncidentQueuePage from "@/pages/IncidentQueuePage";
 import ScheduledTasksPage from "@/pages/ScheduledTasksPage";
 import ScheduledTaskFormPage from "@/pages/ScheduledTaskFormPage";
 import ScheduledTaskDetailPage from "@/pages/ScheduledTaskDetailPage";
+import LegalMatterListPage from "@/pages/LegalMatterListPage";
+import LegalMatterCreatePage from "@/pages/LegalMatterCreatePage";
+import LegalMatterDetailPage from "@/pages/LegalMatterDetailPage";
 import HelpCentrePage from "@/pages/HelpCentrePage";
 import HelpSectionPage from "@/pages/HelpSectionPage";
 import HelpArticlePage from "@/pages/HelpArticlePage";
@@ -130,6 +133,9 @@ function ProtectedRoutes() {
           <Route path="/agent/scheduled/new" element={<ScheduledTaskFormPage />} />
           <Route path="/agent/scheduled/:id" element={<ScheduledTaskDetailPage />} />
           <Route path="/agent/scheduled/:id/edit" element={<ScheduledTaskFormPage />} />
+          <Route path="/agent/matters" element={<LegalMatterListPage />} />
+          <Route path="/agent/matters/new" element={<LegalMatterCreatePage />} />
+          <Route path="/agent/matters/:id" element={<LegalMatterDetailPage />} />
           <Route path="/agent/admin" element={<WorkspaceAdminPage />} />
           <Route path="/platform-admin" element={<PlatformAdminPage />} />
           <Route path="/admin/import" element={<DataImportPage />} />
