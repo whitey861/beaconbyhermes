@@ -18,7 +18,7 @@ import { SLAProgressBar } from "@/components/SLAProgressBar";
 import { toast } from "sonner";
 import {
   ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
-  Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle, CalendarClock,
+  Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle, CalendarClock, Briefcase,
 } from "lucide-react";
 import { CannedResponsePicker } from "@/components/CannedResponsePicker";
 
