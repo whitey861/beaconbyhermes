@@ -13,7 +13,7 @@ export function AppHeader({ onSearchOpen, onHelpToggle }: { onSearchOpen?: () =>
       <SidebarTrigger className="-ml-1" aria-label="Toggle sidebar" />
 
       <div className="flex items-center gap-2">
-        <span className="text-sm font-bold tracking-[0.04em] text-foreground">Beacon</span>
+        <span className="text-base font-bold tracking-[0.04em] text-foreground">Beacon</span>
         {currentWorkspaceShortName && (
           <Badge
             variant="secondary"
