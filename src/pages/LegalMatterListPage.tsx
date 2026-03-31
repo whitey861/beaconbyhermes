@@ -196,7 +196,7 @@ export default function LegalMatterListPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-mono font-medium" style={{ color: "#1E3A8A" }}>{m.matter_number}</span>
                   {m.is_privileged && (
-                    <Scale className="h-3.5 w-3.5 text-amber-600" title="Legal Professional Privilege" />
+                    <span title="Legal Professional Privilege"><Scale className="h-3.5 w-3.5 text-amber-600" /></span>
                   )}
                 </div>
                 <span className="text-sm truncate">{m.title}</span>

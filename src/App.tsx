@@ -133,6 +133,9 @@ function ProtectedRoutes() {
           <Route path="/agent/scheduled/new" element={<ScheduledTaskFormPage />} />
           <Route path="/agent/scheduled/:id" element={<ScheduledTaskDetailPage />} />
           <Route path="/agent/scheduled/:id/edit" element={<ScheduledTaskFormPage />} />
+          <Route path="/agent/matters" element={<LegalMatterListPage />} />
+          <Route path="/agent/matters/new" element={<LegalMatterCreatePage />} />
+          <Route path="/agent/matters/:id" element={<LegalMatterDetailPage />} />
           <Route path="/agent/admin" element={<WorkspaceAdminPage />} />
           <Route path="/platform-admin" element={<PlatformAdminPage />} />
           <Route path="/admin/import" element={<DataImportPage />} />
