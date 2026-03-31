@@ -1,0 +1,785 @@
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { toast } from "sonner";
+import {
+  ArrowLeft, FileText, MessageSquare, Users, Calendar, Scale, Plus,
+  Upload, Download, Trash2, CheckCircle2, AlertTriangle, Clock, Mail,
+  Briefcase, Shield, ExternalLink, Copy,
+} from "lucide-react";
+
+const STATUS_LABELS: Record<string, { label: string; color: string }> = {
+  intake: { label: "Intake", color: "#6B7280" },
+  active: { label: "Active", color: "#3B82F6" },
+  pending_external: { label: "Pending External", color: "#F59E0B" },
+  pending_client: { label: "Pending Client", color: "#F59E0B" },
+  under_review: { label: "Under Review", color: "#8B5CF6" },
+  resolved: { label: "Resolved", color: "#10B981" },
+  closed: { label: "Closed", color: "#6B7280" },
+  exported: { label: "In TRIM", color: "#059669" },
+};
+
+const TYPE_LABELS: Record<string, string> = {
+  contract: "Contract", legal_advice: "Legal Advice", employment: "Employment",
+  planning: "Planning", foi_gipa: "FOI/GIPA", litigation: "Litigation",
+  compliance: "Compliance", property: "Property", insurance: "Insurance",
+  procurement: "Procurement", governance: "Governance", other: "Other",
+};
+
+const DOC_TYPE_LABELS: Record<string, string> = {
+  contract_draft: "Contract Draft", contract_final: "Contract Final",
+  correspondence: "Correspondence", advice: "Advice", court_document: "Court Document",
+  evidence: "Evidence", email: "Email", minutes: "Minutes", policy: "Policy",
+  report: "Report", invoice: "Invoice", other: "Other",
+};
+
+const NOTE_TYPE_LABELS: Record<string, { label: string; color: string }> = {
+  general: { label: "Note", color: "#3B82F6" },
+  advice: { label: "Advice", color: "#8B5CF6" },
+  file_note: { label: "File Note", color: "#059669" },
+  attendance_note: { label: "Attendance Note", color: "#D97706" },
+  decision: { label: "Decision", color: "#DC2626" },
+  status_change: { label: "Status Change", color: "#6B7280" },
+  document_added: { label: "Document Added", color: "#6B7280" },
+  email_received: { label: "Email", color: "#6B7280" },
+  system: { label: "System", color: "#9CA3AF" },
+};
+
+const PARTY_ROLES: Record<string, string> = {
+  counterparty: "Counterparty", respondent: "Respondent",
+  external_counsel: "External Counsel", barrister: "Barrister",
+  mediator: "Mediator", insurer: "Insurer", other_council: "Other Council",
+  state_agency: "State Agency", other: "Other",
+};
+
+const OUTCOME_LABELS: Record<string, string> = {
+  advice_provided: "Advice Provided", contract_executed: "Contract Executed",
+  contract_declined: "Contract Declined", resolved_negotiation: "Resolved — Negotiation",
+  resolved_litigation: "Resolved — Litigation", foi_released: "FOI Released",
+  foi_refused: "FOI Refused", foi_partial: "FOI Partial Release",
+  no_action_required: "No Action Required", referred_external: "Referred External",
+  withdrawn: "Withdrawn", other: "Other",
+};
+
+export default function LegalMatterDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { currentWorkspaceId } = useWorkspace();
+
+  const [matter, setMatter] = useState<any>(null);
+  const [notes, setNotes] = useState<any[]>([]);
+  const [documents, setDocuments] = useState<any[]>([]);
+  const [parties, setParties] = useState<any[]>([]);
+  const [milestones, setMilestones] = useState<any[]>([]);
+  const [routingRules, setRoutingRules] = useState<any[]>([]);
+  const [accessList, setAccessList] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Note composer
+  const [noteBody, setNoteBody] = useState("");
+  const [noteType, setNoteType] = useState("general");
+  const [noteIsInternal, setNoteIsInternal] = useState(true);
+  const [noteIsPrivileged, setNoteIsPrivileged] = useState(false);
+  const [sendingNote, setSendingNote] = useState(false);
+
+  // Dialogs
+  const [showAddDoc, setShowAddDoc] = useState(false);
+  const [showAddParty, setShowAddParty] = useState(false);
+  const [showAddMilestone, setShowAddMilestone] = useState(false);
+  const [showStatusChange, setShowStatusChange] = useState(false);
+  const [newStatus, setNewStatus] = useState("");
+  const [showCloseDialog, setShowCloseDialog] = useState(false);
+  const [closeOutcome, setCloseOutcome] = useState("advice_provided");
+  const [closeSummary, setCloseSummary] = useState("");
+
+  // Add document form
+  const [docTitle, setDocTitle] = useState("");
+  const [docType, setDocType] = useState("other");
+  const [docPrivileged, setDocPrivileged] = useState(false);
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [uploadingDoc, setUploadingDoc] = useState(false);
+
+  // Add party form
+  const [partyRole, setPartyRole] = useState("counterparty");
+  const [partyName, setPartyName] = useState("");
+  const [partyOrg, setPartyOrg] = useState("");
+  const [partyEmail, setPartyEmail] = useState("");
+  const [partyPhone, setPartyPhone] = useState("");
+  const [partyNotes, setPartyNotes] = useState("");
+
+  // Add milestone form
+  const [msTitle, setMsTitle] = useState("");
+  const [msDueDate, setMsDueDate] = useState("");
+  const [msStatutory, setMsStatutory] = useState(false);
+  const [msNotes, setMsNotes] = useState("");
+
+  // Add routing pattern
+  const [newPattern, setNewPattern] = useState("");
+
+  useEffect(() => { if (id) loadMatter(); }, [id]);
+
+  const loadMatter = async () => {
+    if (!id) return;
+    setLoading(true);
+    const [matterRes, notesRes, docsRes, partiesRes, msRes, routeRes, accessRes] = await Promise.all([
+      supabase.from("legal_matters").select(`
+        *, assigned_to:assigned_to_id(id, full_name, email, avatar_url),
+        requesting_dept:requesting_department_id(name),
+        requesting_contact:requesting_contact_id(id, full_name, email),
+        source_request:source_request_id(id, request_number, title, status_id, workflow_statuses:status_id(name, colour))
+      `).eq("id", id).single(),
+      supabase.from("legal_matter_notes").select("*, author:author_id(full_name, avatar_url)").eq("matter_id", id).order("created_at", { ascending: true }),
+      supabase.from("legal_matter_documents").select("*, uploader:uploaded_by(full_name)").eq("matter_id", id).order("created_at", { ascending: false }),
+      supabase.from("legal_matter_parties").select("*").eq("matter_id", id).order("created_at"),
+      supabase.from("legal_matter_milestones").select("*").eq("matter_id", id).order("due_date"),
+      supabase.from("legal_email_routing").select("*").eq("matter_id", id),
+      supabase.from("legal_matter_access").select("*, profile:profile_id(full_name, email, avatar_url)").eq("matter_id", id),
+    ]);
+
+    setMatter(matterRes.data);
+    setNotes(notesRes.data || []);
+    setDocuments(docsRes.data || []);
+    setParties(partiesRes.data || []);
+    setMilestones(msRes.data || []);
+    setRoutingRules(routeRes.data || []);
+    setAccessList(accessRes.data || []);
+    setLoading(false);
+  };
+
+  const handleAddNote = async () => {
+    if (!noteBody.trim() || !id || !user) return;
+    setSendingNote(true);
+    await supabase.from("legal_matter_notes").insert({
+      matter_id: id, author_id: user.id, body: noteBody.trim(),
+      note_type: noteType, is_internal: noteIsInternal, is_privileged: noteIsPrivileged,
+    } as any);
+    setNoteBody(""); setNoteType("general"); setNoteIsPrivileged(false);
+    setSendingNote(false);
+    loadMatter();
+    toast.success("Note added");
+  };
+
+  const handleUploadDoc = async () => {
+    if (!docFile || !docTitle.trim() || !id || !user) return;
+    setUploadingDoc(true);
+    const path = `${id}/${Date.now()}_${docFile.name}`;
+    const { error: uploadErr } = await supabase.storage.from("legal-documents").upload(path, docFile);
+    if (uploadErr) { toast.error("Upload failed"); setUploadingDoc(false); return; }
+
+    await supabase.from("legal_matter_documents").insert({
+      matter_id: id, title: docTitle.trim(), document_type: docType,
+      file_name: docFile.name, file_size: docFile.size, mime_type: docFile.type,
+      storage_path: path, is_privileged: docPrivileged, uploaded_by: user.id,
+    } as any);
+
+    await supabase.from("legal_matter_notes").insert({
+      matter_id: id, author_id: user.id, body: `Document added: ${docTitle.trim()}`,
+      note_type: "document_added", is_internal: true,
+    } as any);
+
+    setShowAddDoc(false); setDocTitle(""); setDocFile(null); setDocPrivileged(false);
+    setUploadingDoc(false);
+    loadMatter();
+    toast.success("Document uploaded");
+  };
+
+  const handleAddParty = async () => {
+    if (!partyName.trim() || !id) return;
+    await supabase.from("legal_matter_parties").insert({
+      matter_id: id, party_role: partyRole, name: partyName.trim(),
+      organisation: partyOrg || null, email: partyEmail || null,
+      phone: partyPhone || null, notes: partyNotes || null,
+    } as any);
+    setShowAddParty(false); setPartyName(""); setPartyOrg(""); setPartyEmail(""); setPartyPhone(""); setPartyNotes("");
+    loadMatter();
+    toast.success("Party added");
+  };
+
+  const handleAddMilestone = async () => {
+    if (!msTitle.trim() || !msDueDate || !id || !user) return;
+    await supabase.from("legal_matter_milestones").insert({
+      matter_id: id, title: msTitle.trim(), due_date: msDueDate,
+      is_statutory: msStatutory, notes: msNotes || null, created_by: user.id,
+    } as any);
+    setShowAddMilestone(false); setMsTitle(""); setMsDueDate(""); setMsStatutory(false); setMsNotes("");
+    loadMatter();
+    toast.success("Milestone added");
+  };
+
+  const handleCompleteMilestone = async (msId: string) => {
+    await supabase.from("legal_matter_milestones").update({ completed_date: new Date().toISOString().slice(0, 10) } as any).eq("id", msId);
+    loadMatter();
+  };
+
+  const handleStatusChange = async () => {
+    if (!newStatus || !id || !user) return;
+    const old = matter.status;
+    await supabase.from("legal_matters").update({ status: newStatus } as any).eq("id", id);
+    await supabase.from("legal_matter_notes").insert({
+      matter_id: id, author_id: user.id,
+      body: `Status changed from ${STATUS_LABELS[old]?.label || old} to ${STATUS_LABELS[newStatus]?.label || newStatus}`,
+      note_type: "status_change", is_internal: true,
+    } as any);
+    setShowStatusChange(false);
+    loadMatter();
+    toast.success("Status updated");
+  };
+
+  const handleCloseMatter = async () => {
+    if (!id || !user) return;
+    await supabase.from("legal_matters").update({
+      status: "closed", outcome: closeOutcome, outcome_summary: closeSummary || null,
+      actual_completion_date: new Date().toISOString().slice(0, 10),
+    } as any).eq("id", id);
+    await supabase.from("legal_matter_notes").insert({
+      matter_id: id, author_id: user.id,
+      body: `Matter closed. Outcome: ${OUTCOME_LABELS[closeOutcome] || closeOutcome}. ${closeSummary || ""}`,
+      note_type: "status_change", is_internal: true,
+    } as any);
+    setShowCloseDialog(false);
+    loadMatter();
+    toast.success("Matter closed");
+  };
+
+  const handleAddRoutingPattern = async () => {
+    if (!newPattern.trim() || !id) return;
+    await supabase.from("legal_email_routing").insert({
+      matter_id: id, subject_pattern: newPattern.trim(),
+    } as any);
+    setNewPattern("");
+    loadMatter();
+    toast.success("Routing pattern added");
+  };
+
+  const handleDownloadDoc = async (doc: any) => {
+    const { data } = await supabase.storage.from("legal-documents").download(doc.storage_path);
+    if (data) {
+      const url = URL.createObjectURL(data);
+      const a = document.createElement("a");
+      a.href = url; a.download = doc.file_name; a.click();
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  if (loading) return <div className="space-y-4">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-24 animate-pulse bg-muted rounded-lg" />)}</div>;
+  if (!matter) return <p className="text-muted-foreground">Matter not found.</p>;
+
+  const statusInfo = STATUS_LABELS[matter.status] || STATUS_LABELS.intake;
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-start gap-3">
+        <Button variant="ghost" size="icon" onClick={() => navigate("/agent/matters")}>
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xl font-bold font-mono" style={{ color: "#1E3A8A" }}>{matter.matter_number}</span>
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => { navigator.clipboard.writeText(matter.matter_number); toast.success("Copied"); }}>
+              <Copy className="h-3 w-3" />
+            </Button>
+          </div>
+          <h1 className="text-lg font-semibold mt-1">{matter.title}</h1>
+          <div className="flex items-center gap-2 mt-2 flex-wrap">
+            <Badge style={{ backgroundColor: statusInfo.color + "20", color: statusInfo.color }}>{statusInfo.label}</Badge>
+            <Badge variant="outline">{TYPE_LABELS[matter.matter_type] || matter.matter_type}</Badge>
+            <Badge variant="outline" className="capitalize">{matter.priority}</Badge>
+            {matter.is_confidential && <Badge variant="secondary"><Shield className="h-3 w-3 mr-1" />Confidential</Badge>}
+            {matter.is_privileged && <Badge className="bg-amber-100 text-amber-800"><Scale className="h-3 w-3 mr-1" />Privileged</Badge>}
+          </div>
+        </div>
+        <div className="flex gap-2 flex-shrink-0">
+          {!["closed", "exported"].includes(matter.status) && (
+            <>
+              <Button variant="outline" size="sm" onClick={() => setShowStatusChange(true)}>Change Status</Button>
+              <Button variant="outline" size="sm" onClick={() => setShowCloseDialog(true)}>Close Matter</Button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6">
+        {/* Left: Tabs */}
+        <Tabs defaultValue="overview" className="min-w-0">
+          <TabsList className="flex-wrap h-auto">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="documents">Documents ({documents.length})</TabsTrigger>
+            <TabsTrigger value="emails">Emails</TabsTrigger>
+            <TabsTrigger value="notes">Notes ({notes.length})</TabsTrigger>
+            <TabsTrigger value="parties">Parties ({parties.length})</TabsTrigger>
+            <TabsTrigger value="milestones">Milestones ({milestones.length})</TabsTrigger>
+          </TabsList>
+
+          {/* Overview */}
+          <TabsContent value="overview" className="space-y-4">
+            {matter.description && (
+              <Card><CardContent className="py-4"><p className="text-sm whitespace-pre-wrap">{matter.description}</p></CardContent></Card>
+            )}
+            {(matter.status === "resolved" || matter.status === "closed" || matter.status === "exported") && matter.outcome && (
+              <Card className="border-l-4 border-l-green-500">
+                <CardContent className="py-4">
+                  <p className="text-sm font-medium">Outcome: {OUTCOME_LABELS[matter.outcome] || matter.outcome}</p>
+                  {matter.outcome_summary && <p className="text-sm text-muted-foreground mt-1">{matter.outcome_summary}</p>}
+                </CardContent>
+              </Card>
+            )}
+            {matter.source_request && (
+              <Card className="border-l-4" style={{ borderLeftColor: "#1E3A8A" }}>
+                <CardContent className="py-3 flex items-center gap-3">
+                  <FileText className="h-4 w-4 text-muted-foreground" />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium">{matter.source_request.request_number} — {matter.source_request.title}</p>
+                    <Badge className="text-2xs mt-1" style={{ backgroundColor: `${matter.source_request.workflow_statuses?.colour}20`, color: matter.source_request.workflow_statuses?.colour }}>
+                      {matter.source_request.workflow_statuses?.name}
+                    </Badge>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => navigate(`/agent/requests/${matter.source_request.id}`)}>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* Documents */}
+          <TabsContent value="documents" className="space-y-4">
+            <div className="flex justify-end">
+              <Button size="sm" onClick={() => setShowAddDoc(true)}>
+                <Upload className="h-4 w-4 mr-1" /> Add Document
+              </Button>
+            </div>
+            {documents.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">No documents yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {documents.filter(d => d.is_current_version).map(doc => (
+                  <div key={doc.id} className={`flex items-center gap-3 p-3 rounded-lg border ${doc.is_privileged ? "border-amber-200 bg-amber-50/50" : ""}`}>
+                    <FileText className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{doc.title}</p>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <Badge variant="outline" className="text-2xs">{DOC_TYPE_LABELS[doc.document_type] || doc.document_type}</Badge>
+                        {doc.is_privileged && <Scale className="h-3 w-3 text-amber-600" />}
+                        <span className="text-2xs text-muted-foreground">v{doc.version}</span>
+                        <span className="text-2xs text-muted-foreground">{doc.uploader?.full_name}</span>
+                      </div>
+                    </div>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDownloadDoc(doc)}>
+                      <Download className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Emails */}
+          <TabsContent value="emails" className="space-y-4">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Mail className="h-4 w-4" /> Email Routing Patterns
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <p className="text-xs text-muted-foreground">Incoming emails with these patterns in the subject line will automatically attach to this matter.</p>
+                <div className="flex flex-wrap gap-1">
+                  {routingRules.map(r => (
+                    <Badge key={r.id} variant="secondary" className="text-xs">{r.subject_pattern}</Badge>
+                  ))}
+                </div>
+                <div className="flex gap-2 mt-2">
+                  <Input value={newPattern} onChange={e => setNewPattern(e.target.value)} placeholder="Add subject keyword..." className="h-8 text-sm" />
+                  <Button size="sm" variant="outline" onClick={handleAddRoutingPattern} disabled={!newPattern.trim()}>Add</Button>
+                </div>
+              </CardContent>
+            </Card>
+            {/* Email documents */}
+            {documents.filter(d => d.document_type === "email").length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">No emails attached yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {documents.filter(d => d.document_type === "email").map(doc => (
+                  <div key={doc.id} className="p-3 rounded-lg border">
+                    <div className="flex items-center gap-2">
+                      <Mail className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm font-medium">{doc.email_subject || doc.title}</span>
+                    </div>
+                    <div className="flex gap-4 mt-1 text-xs text-muted-foreground">
+                      {doc.email_from && <span>From: {doc.email_from}</span>}
+                      {doc.email_date && <span>{new Date(doc.email_date).toLocaleDateString("en-AU")}</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Notes */}
+          <TabsContent value="notes" className="space-y-4">
+            <div className="space-y-3">
+              {notes.map(note => {
+                const nt = NOTE_TYPE_LABELS[note.note_type] || NOTE_TYPE_LABELS.general;
+                const isSystem = ["status_change", "document_added", "email_received", "system"].includes(note.note_type);
+                return (
+                  <div key={note.id} className={`p-3 rounded-lg border ${isSystem ? "bg-muted/30 border-transparent" : ""} ${note.is_privileged ? "border-amber-200 bg-amber-50/30" : ""}`}>
+                    <div className="flex items-center gap-2 mb-1">
+                      <Avatar className="h-5 w-5">
+                        <AvatarFallback className="text-2xs">{note.author?.full_name?.charAt(0) || note.author_external_name?.charAt(0) || "?"}</AvatarFallback>
+                      </Avatar>
+                      <span className="text-xs font-medium">{note.author?.full_name || note.author_external_name || "System"}</span>
+                      <Badge variant="outline" className="text-2xs" style={{ borderColor: nt.color, color: nt.color }}>{nt.label}</Badge>
+                      {note.is_privileged && <Scale className="h-3 w-3 text-amber-600" />}
+                      {!note.is_internal && <Badge variant="outline" className="text-2xs">Visible to Dept</Badge>}
+                      <span className="text-2xs text-muted-foreground ml-auto">
+                        {new Date(note.created_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                    </div>
+                    <p className={`text-sm whitespace-pre-wrap ${isSystem ? "text-muted-foreground italic" : ""}`}>{note.body}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Note composer */}
+            <Card>
+              <CardContent className="py-3 space-y-3">
+                <div className="flex gap-2">
+                  <Select value={noteType} onValueChange={setNoteType}>
+                    <SelectTrigger className="w-[160px] h-8 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="general">General Note</SelectItem>
+                      <SelectItem value="file_note">File Note</SelectItem>
+                      <SelectItem value="attendance_note">Attendance Note</SelectItem>
+                      <SelectItem value="decision">Decision</SelectItem>
+                      <SelectItem value="advice">Advice</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <div className="flex items-center gap-2">
+                    <Switch checked={noteIsInternal} onCheckedChange={setNoteIsInternal} id="note-internal" />
+                    <Label htmlFor="note-internal" className="text-xs">Internal only</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Switch checked={noteIsPrivileged} onCheckedChange={setNoteIsPrivileged} id="note-priv" />
+                    <Label htmlFor="note-priv" className="text-xs">Privileged</Label>
+                  </div>
+                </div>
+                <Textarea value={noteBody} onChange={e => setNoteBody(e.target.value)} placeholder="Add a note..." rows={3} />
+                <div className="flex justify-end">
+                  <Button size="sm" onClick={handleAddNote} disabled={sendingNote || !noteBody.trim()}>
+                    {sendingNote ? "Saving..." : "Add Note"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Parties */}
+          <TabsContent value="parties" className="space-y-4">
+            <div className="flex justify-end">
+              <Button size="sm" onClick={() => setShowAddParty(true)}>
+                <Plus className="h-4 w-4 mr-1" /> Add Party
+              </Button>
+            </div>
+            {parties.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">No parties added.</p>
+            ) : (
+              <div className="space-y-2">
+                {parties.map(p => (
+                  <div key={p.id} className="flex items-center gap-3 p-3 rounded-lg border">
+                    <Users className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium">{p.name}</span>
+                        <Badge variant="outline" className="text-2xs">{PARTY_ROLES[p.party_role] || p.party_role}</Badge>
+                      </div>
+                      {p.organisation && <p className="text-xs text-muted-foreground">{p.organisation}</p>}
+                      <div className="flex gap-3 mt-0.5 text-xs text-muted-foreground">
+                        {p.email && <span>{p.email}</span>}
+                        {p.phone && <span>{p.phone}</span>}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Milestones */}
+          <TabsContent value="milestones" className="space-y-4">
+            <div className="flex justify-end">
+              <Button size="sm" onClick={() => setShowAddMilestone(true)}>
+                <Plus className="h-4 w-4 mr-1" /> Add Milestone
+              </Button>
+            </div>
+            {matter.statutory_deadline && (
+              <Card className={`border-l-4 ${new Date(matter.statutory_deadline) < new Date() ? "border-l-destructive" : "border-l-warning"}`}>
+                <CardContent className="py-3 flex items-center gap-3">
+                  <AlertTriangle className={`h-4 w-4 ${new Date(matter.statutory_deadline) < new Date() ? "text-destructive" : "text-warning"}`} />
+                  <div>
+                    <p className="text-sm font-medium">Statutory Deadline: {new Date(matter.statutory_deadline).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}</p>
+                    {matter.statutory_deadline_type && <p className="text-xs text-muted-foreground">{matter.statutory_deadline_type}</p>}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+            {milestones.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">No milestones set.</p>
+            ) : (
+              <div className="space-y-2">
+                {milestones.map(ms => {
+                  const isOverdue = !ms.completed_date && new Date(ms.due_date) < new Date();
+                  const isNear = !ms.completed_date && !isOverdue && (new Date(ms.due_date).getTime() - Date.now()) < 7 * 86400000;
+                  return (
+                    <div key={ms.id} className={`flex items-center gap-3 p-3 rounded-lg border ${ms.completed_date ? "opacity-60" : ""}`}>
+                      <Calendar className={`h-4 w-4 ${isOverdue ? "text-destructive" : isNear ? "text-warning" : ms.completed_date ? "text-green-500" : "text-primary"}`} />
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium">{ms.title}</span>
+                          {ms.is_statutory && <Badge variant="outline" className="text-2xs text-destructive border-destructive/30">Statutory</Badge>}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Due: {new Date(ms.due_date).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}
+                          {ms.completed_date && ` — Completed ${new Date(ms.completed_date).toLocaleDateString("en-AU")}`}
+                        </p>
+                      </div>
+                      {!ms.completed_date && (
+                        <Button variant="ghost" size="sm" onClick={() => handleCompleteMilestone(ms.id)}>
+                          <CheckCircle2 className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+
+        {/* Right sidebar */}
+        <div className="space-y-4">
+          {/* Info card */}
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-sm">Matter Info</CardTitle></CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">Assigned to</span><span className="font-medium">{matter.assigned_to?.full_name || "—"}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Department</span><span>{matter.requesting_dept?.name || "—"}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Contact</span><span>{matter.requesting_contact?.full_name || "—"}</span></div>
+              <Separator />
+              <div className="flex justify-between"><span className="text-muted-foreground">Received</span><span>{matter.received_date ? new Date(matter.received_date).toLocaleDateString("en-AU") : "—"}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Target</span><span>{matter.target_completion_date ? new Date(matter.target_completion_date).toLocaleDateString("en-AU") : "—"}</span></div>
+              {matter.statutory_deadline && (
+                <div className="flex justify-between"><span className="text-muted-foreground">Statutory</span><span className="text-destructive font-medium">{new Date(matter.statutory_deadline).toLocaleDateString("en-AU")}</span></div>
+              )}
+              <Separator />
+              <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">Matter #</span>
+                <span className="font-mono text-xs">{matter.matter_number}</span>
+              </div>
+              {matter.origin === "beacon_request" && <div className="flex justify-between"><span className="text-muted-foreground">Origin</span><span>Beacon Request</span></div>}
+              {matter.external_counsel_engaged && (
+                <>
+                  <Separator />
+                  <div className="flex justify-between"><span className="text-muted-foreground">Ext. Counsel</span><span>{matter.external_counsel_name || "—"}</span></div>
+                  {matter.external_counsel_firm && <div className="flex justify-between"><span className="text-muted-foreground">Firm</span><span>{matter.external_counsel_firm}</span></div>}
+                </>
+              )}
+              {(matter.estimated_cost || matter.actual_cost) && (
+                <>
+                  <Separator />
+                  {matter.estimated_cost && <div className="flex justify-between"><span className="text-muted-foreground">Est. Cost</span><span>${Number(matter.estimated_cost).toLocaleString()}</span></div>}
+                  {matter.actual_cost && <div className="flex justify-between"><span className="text-muted-foreground">Actual Cost</span><span>${Number(matter.actual_cost).toLocaleString()}</span></div>}
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Access panel */}
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-sm">Access</CardTitle></CardHeader>
+            <CardContent className="space-y-2">
+              {accessList.map(a => (
+                <div key={a.id} className="flex items-center gap-2">
+                  <Avatar className="h-6 w-6">
+                    <AvatarFallback className="text-2xs">{(a.profile?.full_name || a.external_name || "?").charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <span className="text-xs flex-1 truncate">{a.profile?.full_name || a.external_name || a.external_email}</span>
+                  <Badge variant="outline" className="text-2xs capitalize">{a.access_type.replace("_", " ")}</Badge>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* TRIM Export */}
+          {(matter.status === "closed" || matter.status === "exported") && (
+            <Card>
+              <CardHeader className="pb-2"><CardTitle className="text-sm">TRIM Export</CardTitle></CardHeader>
+              <CardContent>
+                {matter.trim_export_completed_at ? (
+                  <div className="text-sm">
+                    <p className="text-green-600 font-medium">Exported {new Date(matter.trim_export_completed_at).toLocaleDateString("en-AU")}</p>
+                    {matter.trim_container_reference && <p className="text-xs text-muted-foreground mt-1">Ref: {matter.trim_container_reference}</p>}
+                  </div>
+                ) : (
+                  <Button variant="outline" size="sm" className="w-full">
+                    <Download className="h-4 w-4 mr-1" /> Prepare TRIM Export
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      {/* Dialogs */}
+      {/* Add Document */}
+      <Dialog open={showAddDoc} onOpenChange={setShowAddDoc}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Add Document</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Title</Label>
+              <Input value={docTitle} onChange={e => setDocTitle(e.target.value)} placeholder="Document title" />
+            </div>
+            <div>
+              <Label>Document Type</Label>
+              <Select value={docType} onValueChange={setDocType}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(DOC_TYPE_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>File</Label>
+              <Input type="file" onChange={e => {
+                const f = e.target.files?.[0];
+                if (f) { setDocFile(f); if (!docTitle) setDocTitle(f.name.replace(/\.[^/.]+$/, "")); }
+              }} />
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch checked={docPrivileged} onCheckedChange={setDocPrivileged} id="doc-priv" />
+              <Label htmlFor="doc-priv" className="text-sm">Subject to legal professional privilege</Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddDoc(false)}>Cancel</Button>
+            <Button onClick={handleUploadDoc} disabled={uploadingDoc || !docFile || !docTitle.trim()}>
+              {uploadingDoc ? "Uploading..." : "Upload"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Party */}
+      <Dialog open={showAddParty} onOpenChange={setShowAddParty}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Add Party</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Role</Label>
+              <Select value={partyRole} onValueChange={setPartyRole}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(PARTY_ROLES).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div><Label>Name</Label><Input value={partyName} onChange={e => setPartyName(e.target.value)} /></div>
+            <div><Label>Organisation</Label><Input value={partyOrg} onChange={e => setPartyOrg(e.target.value)} /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>Email</Label><Input value={partyEmail} onChange={e => setPartyEmail(e.target.value)} /></div>
+              <div><Label>Phone</Label><Input value={partyPhone} onChange={e => setPartyPhone(e.target.value)} /></div>
+            </div>
+            <div><Label>Notes</Label><Textarea value={partyNotes} onChange={e => setPartyNotes(e.target.value)} rows={2} /></div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddParty(false)}>Cancel</Button>
+            <Button onClick={handleAddParty} disabled={!partyName.trim()}>Add Party</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Milestone */}
+      <Dialog open={showAddMilestone} onOpenChange={setShowAddMilestone}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Add Milestone</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div><Label>Title</Label><Input value={msTitle} onChange={e => setMsTitle(e.target.value)} /></div>
+            <div><Label>Due Date</Label><Input type="date" value={msDueDate} onChange={e => setMsDueDate(e.target.value)} /></div>
+            <div className="flex items-center gap-2">
+              <Switch checked={msStatutory} onCheckedChange={setMsStatutory} id="ms-stat" />
+              <Label htmlFor="ms-stat" className="text-sm">Statutory deadline</Label>
+            </div>
+            <div><Label>Notes</Label><Textarea value={msNotes} onChange={e => setMsNotes(e.target.value)} rows={2} /></div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddMilestone(false)}>Cancel</Button>
+            <Button onClick={handleAddMilestone} disabled={!msTitle.trim() || !msDueDate}>Add Milestone</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Status Change */}
+      <Dialog open={showStatusChange} onOpenChange={setShowStatusChange}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Change Status</DialogTitle></DialogHeader>
+          <Select value={newStatus} onValueChange={setNewStatus}>
+            <SelectTrigger><SelectValue placeholder="Select new status..." /></SelectTrigger>
+            <SelectContent>
+              {Object.entries(STATUS_LABELS).filter(([k]) => k !== matter.status).map(([k, v]) => (
+                <SelectItem key={k} value={k}>{v.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowStatusChange(false)}>Cancel</Button>
+            <Button onClick={handleStatusChange} disabled={!newStatus}>Update</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Close Matter */}
+      <Dialog open={showCloseDialog} onOpenChange={setShowCloseDialog}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Close Matter</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Outcome</Label>
+              <Select value={closeOutcome} onValueChange={setCloseOutcome}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(OUTCOME_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Outcome Summary</Label>
+              <Textarea value={closeSummary} onChange={e => setCloseSummary(e.target.value)} rows={3} placeholder="Brief summary of outcome..." />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowCloseDialog(false)}>Cancel</Button>
+            <Button onClick={handleCloseMatter}>Close Matter</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
