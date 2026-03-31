@@ -130,6 +130,29 @@ export default function AgentDashboardPage() {
       setUpcomingSchedules(schedData || []);
     }
 
+    // Legal matters stats
+    if (isLegal && currentWorkspaceId && user) {
+      const { data: mattersData } = await supabase
+        .from("legal_matters")
+        .select("id, status, statutory_deadline, milestones:legal_matter_milestones(id, due_date, completed_date), assigned_to_id")
+        .eq("workspace_id", currentWorkspaceId);
+      
+      const matters = mattersData || [];
+      const activeStatuses = ["intake", "active", "pending_external", "pending_client", "under_review"];
+      const openMatters = matters.filter(m => activeStatuses.includes(m.status)).length;
+      const overdueMilestones = matters.reduce((count, m) => {
+        return count + ((m.milestones || []) as any[]).filter((ml: any) => !ml.completed_date && new Date(ml.due_date) < new Date()).length;
+      }, 0);
+      const now = new Date();
+      const weekLater = new Date(Date.now() + 7 * 86400000);
+      const statutoryThisWeek = matters.filter(m => 
+        m.statutory_deadline && new Date(m.statutory_deadline) >= now && new Date(m.statutory_deadline) <= weekLater && activeStatuses.includes(m.status)
+      ).length;
+      const awaitingExport = matters.filter(m => m.status === "closed").length;
+      setLegalStats({ openMatters, overdueMilestones, statutoryThisWeek, awaitingExport });
+      setMyMatters(matters.filter(m => m.assigned_to_id === user?.id && activeStatuses.includes(m.status)).slice(0, 5));
+    }
+
     // By status
     const statusMap: Record<string, { count: number; color: string }> = {};
     activeReqs.forEach((r: any) => {
