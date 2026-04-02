@@ -1,53 +1,65 @@
 
 
-## Per-User Workspace Visibility for Staff
+# Plan: Create Full PRD for Beacon
 
-### Overview
-Add the ability to assign specific workspaces to staff users, controlling which workspaces they see on the portal. Users with no assignments see all workspaces (backward-compatible default).
+## What
+Create a comprehensive Product Requirements Document (PRD) as a Markdown file at `doc/PRD.md` covering the entire Beacon application.
 
-### Database Changes
+## Approach
+Write a single Markdown file that documents all modules, features, user roles, data model, and workflows based on the codebase analysis. This is a static document placed in the repo — no UI changes.
 
-**New table: `staff_workspace_access`**
-- `id` UUID PK
-- `profile_id` UUID NOT NULL (references profiles)
-- `workspace_id` UUID NOT NULL (references workspaces)
-- `created_at` TIMESTAMPTZ
-- Unique constraint on `(profile_id, workspace_id)`
-- RLS: authenticated users can read their own rows; super admins can manage all
+## Document Structure
 
-**New helper function: `get_staff_visible_workspaces(uuid)`**
-- SECURITY DEFINER function
-- Returns UUID[] of workspace IDs the user can access
-- If no rows exist in `staff_workspace_access` for the user, returns NULL (meaning "all workspaces")
+1. **Executive Summary** — Product name, tagline, organisation, purpose
+2. **Product Vision** — What Beacon does, who it serves
+3. **User Roles & Permissions** — Staff, Workspace Admin, Super Admin, Agent, External Party
+4. **Platform Architecture** — Workspaces (IT, HR, Legal, Finance, Payroll), theming, multi-tenant model
+5. **Authentication & Access Control** — Login, magic links, per-user workspace visibility, RLS
+6. **Portal (Staff Self-Service)**
+   - Workspace grid, search, quick actions, announcements
+   - Service catalogue (groups → services → forms)
+   - Request submission with deflection (KB articles, diagnostic trees, AI assistant)
+   - My Requests view, request detail, CSAT
+7. **Agent Module**
+   - Dashboard with KPIs and charts
+   - Request queue (filters, search, pagination)
+   - Request detail (status workflow, SLA, assignment, notes, time tracking, approvals, hold/resolve)
+   - Canned responses, automation rules
+8. **ITIL Processes**
+   - Change Management (create, approval, calendar, scheduling)
+   - Problem Management (root cause, known errors, linked requests)
+   - Asset Management (CMDB, types, lifecycle)
+   - Incident queue
+9. **Legal Matter Management**
+   - Matter lifecycle (intake → active → resolved → closed → exported)
+   - Matter types (contract, litigation, FOI/GIPA, employment, etc.)
+   - Documents (upload, versioning, privileged flag, TRIM export metadata)
+   - Notes (internal/external, privileged, system-generated)
+   - Parties, milestones (statutory deadlines)
+   - Four-tier access model (Legal Officer, Department, Executive, External)
+   - External access links (UUID tokens, 90-day expiry, public read-only view)
+   - Email routing by matter number
+   - TRIM/Content Manager export
+10. **Knowledge Base** — Categories, articles, visibility, deflection metrics
+11. **Deflection & Self-Service**
+    - Diagnostic trees, self-service actions, AI assistant (streaming chat)
+    - Deflection analytics
+12. **SLA Engine** — Policies, business hours, response/resolution targets by priority
+13. **Approval Chains** — Multi-step, approver types, sequential/parallel
+14. **Scheduled Tasks** — Templates, schedules (cron, daily, weekly, monthly), generation log
+15. **Notifications** — In-app notifications, preferences
+16. **Reporting & Analytics**
+    - Agent reports (volume, SLA, CSAT, backlog aging, catalogue, agent performance, approvals, cross-workspace)
+    - Director reports (overview, SLA, CSAT, volume, team, deflection, approvals, saved/scheduled reports)
+    - Executive dashboard
+17. **Help Centre** — Sections, articles, search, manuals, tooltips
+18. **Platform Administration**
+    - Workspace management, user management, org structure (departments, locations)
+    - Workspace admin (agents/teams, catalogue, workflows, forms, SLA policies, approval chains, quick actions)
+    - Data import, audit log
+19. **Data Model Summary** — Key tables and relationships
+20. **Non-Functional Requirements** — Responsive design, dark mode, keyboard shortcuts, mobile nav
 
-### Portal Changes (`PortalPage.tsx`)
-- After loading workspaces, fetch the current user's `staff_workspace_access` rows
-- If assignments exist, filter the workspace list to only show assigned workspaces
-- If no assignments exist, show all (current behavior preserved)
-- Also filter quick actions to only show relevant workspace shortcuts
-
-### Catalogue Page (`WorkspaceCataloguePage.tsx`)
-- Check if user has access to the workspace before rendering
-- Redirect to portal if they try to access a restricted workspace via URL
-
-### Admin UI (`UserManagementTab.tsx`)
-- Add a "Workspace Access" column or section to the user edit dialog
-- Show checkboxes for each active workspace
-- Empty selection = "All workspaces" (with a note explaining this)
-- Save creates/deletes rows in `staff_workspace_access`
-
-### Submit Request Page
-- Filter workspace options by the user's allowed workspaces
-
-### Technical Details
-- Agents bypass this check entirely — they already have `workspace_agents` controlling their scope
-- Super admins always see all workspaces
-- The `staff_workspace_access` table is purely for portal/staff visibility, not for RLS on requests themselves (staff can still see their own requests from any workspace via My Requests)
-
-### Files to Create/Edit
-1. **Migration**: Create `staff_workspace_access` table + helper function
-2. `src/pages/PortalPage.tsx` — filter workspaces by access
-3. `src/pages/WorkspaceCataloguePage.tsx` — access check
-4. `src/components/admin/UserManagementTab.tsx` — workspace access management in user edit
-5. `src/pages/SubmitRequestPage.tsx` — filter workspace options if applicable
+## File to Create
+- `doc/PRD.md` — Single comprehensive Markdown document (~3000-4000 words)
 
