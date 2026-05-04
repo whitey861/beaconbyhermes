@@ -105,21 +105,25 @@
     --ws-accent-rgb: 0, 166, 81;
     --ws-transition: 300ms ease;
 
-    /* Default active workspace tokens (inherited unless data-ws scope overrides) */
-    --ws: var(--ws-it);
-    --ws-dark-token: var(--ws-it-dark);
-    --ws-50: var(--ws-it-50);
-    --ws-100: var(--ws-it-100);
-
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
-  /* Per-workspace scoping: <div data-ws="it"> exposes --ws / --ws-dark-token / --ws-50 / --ws-100 */
-  [data-ws="it"]      { --ws: var(--ws-it);      --ws-dark-token: var(--ws-it-dark);      --ws-50: var(--ws-it-50);      --ws-100: var(--ws-it-100); }
-  [data-ws="hr"]      { --ws: var(--ws-hr);      --ws-dark-token: var(--ws-hr-dark);      --ws-50: var(--ws-hr-50);      --ws-100: var(--ws-hr-100); }
-  [data-ws="legal"]   { --ws: var(--ws-legal);   --ws-dark-token: var(--ws-legal-dark);   --ws-50: var(--ws-legal-50);   --ws-100: var(--ws-legal-50); }
-  [data-ws="finance"] { --ws: var(--ws-finance); --ws-dark-token: var(--ws-finance-dark); --ws-50: var(--ws-finance-50); --ws-100: var(--ws-finance-50); }
-  [data-ws="payroll"] { --ws: var(--ws-payroll); --ws-dark-token: var(--ws-payroll-dark); --ws-50: var(--ws-payroll-50); --ws-100: var(--ws-payroll-50); }
+  /* Active-workspace alias tokens. The actual colour values are set dynamically by
+     useWorkspace via --ws-primary / --ws-dark / --ws-light (see workspaceThemes.ts)
+     which respects the user's IT steel-blue customisation. */
+  :root {
+    --ws: var(--ws-primary);
+    --ws-dark-token: var(--ws-dark);
+    --ws-50: var(--ws-light);
+    --ws-100: var(--ws-light);
+  }
+
+  /* Per-workspace static tints (used when explicitly themed via data-ws scope) */
+  [data-ws="it"]      { --ws-50: var(--ws-it-50);      --ws-100: var(--ws-it-100); }
+  [data-ws="hr"]      { --ws-50: var(--ws-hr-50);      --ws-100: var(--ws-hr-100); }
+  [data-ws="legal"]   { --ws-50: var(--ws-legal-50);   --ws-100: var(--ws-legal-50); }
+  [data-ws="finance"] { --ws-50: var(--ws-finance-50); --ws-100: var(--ws-finance-50); }
+  [data-ws="payroll"] { --ws-50: var(--ws-payroll-50); --ws-100: var(--ws-payroll-50); }
 
   h1, h2, h3, h4 {
     font-family: 'Sora', system-ui, sans-serif;
