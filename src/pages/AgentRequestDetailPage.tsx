@@ -570,7 +570,7 @@ export default function AgentRequestDetailPage() {
               <div className="px-4 pb-4 space-y-2.5">
                 <p className="text-[10.5px] font-bold uppercase tracking-[0.12em]" style={{ color: "var(--text-3)" }}>SLA Timeline</p>
                 {/* Visual timeline */}
-                <div className="relative pt-3 pb-7">
+                <div className="relative pt-3 pb-7" style={{ paddingLeft: 4, overflow: "visible" }}>
                   {(() => {
                     const opened = new Date(request.created_at).getTime();
                     const due = request.resolution_due_at ? new Date(request.resolution_due_at).getTime() : opened;
@@ -578,14 +578,14 @@ export default function AgentRequestDetailPage() {
                     const total = Math.max(now - opened, 1);
                     const greenPct = Math.max(0, Math.min(100, ((due - opened) / total) * 100));
                     return (
-                      <div className="relative h-1 rounded-full bg-muted/40 overflow-visible">
+                      <div className="relative h-1 rounded-full bg-muted/40" style={{ overflow: "visible" }}>
                         <div className="absolute left-0 top-0 bottom-0 rounded-l-full"
                           style={{ width: `${greenPct}%`, backgroundColor: "var(--ok)" }} />
                         <div className="absolute top-0 bottom-0 rounded-r-full"
                           style={{ left: `${greenPct}%`, right: 0, backgroundColor: "var(--danger)" }} />
                         {/* Opened */}
                         <div className="absolute -top-1 left-0 -translate-x-1/2 h-3 w-3 rounded-full bg-white" style={{ border: "2px solid var(--ok)" }} />
-                        <span className="absolute top-3.5 left-0 -translate-x-1/2 text-[10px] tnum" style={{ color: "var(--text-3)", whiteSpace: "nowrap" }}>Opened</span>
+                        <span className="absolute top-3.5 -translate-x-1/2 text-[10px] tnum" style={{ left: "0px", color: "var(--text-3)", whiteSpace: "nowrap" }}>Opened</span>
                         {/* Due */}
                         <div className="absolute -top-1 h-3 w-3 rounded-full bg-white" style={{ left: `${greenPct}%`, transform: "translateX(-50%)", border: "2px solid var(--danger)" }} />
                         <span className="absolute top-3.5 text-[10px] tnum" style={{ left: `${Math.max(greenPct, 8)}%`, transform: "translateX(-50%)", color: "var(--danger)", whiteSpace: "nowrap" }}>Due</span>
