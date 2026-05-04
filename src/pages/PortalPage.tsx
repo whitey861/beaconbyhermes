@@ -478,20 +478,22 @@ export default function PortalPage() {
       {recentRequests.length > 0 && (
         <div className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[13px] font-semibold tracking-[0.06em] uppercase text-muted-foreground">My Recent Requests</h2>
+            <h2 className="font-sans text-[11px] font-bold tracking-[0.12em] uppercase text-muted-foreground">My Recent Requests</h2>
             <button
               onClick={() => navigate("/my-requests")}
-              className="text-xs text-primary hover:underline font-medium"
+              className="text-xs hover:underline font-semibold"
+              style={{ color: "var(--ws)" }}
             >
               View all →
             </button>
           </div>
-          <Card>
+          <Card className="rounded-[12px]">
             <CardContent className="p-0">
               <div className="divide-y">
                 {recentRequests.map(req => {
                   const ws = wsMap[req.workspace_id];
                   const status = req.workflow_statuses as any;
+                  const wsTheme = ws ? (WORKSPACE_THEMES[ws.slug] ?? PLATFORM_THEME) : PLATFORM_THEME;
                   return (
                     <button
                       key={req.id}
@@ -499,37 +501,32 @@ export default function PortalPage() {
                       onClick={() => navigate(`/portal/requests/${req.id}`)}
                     >
                       <div className="flex items-center gap-2">
-                        <Badge
-                          variant="secondary"
-                          className="text-2xs font-mono flex-shrink-0"
-                          style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}
-                        >
+                        <span className="font-mono text-[11px] font-semibold w-[78px] tnum" style={{ color: "var(--text-3)" }}>
                           {req.request_number}
-                        </Badge>
+                        </span>
                         {status && (
-                          <Badge
-                            variant="outline"
-                            className="text-2xs flex-shrink-0 whitespace-nowrap md:hidden"
-                            style={{ color: status.colour, borderColor: `${status.colour}40` }}
-                          >
-                            {status.name}
-                          </Badge>
+                          <span className="md:hidden">
+                            <StatusPill label={status.name} tone={toneFromStatusName(status.name)} />
+                          </span>
                         )}
                       </div>
-                      <span className="text-sm flex-1 truncate line-clamp-2 md:line-clamp-1">{req.title}</span>
+                      <span className="text-[13.5px] font-medium flex-1 truncate line-clamp-2 md:line-clamp-1">{req.title}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-2xs text-muted-foreground">{ws?.short_name}</span>
-                        <span className="text-2xs text-muted-foreground">
+                        {ws && (
+                          <span
+                            className="text-[10.5px] font-semibold rounded-full px-2 py-0.5"
+                            style={{ color: wsTheme.primary, backgroundColor: wsTheme.light }}
+                          >
+                            {ws.short_name}
+                          </span>
+                        )}
+                        <span className="text-[12px] tnum w-[110px] text-right" style={{ color: "var(--text-3)" }}>
                           {req.updated_at && formatDistanceToNow(new Date(req.updated_at), { addSuffix: true })}
                         </span>
                         {status && (
-                          <Badge
-                            variant="outline"
-                            className="text-2xs flex-shrink-0 whitespace-nowrap hidden md:inline-flex"
-                            style={{ color: status.colour, borderColor: `${status.colour}40` }}
-                          >
-                            {status.name}
-                          </Badge>
+                          <span className="hidden md:inline-flex">
+                            <StatusPill label={status.name} tone={toneFromStatusName(status.name)} />
+                          </span>
                         )}
                       </div>
                     </button>
