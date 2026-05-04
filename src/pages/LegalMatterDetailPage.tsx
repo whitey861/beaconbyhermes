@@ -20,8 +20,26 @@ import { toast } from "sonner";
 import {
   ArrowLeft, FileText, MessageSquare, Users, Calendar, Scale, Plus,
   Upload, Download, Trash2, CheckCircle2, AlertTriangle, Clock, Mail,
-  Briefcase, Shield, ExternalLink, Copy,
+  Briefcase, Shield, ExternalLink, Copy, ChevronDown,
 } from "lucide-react";
+import { StatusPill, toneFromStatusName } from "@/components/atoms/StatusPill";
+
+const LEGAL = "#1E3A8A";
+const LEGAL_50 = "#EEF1FA";
+
+const FILE_ICON_COLOUR = (mime?: string, name?: string) => {
+  const n = (name || "").toLowerCase();
+  if (mime?.includes("pdf") || n.endsWith(".pdf")) return "#DC2626";
+  if (n.match(/\.docx?$/)) return "#2563EB";
+  if (n.match(/\.xlsx?$/)) return "#059669";
+  if (n.match(/\.(png|jpe?g|gif|webp)$/)) return "#8B5CF6";
+  return "#6B7280";
+};
+
+function initials(name?: string) {
+  if (!name) return "?";
+  return name.split(/\s+/).map(s => s[0]).slice(0, 2).join("").toUpperCase();
+}
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   intake: { label: "Intake", color: "#6B7280" },
