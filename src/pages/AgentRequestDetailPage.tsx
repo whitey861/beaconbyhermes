@@ -371,31 +371,44 @@ export default function AgentRequestDetailPage() {
             <CardHeader className="pb-2">
               <CardTitle className="text-sm">Activity</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="relative space-y-3 pl-10">
+              {/* Vertical rail */}
+              <span aria-hidden className="absolute left-[18px] top-3 bottom-3 w-px bg-border" />
               {timeline.map((item, i) => {
                 if (item.type === "note") {
                   const n = item.data;
                   return (
-                    <div key={`n-${n.id}`} className={`p-3 rounded-md border ${n.is_internal ? "bg-warning/5 border-warning/20" : "bg-card"}`}>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <Avatar className="h-5 w-5">
-                          <AvatarFallback className="text-[9px] bg-muted">{initials(n.author?.full_name)}</AvatarFallback>
-                        </Avatar>
-                        <span className="text-xs font-medium">{n.author?.full_name}</span>
-                        {n.is_internal && <Badge variant="outline" className="text-[9px] px-1 border-warning/30 text-warning"><Lock className="h-2.5 w-2.5 mr-0.5" />Internal</Badge>}
-                        <span className="text-2xs text-muted-foreground ml-auto">
-                          {new Date(n.created_at).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-                        </span>
+                    <div key={`n-${n.id}`} className="relative">
+                      <Avatar className="absolute -left-[34px] top-0 h-7 w-7 ring-2 ring-white">
+                        <AvatarFallback className="text-[10px] bg-muted">{initials(n.author?.full_name)}</AvatarFallback>
+                      </Avatar>
+                      <div
+                        className={`p-3 rounded-[8px] ${n.is_internal ? "border" : "border bg-card"}`}
+                        style={n.is_internal ? { backgroundColor: "#FEFCE8", borderColor: "#FDE68A" } : undefined}
+                      >
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <span className="text-xs font-semibold">{n.author?.full_name}</span>
+                          {n.is_internal && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#92400E" }}>
+                              📌 Internal note
+                            </span>
+                          )}
+                          <span className="text-2xs text-muted-foreground ml-auto tnum">
+                            {new Date(n.created_at).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                          </span>
+                        </div>
+                        <p className="text-[13.5px] whitespace-pre-wrap">{n.body}</p>
                       </div>
-                      <p className="text-sm whitespace-pre-wrap">{n.body}</p>
                     </div>
                   );
                 }
                 const h = item.data;
                 if (h.change_type === "note_added") return null;
                 return (
-                  <div key={`h-${h.id}`} className="flex items-center gap-2 py-1.5 px-3 rounded bg-muted/30 text-xs text-muted-foreground">
-                    <Clock className="h-3 w-3 shrink-0" />
+                  <div key={`h-${h.id}`} className="relative flex items-center gap-2 py-1 text-xs" style={{ color: "var(--text-3)" }}>
+                    <span className="absolute -left-[28px] top-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-muted flex items-center justify-center ring-2 ring-white">
+                      <Clock className="h-2.5 w-2.5" />
+                    </span>
                     <span>
                       {h.change_type === "status_change" && `Status: ${h.old_value} → ${h.new_value}`}
                       {h.change_type === "field_change" && `${h.field_name}: ${h.old_value} → ${h.new_value}`}
