@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
-import { RefreshCw, Download, Printer, CalendarIcon, Save, Clock } from "lucide-react";
+import { RefreshCw, Download, Printer, CalendarIcon, Save, Clock, ChevronDown } from "lucide-react";
 import { format, subDays, startOfMonth, endOfMonth, subMonths, subQuarters, startOfQuarter } from "date-fns";
 import { useDirectorReportData, DirectorFilters, DirectorDateRange } from "@/hooks/useDirectorReportData";
 import { printReport, exportCSV } from "@/lib/reportExport";
@@ -104,7 +104,13 @@ export default function DirectorReportsPage() {
         <div>
           <h1 className="text-base sm:text-lg font-semibold" style={{ color: "#D97706" }}>Division Performance Reports</h1>
           <p className="text-xs text-muted-foreground hidden sm:block">Cross-workspace visibility across IT, Finance, HR, Legal and Payroll</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">Last refreshed: {format(lastRefreshed, "dd MMM yyyy HH:mm")}</p>
+          <div className="flex items-center gap-2 mt-0.5">
+            <p className="text-[10px] text-muted-foreground">Last refreshed: {format(lastRefreshed, "dd MMM yyyy HH:mm")}</p>
+            <span className="inline-flex items-center gap-1">
+              <span className="live-dot inline-block h-[6px] w-[6px] rounded-full" style={{ backgroundColor: "var(--ok)" }} />
+              <span className="text-[12px] font-semibold" style={{ color: "var(--ok)" }}>Live</span>
+            </span>
+          </div>
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
           <Button size="sm" variant="outline" className="h-7 text-xs" onClick={refresh} disabled={loading}>
@@ -141,10 +147,20 @@ export default function DirectorReportsPage() {
         <p className="text-[9px] text-muted-foreground mt-1">PMHC Internal — Not for external distribution</p>
       </div>
 
-      {/* Filter bar */}
-      <div className="flex flex-wrap items-center gap-2 p-2 rounded-lg bg-card border print:hidden">
+      {/* Filter strip */}
+      <div
+        className="flex flex-wrap items-center gap-2 px-[14px] py-[10px] rounded-[10px] print:hidden"
+        style={{ backgroundColor: "#fff", border: "1px solid var(--border)" }}
+      >
         <Select value={preset} onValueChange={handlePreset}>
-          <SelectTrigger className="h-7 w-32 sm:w-36 text-xs"><SelectValue /></SelectTrigger>
+          <SelectTrigger
+            className="h-7 w-auto min-w-[170px] text-xs gap-1 rounded-[7px] px-[10px] py-[4px]"
+            style={{ border: "1px solid var(--border)" }}
+          >
+            <span style={{ color: "var(--text-3)" }}>Range</span>
+            <span className="mx-0.5" style={{ color: "var(--text-3)" }}>·</span>
+            <span className="font-semibold" style={{ color: "var(--text)" }}><SelectValue /></span>
+          </SelectTrigger>
           <SelectContent>
             {DATE_PRESETS.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
           </SelectContent>
@@ -176,12 +192,13 @@ export default function DirectorReportsPage() {
           </div>
         )}
 
-        <div className="h-5 w-px bg-border hidden sm:block" />
-
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" size="sm" className="h-7 text-xs">
-              Workspaces {selectedWorkspaces.length > 0 && <Badge variant="secondary" className="ml-1 text-[9px] h-4">{selectedWorkspaces.length}</Badge>}
+            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 rounded-[7px] px-[10px] py-[4px]" style={{ border: "1px solid var(--border)" }}>
+              <span style={{ color: "var(--text-3)" }}>Workspaces</span>
+              <span style={{ color: "var(--text-3)" }}>·</span>
+              <span className="font-semibold" style={{ color: "var(--text)" }}>{selectedWorkspaces.length === 0 ? "All" : selectedWorkspaces.length}</span>
+              <ChevronDown className="h-3 w-3" style={{ color: "var(--text-3)" }} />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-52 p-2" align="start">
@@ -202,8 +219,11 @@ export default function DirectorReportsPage() {
 
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" size="sm" className="h-7 text-xs">
-              Priority {selectedPriorities.length > 0 && selectedPriorities.length < 4 && <Badge variant="secondary" className="ml-1 text-[9px] h-4">{selectedPriorities.length}</Badge>}
+            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 rounded-[7px] px-[10px] py-[4px]" style={{ border: "1px solid var(--border)" }}>
+              <span style={{ color: "var(--text-3)" }}>Priority</span>
+              <span style={{ color: "var(--text-3)" }}>·</span>
+              <span className="font-semibold" style={{ color: "var(--text)" }}>{selectedPriorities.length === 0 ? "All" : selectedPriorities.length}</span>
+              <ChevronDown className="h-3 w-3" style={{ color: "var(--text-3)" }} />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-40 p-2" align="start">
@@ -218,25 +238,28 @@ export default function DirectorReportsPage() {
           </PopoverContent>
         </Popover>
 
-        <div className="h-5 w-px bg-border hidden sm:block" />
-
-        <div className="flex items-center gap-1.5">
+        <div className="flex-1" />
+        <div className="flex items-center gap-2">
+          <Label className="text-xs cursor-pointer" style={{ color: "var(--text-3)" }} onClick={() => setComparePrior(!comparePrior)}>Compare prior period</Label>
           <Switch checked={comparePrior} onCheckedChange={setComparePrior} className="scale-75" />
-          <Label className="text-xs text-muted-foreground cursor-pointer" onClick={() => setComparePrior(!comparePrior)}>Compare prior</Label>
         </div>
       </div>
 
-      {/* Tabs */}
+      {/* Tabs (underline style) */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 print:hidden">
-          <TabsList className="w-max md:w-auto">
-            <TabsTrigger value="overview" className="text-xs">Overview</TabsTrigger>
-            <TabsTrigger value="volume" className="text-xs">Volume</TabsTrigger>
-            <TabsTrigger value="sla" className="text-xs">SLA</TabsTrigger>
-            <TabsTrigger value="team" className="text-xs">Team</TabsTrigger>
-            <TabsTrigger value="csat" className="text-xs">CSAT</TabsTrigger>
-            <TabsTrigger value="approvals" className="text-xs">Approvals</TabsTrigger>
-            <TabsTrigger value="saved" className="text-xs">Saved</TabsTrigger>
+          <TabsList className="w-max md:w-auto h-auto p-0 bg-transparent gap-4 rounded-none border-b" style={{ borderColor: "var(--border)" }}>
+            {[
+              ["overview", "Overview"], ["volume", "Volume"], ["sla", "SLA"],
+              ["team", "Team"], ["csat", "CSAT"], ["approvals", "Approvals"], ["saved", "Saved"],
+            ].map(([v, l]) => (
+              <TabsTrigger
+                key={v}
+                value={v}
+                className="text-[13px] px-1 pb-2 pt-0 rounded-none bg-transparent shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-[var(--ws)] data-[state=active]:text-[var(--ws)] data-[state=active]:font-semibold"
+                style={{ color: "var(--text-3)" }}
+              >{l}</TabsTrigger>
+            ))}
           </TabsList>
         </div>
 
