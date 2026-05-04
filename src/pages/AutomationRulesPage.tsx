@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Plus, Trash2, GripVertical, Zap, Play, Pencil } from "lucide-react";
+import { Plus, Trash2, GripVertical, Zap, Play, Pencil, ChevronDown, ChevronRight } from "lucide-react";
 
 const TRIGGER_EVENTS = [
   { value: "request_created", label: "Request Created" },
@@ -94,6 +94,7 @@ export default function AutomationRulesPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<RuleForm>(emptyRule);
   const [testResults, setTestResults] = useState<any[] | null>(null);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (currentWorkspaceId) loadRules();
@@ -200,53 +201,99 @@ export default function AutomationRulesPage() {
     setForm(f => ({ ...f, actions: f.actions.map((a, idx) => idx === i ? { ...a, ...patch } : a) }));
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto w-full max-w-[1100px] px-4 pt-8 pb-12 space-y-6">
+      <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-semibold">Automation Rules</h1>
-          <p className="text-sm text-muted-foreground">Automate request routing, notifications, and actions</p>
+          <h1 className="text-[28px] font-semibold leading-tight" style={{ fontFamily: "var(--font-display, Sora, Inter, sans-serif)" }}>Automation Rules</h1>
+          <p className="text-[13px] mt-1" style={{ color: "var(--text-3)" }}>Automate request routing, notifications, and actions</p>
         </div>
-        <Button size="sm" onClick={() => openEditor()}>
-          <Plus className="h-3.5 w-3.5 mr-1" /> New Rule
+        <Button onClick={() => openEditor()} className="h-10 px-4 text-[13px] font-semibold text-white" style={{ background: "var(--ws)" }}>
+          <Plus className="h-4 w-4 mr-1.5" /> New Rule
         </Button>
-      </div>
+      </header>
 
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading...</p>
+        <p className="text-sm" style={{ color: "var(--text-3)" }}>Loading...</p>
       ) : rules.length === 0 ? (
-        <Card>
-          <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            No automation rules configured yet.
-          </CardContent>
-        </Card>
+        <div className="rounded-[12px] border bg-white py-12 text-center text-[13px]" style={{ borderColor: "var(--border)", color: "var(--text-3)" }}>
+          No automation rules configured yet.
+        </div>
       ) : (
-        <div className="space-y-2">
-          {rules.map(rule => (
-            <Card key={rule.id}>
-              <CardContent className="p-4 flex items-center gap-3">
-                <GripVertical className="h-4 w-4 text-muted-foreground/50 shrink-0" />
-                <Zap className={`h-4 w-4 shrink-0 ${rule.is_active ? "text-accent" : "text-muted-foreground/30"}`} />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{rule.name}</p>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <Badge variant="secondary" className="text-[10px]">
-                      {TRIGGER_EVENTS.find(t => t.value === rule.trigger_event)?.label ?? rule.trigger_event}
-                    </Badge>
-                    <span className="text-2xs text-muted-foreground">
-                      {(rule.conditions as any[])?.length ?? 0} conditions · {(rule.actions as any[])?.length ?? 0} actions
-                    </span>
+        <div className="space-y-3">
+          {rules.map(rule => {
+            const isOpen = !!expanded[rule.id];
+            const conds = (rule.conditions as Condition[]) ?? [];
+            const acts = (rule.actions as Action[]) ?? [];
+            return (
+              <div key={rule.id} className="rounded-[12px] border bg-white" style={{ borderColor: "var(--border)" }}>
+                <div className="flex items-center gap-3 p-4">
+                  <GripVertical className="h-4 w-4 shrink-0" style={{ color: "var(--text-4)" }} />
+                  <button onClick={() => setExpanded(e => ({ ...e, [rule.id]: !isOpen }))} className="shrink-0">
+                    {isOpen ? <ChevronDown className="h-4 w-4" style={{ color: "var(--text-3)" }} /> : <ChevronRight className="h-4 w-4" style={{ color: "var(--text-3)" }} />}
+                  </button>
+                  <Zap className="h-4 w-4 shrink-0" style={{ color: rule.is_active ? "var(--ws)" : "var(--text-4)" }} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[14px] font-semibold truncate" style={{ color: "var(--text)" }}>{rule.name}</p>
+                    <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                      <span className="inline-flex items-center px-2 h-[20px] text-[10px] font-medium rounded" style={{ background: "var(--surface-3)", color: "var(--text-2, var(--text))" }}>
+                        {TRIGGER_EVENTS.find(t => t.value === rule.trigger_event)?.label ?? rule.trigger_event}
+                      </span>
+                      {conds.slice(0, 3).map((c, i) => (
+                        <span key={i} className="inline-flex items-center px-2 h-[20px] text-[10px] font-medium rounded-full" style={{ background: "var(--ws-50)", color: "var(--ws)" }}>
+                          {c.field} {c.operator} {c.value}
+                        </span>
+                      ))}
+                      {acts.slice(0, 3).map((a, i) => (
+                        <span key={i} className="inline-flex items-center px-2 h-[20px] text-[10px] font-medium rounded-full" style={{ background: "var(--ok-bg)", color: "var(--ok)" }}>
+                          {ACTION_TYPES.find(t => t.value === a.type)?.label ?? a.type}
+                        </span>
+                      ))}
+                    </div>
                   </div>
+                  <Switch checked={rule.is_active} onCheckedChange={v => handleToggleActive(rule.id, v)} />
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditor(rule)}>
+                    <Pencil className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(rule.id)}>
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
                 </div>
-                <Switch checked={rule.is_active} onCheckedChange={v => handleToggleActive(rule.id, v)} />
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditor(rule)}>
-                  <Pencil className="h-3.5 w-3.5" />
-                </Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleDelete(rule.id)}>
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+
+                {isOpen && (
+                  <div className="border-t px-4 py-3 space-y-3" style={{ borderColor: "var(--border)" }}>
+                    {conds.length > 0 && (
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-3)" }}>When all conditions match</p>
+                        <div className="space-y-1.5">
+                          {conds.map((c, i) => (
+                            <div key={i} className="flex items-center gap-2 px-2.5 py-2 rounded-[8px] text-[12px]" style={{ background: "var(--surface-3)" }}>
+                              <span className="font-medium">{c.field}</span>
+                              <span style={{ color: "var(--text-3)" }}>{c.operator}</span>
+                              <span className="font-mono">{c.value}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {acts.length > 0 && (
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-3)" }}>Then do</p>
+                        <div className="space-y-1.5">
+                          {acts.map((a, i) => (
+                            <div key={i} className="flex items-center gap-2 px-2.5 py-2 rounded-[8px] text-[12px]" style={{ background: "var(--ok-bg)" }}>
+                              <span className="font-medium">{ACTION_TYPES.find(t => t.value === a.type)?.label ?? a.type}</span>
+                              {a.config && <span style={{ color: "var(--text-3)" }}>—</span>}
+                              {a.config && <span className="font-mono">{a.config}</span>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 
