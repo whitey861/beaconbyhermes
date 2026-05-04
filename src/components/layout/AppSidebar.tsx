@@ -167,7 +167,7 @@ export function AppSidebar() {
                       to={item.url}
                       className={`${navItemClass} hover:bg-white/10`}
                       activeClassName={navActiveClass}
-                      activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                      activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                     >
                       <item.icon className="h-4 w-4" />
                       {!collapsed && <span>{item.title}</span>}
@@ -196,7 +196,7 @@ export function AppSidebar() {
                           to={item.url}
                           className={`${navItemClass} hover:bg-white/10`}
                           activeClassName={navActiveClass}
-                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                          activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                         >
                           <item.icon className="h-4 w-4" />
                           {!collapsed && <span>{item.title}</span>}
@@ -211,7 +211,7 @@ export function AppSidebar() {
                           to={item.url}
                           className={`${navItemClass} hover:bg-white/10`}
                           activeClassName={navActiveClass}
-                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                          activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                         >
                           <item.icon className="h-4 w-4" />
                           {!collapsed && <span>{item.title}</span>}
@@ -226,7 +226,7 @@ export function AppSidebar() {
                           to="/agent/matters"
                           className={`${navItemClass} hover:bg-white/10`}
                           activeClassName={navActiveClass}
-                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                          activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                         >
                           <Briefcase className="h-4 w-4" />
                           {!collapsed && <span>Matters</span>}
@@ -241,7 +241,7 @@ export function AppSidebar() {
                           to={item.url}
                           className={`${navItemClass} hover:bg-white/10`}
                           activeClassName={navActiveClass}
-                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                          activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                         >
                           <item.icon className="h-4 w-4" />
                           {!collapsed && <span>{item.title}</span>}
@@ -256,7 +256,7 @@ export function AppSidebar() {
                           to={item.url}
                           className={`${navItemClass} hover:bg-white/10`}
                           activeClassName={navActiveClass}
-                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                          activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                         >
                           <item.icon className="h-4 w-4" />
                           {!collapsed && <span>{item.title}</span>}
@@ -285,7 +285,7 @@ export function AppSidebar() {
                         to="/director-reports"
                         className={`${navItemClass} hover:bg-white/10`}
                         activeClassName={navActiveClass}
-                        activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                        activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                       >
                         <TrendingUp className="h-4 w-4" style={{ color: "#D97706" }} />
                         {!collapsed && <span style={{ color: "#D97706" }}>Director Reports</span>}
@@ -313,7 +313,7 @@ export function AppSidebar() {
                         to="/platform-admin"
                         className={`${navItemClass} hover:bg-white/10`}
                         activeClassName={navActiveClass}
-                        activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                        activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                       >
                         <Settings className="h-4 w-4" />
                         {!collapsed && <span>Platform Admin</span>}
@@ -326,7 +326,7 @@ export function AppSidebar() {
                         to="/admin/import"
                         className={`${navItemClass} hover:bg-white/10`}
                         activeClassName={navActiveClass}
-                        activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                        activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                       >
                         <Upload className="h-4 w-4" />
                         {!collapsed && <span>Import</span>}
@@ -348,7 +348,7 @@ export function AppSidebar() {
                     to="/help"
                     className={`${navItemClass} hover:bg-white/10`}
                     activeClassName={navActiveClass}
-                    activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                    activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                   >
                     <LifeBuoy className="h-4 w-4" />
                     {!collapsed && <span>Help</span>}
