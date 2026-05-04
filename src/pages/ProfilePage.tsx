@@ -1,15 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Camera, Save, Moon, Sun } from "lucide-react";
+import { Camera, Save, Moon, Sun, User, MapPin, Sliders, Bell as BellIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const TIMEZONES = [
@@ -18,8 +15,58 @@ const TIMEZONES = [
   "Pacific/Auckland", "UTC", "America/New_York", "America/Los_Angeles", "Europe/London",
 ];
 
+function Field({ label, value, onChange, type = "text", placeholder }: {
+  label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string;
+}) {
+  return (
+    <div>
+      <label style={{ fontSize: 11, fontWeight: 600, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</label>
+      <Input
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        onChange={e => onChange(e.target.value)}
+        style={{ height: 36, marginTop: 4, borderRadius: 8 }}
+      />
+    </div>
+  );
+}
+
+function SelectField({ label, value, onChange, options, placeholder }: {
+  label: string; value: string; onChange: (v: string) => void;
+  options: { value: string; label: string }[]; placeholder?: string;
+}) {
+  return (
+    <div>
+      <label style={{ fontSize: 11, fontWeight: 600, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</label>
+      <Select value={value || undefined} onValueChange={onChange}>
+        <SelectTrigger style={{ height: 36, marginTop: 4, borderRadius: 8 }}>
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+function Fieldset({ icon: Icon, title, children }: { icon: any; title: string; children: React.ReactNode }) {
+  return (
+    <section style={{ background: "var(--surface)", border: "1px solid hsl(var(--border))", borderRadius: 12 }}>
+      <header className="flex items-center gap-2" style={{ padding: "12px 16px", borderBottom: "1px solid hsl(var(--border))" }}>
+        <Icon size={14} style={{ color: "var(--ws)" }} />
+        <h2 style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text)" }}>{title}</h2>
+      </header>
+      <div style={{ padding: 16 }} className="space-y-3">{children}</div>
+    </section>
+  );
+}
+
 export default function ProfilePage() {
   const { user, profile, refreshProfile } = useAuth();
+  const { toast } = useToast();
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     display_name: profile?.display_name ?? "",
     phone: (profile as any)?.phone ?? "",
@@ -29,13 +76,17 @@ export default function ProfilePage() {
   });
   const [uploading, setUploading] = useState(false);
   const [newPassword, setNewPassword] = useState("");
-  const [darkMode, setDarkMode] = useState(
-    (profile?.preferences as any)?.theme === "dark"
+  const [darkMode, setDarkMode] = useState((profile?.preferences as any)?.theme === "dark");
+  const [density, setDensity] = useState<"dense" | "comfortable">(
+    ((profile?.preferences as any)?.density === "comfortable") ? "comfortable" : "dense"
   );
-  const { toast } = useToast();
-  const navigate = useNavigate();
 
-  const initials = profile?.full_name?.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2) ?? "?";
+  const initials = useMemo(() => {
+    const n = profile?.full_name || profile?.display_name || "?";
+    return n.split(/\s+/).map(s => s[0]).slice(0, 2).join("").toUpperCase();
+  }, [profile]);
+
+  const memberSince = (profile as any)?.created_at ? new Date((profile as any).created_at) : null;
 
   const saveProfile = async () => {
     await supabase.from("profiles").update({
@@ -70,88 +121,193 @@ export default function ProfilePage() {
     else { toast({ title: "Password updated" }); setNewPassword(""); }
   };
 
-  const toggleTheme = async () => {
-    const newTheme = darkMode ? "light" : "dark";
-    setDarkMode(!darkMode);
-    const prefs = { ...((profile?.preferences as any) ?? {}), theme: newTheme };
+  const updatePref = async (patch: Record<string, any>) => {
+    const prefs = { ...((profile?.preferences as any) ?? {}), ...patch };
     await supabase.from("profiles").update({ preferences: prefs }).eq("id", user!.id);
-    document.documentElement.classList.toggle("dark", newTheme === "dark");
     await refreshProfile();
   };
 
-  return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      <h1 className="text-lg font-semibold">Profile & Preferences</h1>
+  const toggleTheme = async (checked: boolean) => {
+    setDarkMode(checked);
+    const newTheme = checked ? "dark" : "light";
+    document.documentElement.classList.toggle("dark", checked);
+    await updatePref({ theme: newTheme });
+  };
 
-      <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">Avatar</CardTitle></CardHeader>
-        <CardContent className="flex items-center gap-4">
-          <div className="relative">
-            <Avatar className="h-16 w-16">
-              <AvatarImage src={profile?.avatar_url ?? undefined} />
-              <AvatarFallback className="bg-primary text-primary-foreground text-lg">{initials}</AvatarFallback>
-            </Avatar>
-            <label className="absolute -bottom-1 -right-1 h-6 w-6 bg-primary rounded-full flex items-center justify-center cursor-pointer hover:bg-primary/90">
-              <Camera className="h-3 w-3 text-primary-foreground" />
+  const setDensityPref = async (val: "dense" | "comfortable") => {
+    setDensity(val);
+    await updatePref({ density: val });
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-6 py-6">
+      <div className="grid gap-6" style={{ gridTemplateColumns: "minmax(0, 1fr) 280px" }}>
+        {/* Left: form */}
+        <div className="space-y-5 min-w-0">
+          <Fieldset icon={User} title="Personal Details">
+            <Field label="Display Name" value={form.display_name} onChange={v => setForm({ ...form, display_name: v })} placeholder={profile?.full_name} />
+            <Field label="Job Title" value={form.job_title} onChange={v => setForm({ ...form, job_title: v })} />
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Phone" value={form.phone} onChange={v => setForm({ ...form, phone: v })} />
+              <Field label="Mobile" value={form.mobile} onChange={v => setForm({ ...form, mobile: v })} />
+            </div>
+          </Fieldset>
+
+          <Fieldset icon={MapPin} title="Location & Department">
+            <SelectField
+              label="Timezone"
+              value={form.timezone}
+              onChange={v => setForm({ ...form, timezone: v })}
+              options={TIMEZONES.map(t => ({ value: t, label: t }))}
+            />
+          </Fieldset>
+
+          <Fieldset icon={Sliders} title="Preferences">
+            {/* Dark mode */}
+            <div className="flex items-center justify-between" style={{ padding: "10px 0" }}>
+              <div className="flex items-center gap-2.5">
+                {darkMode ? <Moon size={16} style={{ color: "var(--ws)" }} /> : <Sun size={16} style={{ color: "var(--ws)" }} />}
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text)" }}>Dark mode</div>
+                  <div style={{ fontSize: 12, color: "var(--text-3)" }}>Use a dark colour palette across the app.</div>
+                </div>
+              </div>
+              <Switch checked={darkMode} onCheckedChange={toggleTheme} />
+            </div>
+
+            {/* Density */}
+            <div style={{ borderTop: "1px solid hsl(var(--border))", paddingTop: 12 }}>
+              <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text)", marginBottom: 2 }}>Density</div>
+              <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 8 }}>Spacing in tables and lists.</div>
+              <div className="grid grid-cols-2 gap-2">
+                {(["dense", "comfortable"] as const).map(opt => {
+                  const active = density === opt;
+                  return (
+                    <button
+                      key={opt}
+                      onClick={() => setDensityPref(opt)}
+                      style={{
+                        padding: "10px 12px",
+                        textAlign: "left",
+                        borderRadius: 10,
+                        border: active ? "2px solid var(--ws)" : "1px solid hsl(var(--border))",
+                        background: active ? "var(--ws-tint)" : "var(--surface)",
+                        color: "var(--text)",
+                        fontSize: 13,
+                        fontWeight: active ? 600 : 500,
+                        textTransform: "capitalize",
+                      }}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </Fieldset>
+
+          <Fieldset icon={BellIcon} title="Notifications">
+            <p style={{ fontSize: 12, color: "var(--text-3)" }}>Choose which events trigger an in-app notification or email.</p>
+            <Button variant="outline" onClick={() => navigate("/profile/notifications")} style={{ height: 36, borderRadius: 8 }}>
+              Manage notification preferences →
+            </Button>
+          </Fieldset>
+
+          <Fieldset icon={Sliders} title="Change Password">
+            <Field label="New Password" type="password" value={newPassword} onChange={setNewPassword} placeholder="Min 6 characters" />
+            <Button variant="outline" onClick={changePassword} disabled={!newPassword} style={{ height: 36, borderRadius: 8 }}>
+              Update Password
+            </Button>
+          </Fieldset>
+
+          {/* Save button */}
+          <Button
+            onClick={saveProfile}
+            className="w-full hover:opacity-90"
+            style={{
+              backgroundColor: "var(--ws)", color: "var(--ws-text)",
+              height: 44, borderRadius: 10, fontFamily: "Sora, system-ui, sans-serif", fontWeight: 600,
+            }}
+          >
+            <Save className="h-4 w-4 mr-2" /> Save Changes
+          </Button>
+        </div>
+
+        {/* Right: account summary */}
+        <aside>
+          <div style={{
+            background: "var(--surface)",
+            border: "1px solid hsl(var(--border))",
+            borderRadius: 12,
+            padding: 24,
+            position: "sticky",
+            top: 80,
+          }} className="text-center">
+            {/* Avatar */}
+            <div className="relative mx-auto" style={{ width: 72, height: 72 }}>
+              {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt={profile?.full_name || "Avatar"} style={{ width: 72, height: 72, borderRadius: 999, objectFit: "cover" }} />
+              ) : (
+                <div style={{
+                  width: 72, height: 72, borderRadius: 999,
+                  background: "var(--ws-50)", color: "var(--ws)",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontFamily: "Sora, system-ui, sans-serif", fontSize: 28, fontWeight: 600,
+                }}>
+                  {initials}
+                </div>
+              )}
+              <label className="absolute" style={{
+                bottom: -2, right: -2,
+                background: "var(--ws)", color: "var(--ws-text)",
+                width: 24, height: 24, borderRadius: 999,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                cursor: "pointer",
+              }}>
+                <Camera size={12} />
+                <input type="file" accept="image/*" className="hidden" onChange={uploadAvatar} disabled={uploading} />
+              </label>
+            </div>
+
+            {/* Change photo */}
+            <label style={{ fontSize: 12, color: "var(--ws)", fontWeight: 600, marginTop: 10, display: "inline-block", cursor: "pointer" }}>
+              Change photo
               <input type="file" accept="image/*" className="hidden" onChange={uploadAvatar} disabled={uploading} />
             </label>
-          </div>
-          <div>
-            <p className="text-sm font-medium">{profile?.full_name}</p>
-            <p className="text-xs text-muted-foreground">{profile?.email}</p>
-          </div>
-        </CardContent>
-      </Card>
 
-      <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">Personal Details</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          <div><Label className="text-xs">Display Name</Label>
-            <Input value={form.display_name} onChange={e => setForm({ ...form, display_name: e.target.value })} className="h-8 text-xs" placeholder={profile?.full_name} /></div>
-          <div className="grid grid-cols-2 gap-2">
-            <div><Label className="text-xs">Phone</Label><Input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className="h-8 text-xs" /></div>
-            <div><Label className="text-xs">Mobile</Label><Input value={form.mobile} onChange={e => setForm({ ...form, mobile: e.target.value })} className="h-8 text-xs" /></div>
-          </div>
-          <div><Label className="text-xs">Job Title</Label>
-            <Input value={form.job_title} onChange={e => setForm({ ...form, job_title: e.target.value })} className="h-8 text-xs" /></div>
-          <div><Label className="text-xs">Timezone</Label>
-            <Select value={form.timezone} onValueChange={v => setForm({ ...form, timezone: v })}>
-              <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-              <SelectContent>{TIMEZONES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <Button size="sm" onClick={saveProfile}><Save className="h-3 w-3 mr-1" /> Save Changes</Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">Change Password</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          <div><Label className="text-xs">New Password</Label>
-            <Input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} className="h-8 text-xs" placeholder="Min 6 characters" /></div>
-          <Button size="sm" variant="outline" onClick={changePassword} disabled={!newPassword}>Update Password</Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">Appearance</CardTitle></CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              {darkMode ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-              <span className="text-sm">{darkMode ? "Dark Mode" : "Light Mode"}</span>
+            {/* Name */}
+            <div className="font-display" style={{ fontSize: 18, fontWeight: 600, color: "var(--text)", marginTop: 12, letterSpacing: "-0.02em" }}>
+              {profile?.full_name || profile?.display_name || "—"}
             </div>
-            <Switch checked={darkMode} onCheckedChange={toggleTheme} />
-          </div>
-        </CardContent>
-      </Card>
+            <div style={{ fontSize: 12, color: "var(--text-3)", marginTop: 2 }}>{profile?.email}</div>
 
-      <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">Notification Preferences</CardTitle></CardHeader>
-        <CardContent>
-          <Button size="sm" variant="outline" onClick={() => navigate("/profile/notifications")}>Manage Notifications</Button>
-        </CardContent>
-      </Card>
+            {/* Role / workspace badges */}
+            <div className="flex items-center justify-center gap-1.5 flex-wrap" style={{ marginTop: 12 }}>
+              {(profile as any)?.role && (
+                <span style={{
+                  fontSize: 11, fontWeight: 600,
+                  padding: "2px 10px", borderRadius: 999,
+                  background: "var(--ws-tint)", color: "var(--ws)",
+                  textTransform: "capitalize",
+                }}>
+                  {String((profile as any).role).replace(/_/g, " ")}
+                </span>
+              )}
+            </div>
+
+            {/* Member since */}
+            {memberSince && (
+              <div style={{
+                fontSize: 11, color: "var(--text-3)",
+                fontFamily: "ui-monospace, SFMono-Regular, monospace",
+                marginTop: 14,
+              }}>
+                Member since {memberSince.toLocaleDateString("en-AU", { month: "short", year: "numeric" })}
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
