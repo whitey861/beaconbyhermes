@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { SLAProgressBar } from "@/components/SLAProgressBar";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -59,6 +60,7 @@ export default function AgentDashboardPage() {
   const [byCatalogueGroup, setByCatalogueGroup] = useState<{ name: string; value: number }[]>([]);
   const [volumeByDay, setVolumeByDay] = useState<{ date: string; created: number; resolved: number }[]>([]);
   const [breachedRequests, setBreachedRequests] = useState<any[]>([]);
+  const [unassignedRequestsList, setUnassignedRequestsList] = useState<any[]>([]);
   const [myRequests, setMyRequests] = useState<any[]>([]);
   const [onboardingRequests, setOnboardingRequests] = useState<any[]>([]);
   const [upcomingSchedules, setUpcomingSchedules] = useState<any[]>([]);
@@ -214,6 +216,8 @@ export default function AgentDashboardPage() {
       (r.resolution_due_at && new Date(r.resolution_due_at).getTime() - Date.now() < 3600000)
     ).slice(0, 10));
 
+    setUnassignedRequestsList(activeReqs.filter((r: any) => !r.assigned_to_id).slice(0, 10));
+
     setMyRequests(activeReqs.filter((r: any) => r.assigned_to_id === user?.id).slice(0, 10));
 
     setLoading(false);
@@ -267,9 +271,7 @@ export default function AgentDashboardPage() {
     return d > 0 ? `Overdue ${d}d ${h}h` : `Overdue ${h}h`;
   };
   const initials = (n?: string | null) => (n ?? "?").split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
-  const unassignedRows = breachedRequests.length === 0
-    ? [] // fallback below
-    : [];
+  const derivedUnassigned = unassignedRequestsList;
 
   return (
     <div className="space-y-6">
@@ -404,24 +406,9 @@ export default function AgentDashboardPage() {
               </button>
             </div>
             <div>
-              {(() => {
-                const unassignedList = (myRequests as any[])
-                  .concat([])
-                  .filter(() => false); // computed inline below from full state
-                const list = (window as any).__noop || [];
-                return null;
-              })()}
-              {(() => {
-                const list = ((): any[] => {
-                  // derive unassigned from breachedRequests + general; use a fresh slice from state
-                  return [];
-                })();
-                return null;
-              })()}
-              {unassignedList.length === 0 && stats.unassigned === 0 && (
+              {derivedUnassigned.length === 0 && (
                 <p className="text-sm text-muted-foreground py-6 text-center">Nothing waiting for an owner.</p>
               )}
-              {/* Render derived unassigned rows */}
               {derivedUnassigned.slice(0, 6).map((r: any) => {
                 const priColour =
                   r.priority === "critical" ? "var(--pri-critical)" :
