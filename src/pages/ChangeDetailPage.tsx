@@ -183,31 +183,41 @@ export default function ChangeDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4">
         {/* LEFT */}
         <div className="space-y-4">
-          {SECTIONS.map(sec => (
-            <Card key={sec.key}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm flex items-center justify-between">
-                  {sec.label}
-                  {editing !== sec.key && (
-                    <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => { setEditing(sec.key); setEditValue(change[sec.key] ?? ""); }}>Edit</Button>
+          {SECTIONS.map(sec => {
+            const isOpen = expanded[sec.key] ?? false;
+            return (
+              <section key={sec.key} style={{ background: "var(--surface)", border: "1px solid hsl(var(--border))", borderRadius: 12 }}>
+                <header
+                  className="flex items-center gap-2 cursor-pointer"
+                  style={{ padding: "12px 16px", borderBottom: isOpen ? "1px solid hsl(var(--border))" : "none" }}
+                  onClick={() => setExpanded(prev => ({ ...prev, [sec.key]: !isOpen }))}
+                >
+                  {isOpen ? <ChevronDown size={14} style={{ color: "var(--ws)" }} /> : <ChevronRight size={14} style={{ color: "var(--ws)" }} />}
+                  <h2 style={{ flex: 1, fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text)" }}>{sec.label}</h2>
+                  {isOpen && editing !== sec.key && (
+                    <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={(e) => { e.stopPropagation(); setEditing(sec.key); setEditValue(change[sec.key] ?? ""); }}>Edit</Button>
                   )}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {editing === sec.key ? (
-                  <div className="space-y-2">
-                    <Textarea value={editValue} onChange={e => setEditValue(e.target.value)} className="text-sm min-h-[100px]" />
-                    <div className="flex gap-2">
-                      <Button size="sm" onClick={() => handleFieldSave(sec.key)}>Save</Button>
-                      <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
-                    </div>
+                </header>
+                {isOpen && (
+                  <div style={{ padding: 16 }}>
+                    {editing === sec.key ? (
+                      <div className="space-y-2">
+                        <Textarea value={editValue} onChange={e => setEditValue(e.target.value)} className="text-sm min-h-[100px]" />
+                        <div className="flex gap-2">
+                          <Button size="sm" onClick={() => handleFieldSave(sec.key)}>Save</Button>
+                          <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="whitespace-pre-wrap" style={{ fontSize: 14, color: "var(--text-2)", lineHeight: 1.6 }}>
+                        {change[sec.key] || <span style={{ color: "var(--text-4)", fontStyle: "italic" }}>Not provided</span>}
+                      </p>
+                    )}
                   </div>
-                ) : (
-                  <p className="text-sm whitespace-pre-wrap">{change[sec.key] || <span className="text-muted-foreground italic">Not provided</span>}</p>
                 )}
-              </CardContent>
-            </Card>
-          ))}
+              </section>
+            );
+          })}
 
           {/* Internal Notes */}
           <AgentNotesSection
