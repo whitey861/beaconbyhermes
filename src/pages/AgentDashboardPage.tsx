@@ -18,7 +18,6 @@ import {
   Flame, RefreshCw, Plus, ArrowRight, Hourglass,
 } from "lucide-react";
 import { PriorityDot } from "@/components/atoms/PriorityDot";
-import { useNavigate as _useNav } from "react-router-dom";
 
 // Payroll pay period helper
 function getPayPeriod(): { start: string; end: string } {
