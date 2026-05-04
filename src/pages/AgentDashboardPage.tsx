@@ -57,7 +57,7 @@ export default function AgentDashboardPage() {
   const [byStatus, setByStatus] = useState<{ name: string; value: number; color: string }[]>([]);
   const [byPriority, setByPriority] = useState<{ name: string; value: number; color: string }[]>([]);
   const [byCatalogueGroup, setByCatalogueGroup] = useState<{ name: string; value: number }[]>([]);
-  const [volumeByDay, setVolumeByDay] = useState<{ date: string; count: number }[]>([]);
+  const [volumeByDay, setVolumeByDay] = useState<{ date: string; created: number; resolved: number }[]>([]);
   const [breachedRequests, setBreachedRequests] = useState<any[]>([]);
   const [myRequests, setMyRequests] = useState<any[]>([]);
   const [onboardingRequests, setOnboardingRequests] = useState<any[]>([]);
@@ -188,19 +188,25 @@ export default function AgentDashboardPage() {
         .map(([name, value]) => ({ name, value }))
     );
 
-    // Volume by day (last 14 days)
-    const days: Record<string, number> = {};
+    // Volume by day (last 14 days) — created vs resolved
+    const created: Record<string, number> = {};
+    const resolvedDay: Record<string, number> = {};
     for (let i = 13; i >= 0; i--) {
-      const d = new Date(Date.now() - i * 86400000);
-      days[d.toISOString().slice(0, 10)] = 0;
+      const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+      created[d] = 0; resolvedDay[d] = 0;
     }
     requests.forEach((r: any) => {
-      const day = r.created_at.slice(0, 10);
-      if (days[day] !== undefined) days[day]++;
+      const cd = r.created_at.slice(0, 10);
+      if (created[cd] !== undefined) created[cd]++;
+      if (r.resolved_at) {
+        const rd = r.resolved_at.slice(0, 10);
+        if (resolvedDay[rd] !== undefined) resolvedDay[rd]++;
+      }
     });
-    setVolumeByDay(Object.entries(days).map(([date, count]) => ({
+    setVolumeByDay(Object.keys(created).map(date => ({
       date: new Date(date).toLocaleDateString("en-AU", { day: "numeric", month: "short" }),
-      count,
+      created: created[date],
+      resolved: resolvedDay[date],
     })));
 
     setBreachedRequests(activeReqs.filter((r: any) =>
