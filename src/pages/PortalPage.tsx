@@ -13,6 +13,7 @@ import {
 import { ICON_MAP } from "@/lib/iconMap";
 import { WORKSPACE_THEMES, PLATFORM_THEME } from "@/lib/workspaceThemes";
 import { formatDistanceToNow } from "date-fns";
+import { StatusPill, toneFromStatusName } from "@/components/atoms/StatusPill";
 
 const WS_ICONS: Record<string, typeof Monitor> = {
   monitor: Monitor, users: Users, scale: Scale, landmark: Landmark, wallet: Wallet,
@@ -251,9 +252,23 @@ export default function PortalPage() {
   return (
     <div className="max-w-[1100px] mx-auto px-4 md:px-6 lg:px-10">
       {/* Greeting */}
-      <div className="pt-6 md:pt-10 mb-8">
-        <h1 className="text-2xl md:text-[32px] font-bold leading-tight">{greeting}, {firstName}</h1>
-        <p className="text-sm md:text-base text-muted-foreground mt-1.5">What do you need help with today?</p>
+      <div className="pt-6 md:pt-10 mb-5">
+        <h1 className="font-display text-3xl md:text-[42px] font-semibold leading-[1.05] tracking-[-0.02em]">
+          {greeting},{" "}
+          <span
+            className="bg-clip-text text-transparent"
+            style={{
+              backgroundImage: "linear-gradient(90deg, var(--ws) 0%, #2563EB 100%)",
+              WebkitBackgroundClip: "text",
+            }}
+          >
+            {firstName}
+          </span>
+        </h1>
+        <p className="text-[13px] text-muted-foreground mt-2">
+          {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+          {" · What do you need help with today?"}
+        </p>
       </div>
 
       {/* Announcements */}
@@ -279,18 +294,23 @@ export default function PortalPage() {
       )}
 
       {/* Search */}
-      <div className="relative mb-10">
-        <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/60 mb-2">What are you looking for?</p>
-        <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-        <Input
-          placeholder="Search services, articles and guides..."
-          value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
-          className="h-[52px] md:h-[52px] pl-11 text-base bg-card border rounded-xl shadow-sm focus:ring-0 focus:shadow-[0_0_0_3px_rgba(0,166,81,0.15)]"
-        />
+      <div className="relative mb-6 max-w-[720px]">
+        <div
+          className="relative rounded-[14px] bg-card border p-[6px] pl-1.5"
+          style={{ boxShadow: "0 6px 24px rgba(15,30,55,.06), 0 1px 2px rgba(15,30,55,.04)" }}
+        >
+          <div className="relative flex items-center">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-[22px] w-[22px]" style={{ color: "var(--ws)" }} />
+            <Input
+              placeholder="Search services, articles and guides…"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="h-[56px] pl-14 pr-20 text-[17px] font-display font-medium bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground/70"
+            />
+            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] border rounded px-1.5 py-0.5 bg-background font-mono">⌘K</kbd>
+          </div>
         {searchQuery && searchResults.length > 0 && (
-          <div className="absolute z-50 top-full mt-1 w-full bg-card border rounded-lg shadow-lg max-h-80 overflow-auto">
+          <div className="absolute z-50 top-full mt-2 left-0 right-0 bg-card border rounded-lg shadow-lg max-h-80 overflow-auto">
             {searchResults.map(r => (
               <button
                 key={`${r.type}-${r.id}`}
@@ -321,40 +341,59 @@ export default function PortalPage() {
           </div>
         )}
         {searchQuery && !isSearching && searchResults.length === 0 && (
-          <div className="absolute z-50 top-full mt-1 w-full bg-card border rounded-lg shadow-lg p-6 text-center">
+          <div className="absolute z-50 top-full mt-2 left-0 right-0 bg-card border rounded-lg shadow-lg p-6 text-center">
             <p className="text-sm text-muted-foreground">No results found for "{searchQuery}"</p>
           </div>
         )}
       </div>
       </div>
 
-      {/* Department Tiles */}
+      {/* Suggestion chips */}
+      <div className="flex flex-wrap gap-2 mb-10">
+        {["Reset my password", "New starter laptop", "Submit leave request", "Report an incident"].map((s) => (
+          <button
+            key={s}
+            onClick={() => setSearchQuery(s)}
+            className="text-[12.5px] font-medium px-2.5 py-[3px] rounded-full bg-card border hover:bg-muted/40 transition-colors"
+            style={{ color: "var(--text-2)" }}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+
+      {/* Service tiles — full workspace-color fills */}
       <div className="mb-10">
-        <h2 className="text-[13px] font-semibold tracking-[0.06em] uppercase text-muted-foreground mb-4">Services</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        <h2 className="font-sans text-[11px] font-bold tracking-[0.12em] uppercase text-muted-foreground mb-3">Services</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
           {workspaces.filter(ws => !allowedWsIds || allowedWsIds.includes(ws.id)).map(ws => {
             const Icon = WS_ICONS[ws.icon ?? ""] ?? Monitor;
             const wsTheme = WORKSPACE_THEMES[ws.slug] || PLATFORM_THEME;
             return (
-              <Card
+              <button
                 key={ws.id}
-                className="cursor-pointer transition-all duration-200 border group overflow-hidden hover:-translate-y-[3px] hover:shadow-[0_8px_24px_rgba(0,0,0,0.10)] active:-translate-y-px active:shadow-md min-h-[120px] md:min-h-[180px]"
-                style={{ borderLeftColor: wsTheme.primary, borderLeftWidth: 4 }}
                 onClick={() => navigate(`/portal/${ws.slug}`)}
+                data-ws={ws.slug}
+                className="relative overflow-hidden rounded-[14px] text-left text-white p-[18px] min-h-[130px] transition-all hover:-translate-y-[2px] hover:shadow-[0_10px_24px_rgba(0,0,0,0.12)] active:translate-y-0"
+                style={{ background: `linear-gradient(135deg, ${wsTheme.primary} 0%, ${wsTheme.dark} 100%)` }}
               >
-                <CardContent className="p-4 pt-6 md:p-5 md:pt-8 md:pb-7 flex items-center gap-4 md:flex-col md:text-center">
+                {/* decorative circle */}
+                <span
+                  className="absolute -top-12 -right-12 h-[140px] w-[140px] rounded-full"
+                  style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
+                  aria-hidden
+                />
+                <div className="relative flex flex-col h-full">
                   <div
-                    className="h-10 w-10 md:h-[52px] md:w-[52px] rounded-[14px] flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 md:mx-auto md:mb-1"
-                    style={{ backgroundColor: wsTheme.light }}
+                    className="h-9 w-9 rounded-[10px] flex items-center justify-center mb-3"
+                    style={{ backgroundColor: "rgba(255,255,255,0.18)" }}
                   >
-                    <Icon className="h-5 w-5 md:h-[26px] md:w-[26px]" style={{ color: wsTheme.primary }} />
+                    <Icon className="h-[18px] w-[18px] text-white" />
                   </div>
-                  <div className="min-w-0 md:w-full">
-                    <p className="text-base font-bold truncate">{ws.short_name}</p>
-                    <p className="text-[13px] text-muted-foreground line-clamp-1 md:line-clamp-2 mt-1">{ws.name}</p>
-                  </div>
-                </CardContent>
-              </Card>
+                  <p className="font-display text-[18px] font-semibold leading-tight">{ws.short_name}</p>
+                  <p className="text-[12px] mt-0.5 text-white/80 line-clamp-2">{ws.name}</p>
+                </div>
+              </button>
             );
           })}
         </div>
@@ -398,23 +437,30 @@ export default function PortalPage() {
 
         return (
           <div className="mb-10">
-            <h2 className="text-[13px] font-semibold tracking-[0.06em] uppercase text-muted-foreground mb-4">Quick Actions</h2>
-            <div className="flex gap-2 overflow-x-auto pb-2 md:grid md:grid-cols-3 lg:grid-cols-6 md:overflow-visible md:pb-0">
+            <h2 className="font-sans text-[11px] font-bold tracking-[0.12em] uppercase text-muted-foreground mb-3">Quick Actions</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
               {filtered.map(action => {
                 const wsTheme = action.workspace?.slug ? (WORKSPACE_THEMES[action.workspace.slug] ?? PLATFORM_THEME) : PLATFORM_THEME;
                 const ActionIcon = ICON_MAP[action.icon] ?? Zap;
                 return (
                   <button
                     key={action.id}
-                    className="relative flex items-center gap-2 px-3 py-2 md:flex-col md:p-3 rounded-lg border bg-card hover:bg-muted/50 hover:shadow-sm transition-all text-center whitespace-nowrap flex-shrink-0 md:flex-shrink md:whitespace-normal min-h-[40px]"
-                    style={{ borderLeftColor: wsTheme.primary, borderLeftWidth: 3 }}
+                    className="group relative flex items-center gap-3 rounded-[12px] border bg-card hover:shadow-sm transition-all text-left px-4 py-3.5"
                     onClick={() => handleClick(action)}
                   >
-                    <ActionIcon className="h-4 w-4 md:h-5 md:w-5" style={{ color: wsTheme.primary }} />
-                    <div className="text-left md:text-center">
-                      <span className="text-xs font-medium leading-tight">{action.label}</span>
-                      {action.description && <p className="text-2xs text-muted-foreground leading-tight hidden md:block mt-0.5">{action.description}</p>}
+                    <div
+                      className="h-[38px] w-[38px] rounded-[10px] flex items-center justify-center flex-shrink-0"
+                      style={{ backgroundColor: `${wsTheme.primary}14` }}
+                    >
+                      <ActionIcon className="h-[18px] w-[18px]" style={{ color: wsTheme.primary }} />
                     </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[14px] font-semibold leading-tight truncate">{action.label}</p>
+                      {action.description && (
+                        <p className="text-[12px] leading-tight mt-0.5 truncate" style={{ color: "var(--text-3)" }}>{action.description}</p>
+                      )}
+                    </div>
+                    <span className="text-muted-foreground/60 group-hover:translate-x-0.5 transition-transform">→</span>
                     {action.badge_text && (
                       <span className="absolute -top-1.5 -right-1.5 text-2xs px-1.5 py-0.5 rounded-full text-white font-medium" style={{ backgroundColor: action.badge_colour ?? "#6B7280" }}>
                         {action.badge_text}
@@ -432,20 +478,22 @@ export default function PortalPage() {
       {recentRequests.length > 0 && (
         <div className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[13px] font-semibold tracking-[0.06em] uppercase text-muted-foreground">My Recent Requests</h2>
+            <h2 className="font-sans text-[11px] font-bold tracking-[0.12em] uppercase text-muted-foreground">My Recent Requests</h2>
             <button
               onClick={() => navigate("/my-requests")}
-              className="text-xs text-primary hover:underline font-medium"
+              className="text-xs hover:underline font-semibold"
+              style={{ color: "var(--ws)" }}
             >
               View all →
             </button>
           </div>
-          <Card>
+          <Card className="rounded-[12px]">
             <CardContent className="p-0">
               <div className="divide-y">
                 {recentRequests.map(req => {
                   const ws = wsMap[req.workspace_id];
                   const status = req.workflow_statuses as any;
+                  const wsTheme = ws ? (WORKSPACE_THEMES[ws.slug] ?? PLATFORM_THEME) : PLATFORM_THEME;
                   return (
                     <button
                       key={req.id}
@@ -453,37 +501,32 @@ export default function PortalPage() {
                       onClick={() => navigate(`/portal/requests/${req.id}`)}
                     >
                       <div className="flex items-center gap-2">
-                        <Badge
-                          variant="secondary"
-                          className="text-2xs font-mono flex-shrink-0"
-                          style={{ color: ws?.colour, backgroundColor: `${ws?.colour}12` }}
-                        >
+                        <span className="font-mono text-[11px] font-semibold w-[78px] tnum" style={{ color: "var(--text-3)" }}>
                           {req.request_number}
-                        </Badge>
+                        </span>
                         {status && (
-                          <Badge
-                            variant="outline"
-                            className="text-2xs flex-shrink-0 whitespace-nowrap md:hidden"
-                            style={{ color: status.colour, borderColor: `${status.colour}40` }}
-                          >
-                            {status.name}
-                          </Badge>
+                          <span className="md:hidden">
+                            <StatusPill label={status.name} tone={toneFromStatusName(status.name)} />
+                          </span>
                         )}
                       </div>
-                      <span className="text-sm flex-1 truncate line-clamp-2 md:line-clamp-1">{req.title}</span>
+                      <span className="text-[13.5px] font-medium flex-1 truncate line-clamp-2 md:line-clamp-1">{req.title}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-2xs text-muted-foreground">{ws?.short_name}</span>
-                        <span className="text-2xs text-muted-foreground">
+                        {ws && (
+                          <span
+                            className="text-[10.5px] font-semibold rounded-full px-2 py-0.5"
+                            style={{ color: wsTheme.primary, backgroundColor: wsTheme.light }}
+                          >
+                            {ws.short_name}
+                          </span>
+                        )}
+                        <span className="text-[12px] tnum w-[110px] text-right" style={{ color: "var(--text-3)" }}>
                           {req.updated_at && formatDistanceToNow(new Date(req.updated_at), { addSuffix: true })}
                         </span>
                         {status && (
-                          <Badge
-                            variant="outline"
-                            className="text-2xs flex-shrink-0 whitespace-nowrap hidden md:inline-flex"
-                            style={{ color: status.colour, borderColor: `${status.colour}40` }}
-                          >
-                            {status.name}
-                          </Badge>
+                          <span className="hidden md:inline-flex">
+                            <StatusPill label={status.name} tone={toneFromStatusName(status.name)} />
+                          </span>
                         )}
                       </div>
                     </button>

@@ -78,29 +78,43 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r-0" data-ws-sidebar>
-      <SidebarHeader className="p-3" style={{ backgroundColor: theme.dark }}>
+      <SidebarHeader className="p-3" style={{ backgroundColor: theme.primary }}>
         {!collapsed && (
-          <div className="flex items-center gap-2 px-1 mb-2">
+          <div className="flex items-center gap-2 px-1 mb-3">
             <BeaconIcon size={28} arcColor="white" dotColor={theme.accent} />
-            <span className="text-lg font-bold tracking-[0.04em] text-sidebar-foreground">Beacon</span>
+            <span className="font-display text-[17px] font-semibold tracking-[-0.01em] text-white">Beacon</span>
           </div>
         )}
 
         {isAgent && agentWorkspaces.length > 0 && (
           <DropdownMenu>
-            <DropdownMenuTrigger className="w-full rounded-md px-2 py-1.5 text-left text-sm font-medium text-sidebar-foreground hover:bg-white/10 transition-colors flex items-center gap-2">
+            <DropdownMenuTrigger
+              className="w-full rounded-[10px] px-2.5 text-left text-sm text-white hover:bg-white/15 transition-colors flex items-center gap-2.5"
+              style={{
+                minHeight: collapsed ? 40 : 56,
+                backgroundColor: "rgba(255,255,255,0.10)",
+                border: "1px solid rgba(255,255,255,0.18)",
+              }}
+            >
               {currentWs && (
                 <>
                   <div
-                    className="h-3 w-3 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: theme.primary }}
-                  />
+                    className="h-7 w-7 rounded-md flex items-center justify-center flex-shrink-0 text-[10.5px] font-bold tracking-wider text-white"
+                    style={{ backgroundColor: theme.dark }}
+                  >
+                    {(currentWs.workspace_short_name ?? "•").slice(0, 2).toUpperCase()}
+                  </div>
                   {!collapsed && (
                     <>
-                      <span className="flex-1 truncate ws-transition text-sidebar-foreground">
-                        {currentWs.workspace_short_name}
-                      </span>
-                      <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-semibold leading-tight truncate text-white">
+                          {currentWs.workspace_short_name}
+                        </p>
+                        <p className="text-[10.5px] leading-tight text-white/65 truncate">
+                          {currentWs.workspace_name}
+                        </p>
+                      </div>
+                      <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                     </>
                   )}
                 </>
@@ -138,7 +152,7 @@ export function AppSidebar() {
         )}
       </SidebarHeader>
 
-      <SidebarContent style={{ backgroundColor: theme.dark }}>
+      <SidebarContent style={{ backgroundColor: theme.primary }}>
         {/* Staff nav - always visible */}
         <SidebarGroup>
           <SidebarGroupLabel className="text-sidebar-foreground/50 text-2xs uppercase tracking-wider">
@@ -153,7 +167,7 @@ export function AppSidebar() {
                       to={item.url}
                       className={`${navItemClass} hover:bg-white/10`}
                       activeClassName={navActiveClass}
-                      activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                      activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                     >
                       <item.icon className="h-4 w-4" />
                       {!collapsed && <span>{item.title}</span>}
@@ -182,7 +196,7 @@ export function AppSidebar() {
                           to={item.url}
                           className={`${navItemClass} hover:bg-white/10`}
                           activeClassName={navActiveClass}
-                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                          activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                         >
                           <item.icon className="h-4 w-4" />
                           {!collapsed && <span>{item.title}</span>}
@@ -197,7 +211,7 @@ export function AppSidebar() {
                           to={item.url}
                           className={`${navItemClass} hover:bg-white/10`}
                           activeClassName={navActiveClass}
-                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                          activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                         >
                           <item.icon className="h-4 w-4" />
                           {!collapsed && <span>{item.title}</span>}
@@ -212,7 +226,7 @@ export function AppSidebar() {
                           to="/agent/matters"
                           className={`${navItemClass} hover:bg-white/10`}
                           activeClassName={navActiveClass}
-                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                          activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                         >
                           <Briefcase className="h-4 w-4" />
                           {!collapsed && <span>Matters</span>}
@@ -227,7 +241,7 @@ export function AppSidebar() {
                           to={item.url}
                           className={`${navItemClass} hover:bg-white/10`}
                           activeClassName={navActiveClass}
-                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                          activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                         >
                           <item.icon className="h-4 w-4" />
                           {!collapsed && <span>{item.title}</span>}
@@ -242,7 +256,7 @@ export function AppSidebar() {
                           to={item.url}
                           className={`${navItemClass} hover:bg-white/10`}
                           activeClassName={navActiveClass}
-                          activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                          activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                         >
                           <item.icon className="h-4 w-4" />
                           {!collapsed && <span>{item.title}</span>}
@@ -271,7 +285,7 @@ export function AppSidebar() {
                         to="/director-reports"
                         className={`${navItemClass} hover:bg-white/10`}
                         activeClassName={navActiveClass}
-                        activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                        activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                       >
                         <TrendingUp className="h-4 w-4" style={{ color: "#D97706" }} />
                         {!collapsed && <span style={{ color: "#D97706" }}>Director Reports</span>}
@@ -299,7 +313,7 @@ export function AppSidebar() {
                         to="/platform-admin"
                         className={`${navItemClass} hover:bg-white/10`}
                         activeClassName={navActiveClass}
-                        activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                        activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                       >
                         <Settings className="h-4 w-4" />
                         {!collapsed && <span>Platform Admin</span>}
@@ -312,7 +326,7 @@ export function AppSidebar() {
                         to="/admin/import"
                         className={`${navItemClass} hover:bg-white/10`}
                         activeClassName={navActiveClass}
-                        activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                        activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                       >
                         <Upload className="h-4 w-4" />
                         {!collapsed && <span>Import</span>}
@@ -334,7 +348,7 @@ export function AppSidebar() {
                     to="/help"
                     className={`${navItemClass} hover:bg-white/10`}
                     activeClassName={navActiveClass}
-                    activeStyle={{ backgroundColor: `rgba(var(--ws-accent-rgb), 0.2)`, borderLeft: `3px solid var(--ws-accent)` }}
+                    activeStyle={{ backgroundColor: 'rgba(255,255,255,0.15)', borderLeft: '3px solid #ffffff', fontWeight: 600 }}
                   >
                     <LifeBuoy className="h-4 w-4" />
                     {!collapsed && <span>Help</span>}
@@ -346,7 +360,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-3" style={{ backgroundColor: theme.dark }}>
+      <SidebarFooter className="p-3 border-t border-white/12" style={{ backgroundColor: theme.primary }}>
         <DropdownMenu>
           <DropdownMenuTrigger className="w-full flex items-center gap-2 rounded-md p-1.5 text-sidebar-foreground hover:bg-white/10 transition-colors">
             <Avatar className="h-7 w-7">
