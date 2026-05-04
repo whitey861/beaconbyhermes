@@ -13,7 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { ArrowLeft, CheckCircle2, XCircle, Calendar } from "lucide-react";
+import { ArrowLeft, CheckCircle2, XCircle, Calendar, ChevronDown, ChevronRight } from "lucide-react";
+import { StatusPill, toneFromStatusName } from "@/components/atoms/StatusPill";
 import { AgentNotesSection } from "@/components/AgentNotesSection";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarWidget } from "@/components/ui/calendar";
@@ -59,6 +60,7 @@ export default function ChangeDetailPage() {
   const [showApprovalDialog, setShowApprovalDialog] = useState<{ action: string; id: string } | null>(null);
   const [approvalComment, setApprovalComment] = useState("");
   const [changeNotes, setChangeNotes] = useState<any[]>([]);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({ description: true });
 
   useEffect(() => { if (id) loadData(); }, [id]);
 
@@ -157,13 +159,25 @@ export default function ChangeDetailPage() {
   const nextStatuses = STATUS_FLOW[change.status] ?? [];
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3">
+    <div className="max-w-6xl mx-auto px-6 py-6 space-y-4">
+      <div className="flex items-center gap-3 flex-wrap">
         <Button variant="ghost" size="icon" onClick={() => navigate("/agent/changes")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <Badge variant="secondary" className="text-xs font-mono">{change.change_number}</Badge>
-        <h1 className="text-lg font-semibold flex-1 truncate">{change.title}</h1>
+        <span style={{
+          fontFamily: "ui-monospace, SFMono-Regular, monospace",
+          fontSize: 14, fontWeight: 600,
+          color: "var(--ws)", background: "var(--ws-50)",
+          padding: "4px 12px", borderRadius: 8,
+        }}>{change.change_number}</span>
+        <h1 className="font-display flex-1 min-w-0 truncate" style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--text)" }}>
+          {change.title}
+        </h1>
+        <StatusPill label={(change.status || "").replace(/_/g, " ")} tone={toneFromStatusName(change.status)} />
+        <span style={{
+          fontSize: 11, fontWeight: 600, color: "var(--text-2)",
+          background: "var(--surface-3)", padding: "2px 8px", borderRadius: 5, textTransform: "capitalize",
+        }}>{change.type}</span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4">
