@@ -301,35 +301,59 @@ export default function LegalMatterDetailPage() {
   const statusInfo = STATUS_LABELS[matter.status] || STATUS_LABELS.intake;
 
   return (
-    <div className="space-y-6">
+    <div data-ws="legal" className="max-w-6xl mx-auto px-6 py-6 space-y-6">
       {/* Header */}
-      <div className="flex items-start gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/agent/matters")}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xl font-bold font-mono" style={{ color: "#1E3A8A" }}>{matter.matter_number}</span>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => { navigator.clipboard.writeText(matter.matter_number); toast.success("Copied"); }}>
-              <Copy className="h-3 w-3" />
-            </Button>
-          </div>
-          <h1 className="text-lg font-semibold mt-1">{matter.title}</h1>
-          <div className="flex items-center gap-2 mt-2 flex-wrap">
-            <Badge style={{ backgroundColor: statusInfo.color + "20", color: statusInfo.color }}>{statusInfo.label}</Badge>
-            <Badge variant="outline">{TYPE_LABELS[matter.matter_type] || matter.matter_type}</Badge>
-            <Badge variant="outline" className="capitalize">{matter.priority}</Badge>
-            {matter.is_confidential && <Badge variant="secondary"><Shield className="h-3 w-3 mr-1" />Confidential</Badge>}
-            {matter.is_privileged && <Badge className="bg-amber-100 text-amber-800"><Scale className="h-3 w-3 mr-1" />Privileged</Badge>}
-          </div>
+      <div className="space-y-3">
+        <div className="flex items-center gap-3 flex-wrap">
+          <Button variant="ghost" size="icon" onClick={() => navigate("/agent/matters")}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <span style={{
+            fontFamily: "ui-monospace, SFMono-Regular, monospace",
+            fontSize: 14, fontWeight: 600,
+            color: LEGAL, background: LEGAL_50,
+            padding: "4px 12px", borderRadius: 8,
+          }}>{matter.matter_number}</span>
+          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => { navigator.clipboard.writeText(matter.matter_number); toast.success("Copied"); }}>
+            <Copy className="h-3 w-3" />
+          </Button>
+          <h1 className="font-display flex-1 min-w-0 truncate" style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--text)" }}>
+            {matter.title}
+          </h1>
         </div>
-        <div className="flex gap-2 flex-shrink-0">
-          {!["closed", "exported"].includes(matter.status) && (
-            <>
-              <Button variant="outline" size="sm" onClick={() => setShowStatusChange(true)}>Change Status</Button>
-              <Button variant="outline" size="sm" onClick={() => setShowCloseDialog(true)}>Close Matter</Button>
-            </>
-          )}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            <StatusPill label={statusInfo.label} tone={toneFromStatusName(matter.status)} />
+            <span style={{ fontSize: 11, color: "var(--text-2)", background: "var(--surface-3)", padding: "2px 8px", borderRadius: 5 }}>
+              {TYPE_LABELS[matter.matter_type] || matter.matter_type}
+            </span>
+            <span style={{ fontSize: 11, color: "var(--text-2)", background: "var(--surface-3)", padding: "2px 8px", borderRadius: 5, textTransform: "capitalize" }}>
+              {matter.priority}
+            </span>
+            {matter.is_confidential && (
+              <span style={{ fontSize: 11, color: "var(--text-2)", background: "var(--surface-3)", padding: "2px 8px", borderRadius: 999 }} className="inline-flex items-center gap-1">
+                <Shield size={11} /> Confidential
+              </span>
+            )}
+            {matter.is_privileged && (
+              <span style={{ fontSize: 11, fontWeight: 600, color: "#92400E", background: "#FEF3C7", padding: "2px 8px", borderRadius: 999 }} className="inline-flex items-center gap-1">
+                ⚖ Privileged
+              </span>
+            )}
+          </div>
+          <div className="flex gap-2 flex-shrink-0">
+            {!["closed", "exported"].includes(matter.status) && (
+              <>
+                <Button variant="outline" size="sm" onClick={() => setShowStatusChange(true)}>Change Status</Button>
+                <Button variant="outline" size="sm" onClick={() => setShowCloseDialog(true)}>Close Matter</Button>
+              </>
+            )}
+            {(matter.status === "closed" || matter.status === "exported") && (
+              <Button size="sm" style={{ backgroundColor: LEGAL, color: "#fff" }} className="hover:opacity-90">
+                <Download className="h-3.5 w-3.5 mr-1" /> Export to TRIM
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
