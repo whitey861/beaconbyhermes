@@ -14,6 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { ArrowLeft, Plus, X, Search } from "lucide-react";
 import { AgentNotesSection } from "@/components/AgentNotesSection";
+import { StatusPill, toneFromStatusName } from "@/components/atoms/StatusPill";
 
 const STATUS_FLOW: Record<string, string[]> = {
   open: ["investigating"],
@@ -128,11 +129,25 @@ export default function ProblemDetailPage() {
   const nextStatuses = STATUS_FLOW[problem.status] ?? [];
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3">
+    <div className="max-w-6xl mx-auto px-6 py-6 space-y-4">
+      <div className="flex items-center gap-3 flex-wrap">
         <Button variant="ghost" size="icon" onClick={() => navigate("/agent/problems")}><ArrowLeft className="h-4 w-4" /></Button>
-        <Badge variant="secondary" className="text-xs font-mono">{problem.problem_number}</Badge>
-        <h1 className="text-lg font-semibold flex-1 truncate">{problem.title}</h1>
+        <span style={{
+          fontFamily: "ui-monospace, SFMono-Regular, monospace",
+          fontSize: 14, fontWeight: 600,
+          color: "var(--ws)", background: "var(--ws-50)",
+          padding: "4px 12px", borderRadius: 8,
+        }}>{problem.problem_number}</span>
+        <h1 className="font-display flex-1 min-w-0 truncate" style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--text)" }}>
+          {problem.title}
+        </h1>
+        <StatusPill label={(problem.status || "").replace(/_/g, " ")} tone={toneFromStatusName(problem.status)} />
+        {problem.is_known_error && (
+          <span style={{
+            fontSize: 11, fontWeight: 600, color: "var(--warn)",
+            background: "var(--warn-bg)", padding: "2px 10px", borderRadius: 999,
+          }}>Known Error</span>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4">
