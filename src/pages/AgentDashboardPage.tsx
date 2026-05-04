@@ -220,13 +220,26 @@ export default function AgentDashboardPage() {
   };
 
   const kpiCards = [
-    { label: "Open", value: stats.open, icon: Inbox, color: "text-primary" },
-    { label: "Created Today", value: stats.createdToday, icon: TrendingUp, color: "text-primary" },
-    { label: "Resolved Today", value: stats.resolvedToday, icon: CheckCircle2, color: "text-accent" },
-    { label: "Unassigned", value: stats.unassigned, icon: Users, color: "text-warning" },
-    { label: "SLA Breached", value: stats.breached, icon: AlertTriangle, color: "text-destructive" },
-    { label: "Avg Resolution", value: `${stats.avgResolution}h`, icon: Clock, color: "text-muted-foreground" },
+    { key: "open", label: "Open", value: stats.open, icon: Inbox,
+      iconBg: "var(--ws-50)", iconFg: "var(--ws)",
+      trend: `+${stats.createdToday} today`, trendTone: "muted" as const },
+    { key: "unassigned", label: "Unassigned", value: stats.unassigned, icon: Users,
+      iconBg: "var(--warn-bg)", iconFg: "var(--warn)",
+      trend: stats.unassigned > 0 ? "Needs triage" : "All assigned",
+      trendTone: stats.unassigned > 0 ? ("warn" as const) : ("muted" as const) },
+    { key: "breached", label: "SLA Breached", value: stats.breached, icon: AlertTriangle,
+      iconBg: "var(--danger-bg)", iconFg: "var(--danger)",
+      trend: stats.breached > 0 ? `${stats.breached} overdue` : "On track",
+      trendTone: stats.breached > 0 ? ("danger" as const) : ("ok" as const) },
+    { key: "avg", label: "Avg Resolution", value: `${stats.avgResolution}h`, icon: Clock,
+      iconBg: "var(--ok-bg)", iconFg: "var(--ok)",
+      trend: `${stats.resolvedToday} resolved today`, trendTone: "muted" as const },
   ];
+
+  const trendColour = (t: "muted" | "warn" | "danger" | "ok") =>
+    t === "danger" ? "var(--danger)" :
+    t === "warn"   ? "var(--warn)" :
+    t === "ok"     ? "var(--ok)"   : "var(--text-3)";
 
   if (loading) {
     return (
