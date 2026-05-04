@@ -212,7 +212,7 @@ export default function IncidentQueuePage() {
             <p className="text-sm text-muted-foreground">No incidents found.</p>
           </CardContent></Card>
         ) : paged.map(r => (
-          <Card key={r.id} className="active:bg-muted/50 transition-colors" onClick={() => navigate(`/agent/requests/${r.id}`)}>
+          <Card key={r.id} className="active:bg-muted/50 transition-colors" onClick={() => navigate(`/agent/incidents/${r.id}`)}>
             <CardContent className="p-3 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-mono text-muted-foreground">{r.request_number}</span>
