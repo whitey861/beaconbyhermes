@@ -760,21 +760,32 @@ export default function LegalMatterDetailPage() {
 
           {/* TRIM Export */}
           {(matter.status === "closed" || matter.status === "exported") && (
-            <Card>
-              <CardHeader className="pb-2"><CardTitle className="text-sm">TRIM Export</CardTitle></CardHeader>
-              <CardContent>
-                {matter.trim_export_completed_at ? (
-                  <div className="text-sm">
-                    <p className="text-green-600 font-medium">Exported {new Date(matter.trim_export_completed_at).toLocaleDateString("en-AU")}</p>
-                    {matter.trim_container_reference && <p className="text-xs text-muted-foreground mt-1">Ref: {matter.trim_container_reference}</p>}
+            <div style={{
+              background: matter.trim_export_completed_at ? "var(--ok-bg)" : "var(--surface-3)",
+              border: matter.trim_export_completed_at ? "1px solid var(--ok)" : "1px dashed hsl(var(--border-strong, var(--border)))",
+              borderRadius: 12, padding: 16,
+            }}>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 8 }}>TRIM Export</div>
+              {matter.trim_export_completed_at ? (
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 size={16} style={{ color: "var(--ok)", marginTop: 1 }} />
+                  <div>
+                    <p style={{ fontSize: 12, fontWeight: 600, color: "var(--ok)" }}>
+                      Exported {new Date(matter.trim_export_completed_at).toLocaleDateString("en-AU")}
+                    </p>
+                    {matter.trim_container_reference && (
+                      <p style={{ fontSize: 11, color: "var(--text-3)", marginTop: 2, fontFamily: "ui-monospace, monospace" }}>
+                        Ref: {matter.trim_container_reference}
+                      </p>
+                    )}
                   </div>
-                ) : (
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Download className="h-4 w-4 mr-1" /> Prepare TRIM Export
-                  </Button>
-                )}
-              </CardContent>
-            </Card>
+                </div>
+              ) : (
+                <Button variant="outline" size="sm" className="w-full" style={{ borderColor: LEGAL, color: LEGAL }}>
+                  Prepare TRIM Export →
+                </Button>
+              )}
+            </div>
           )}
         </div>
       </div>
