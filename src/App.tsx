@@ -11,6 +11,7 @@ import PortalPage from "@/pages/PortalPage";
 import WorkspaceCataloguePage from "@/pages/WorkspaceCataloguePage";
 import SubmitRequestPage from "@/pages/SubmitRequestPage";
 import MyRequestsPage from "@/pages/MyRequestsPage";
+import RequestTrackingPage from "@/pages/RequestTrackingPage";
 import RequestDetailPage from "@/pages/RequestDetailPage";
 import ApprovalResponsePage from "@/pages/ApprovalResponsePage";
 import AgentDashboardPage from "@/pages/AgentDashboardPage";
@@ -101,6 +102,7 @@ function ProtectedRoutes() {
           <Route path="/portal/requests/:requestId" element={<RequestDetailPage />} />
           <Route path="/portal/approvals/:approvalId" element={<ApprovalResponsePage />} />
           <Route path="/my-requests" element={<MyRequestsPage />} />
+          <Route path="/my-requests/tracking" element={<RequestTrackingPage />} />
           <Route path="/knowledge" element={<KnowledgeBasePage />} />
           <Route path="/knowledge/:categoryId" element={<KBCategoryPage />} />
           <Route path="/knowledge/article/:articleId" element={<KBArticlePage />} />
