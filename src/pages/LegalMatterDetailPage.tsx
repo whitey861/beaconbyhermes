@@ -487,28 +487,53 @@ export default function LegalMatterDetailPage() {
 
           {/* Notes */}
           <TabsContent value="notes" className="space-y-4">
-            <div className="space-y-3">
-              {notes.map(note => {
-                const nt = NOTE_TYPE_LABELS[note.note_type] || NOTE_TYPE_LABELS.general;
-                const isSystem = ["status_change", "document_added", "email_received", "system"].includes(note.note_type);
-                return (
-                  <div key={note.id} className={`p-3 rounded-lg border ${isSystem ? "bg-muted/30 border-transparent" : ""} ${note.is_privileged ? "border-amber-200 bg-amber-50/30" : ""}`}>
-                    <div className="flex items-center gap-2 mb-1">
-                      <Avatar className="h-5 w-5">
-                        <AvatarFallback className="text-2xs">{note.author?.full_name?.charAt(0) || note.author_external_name?.charAt(0) || "?"}</AvatarFallback>
-                      </Avatar>
-                      <span className="text-xs font-medium">{note.author?.full_name || note.author_external_name || "System"}</span>
-                      <Badge variant="outline" className="text-2xs" style={{ borderColor: nt.color, color: nt.color }}>{nt.label}</Badge>
-                      {note.is_privileged && <Scale className="h-3 w-3 text-amber-600" />}
-                      {!note.is_internal && <Badge variant="outline" className="text-2xs">Visible to Dept</Badge>}
-                      <span className="text-2xs text-muted-foreground ml-auto">
-                        {new Date(note.created_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-                      </span>
+            <div className="relative pl-6">
+              <div style={{ position: "absolute", left: 11, top: 4, bottom: 4, width: 1, background: "hsl(var(--border))" }} />
+              <div className="space-y-3">
+                {notes.map(note => {
+                  const nt = NOTE_TYPE_LABELS[note.note_type] || NOTE_TYPE_LABELS.general;
+                  const isSystem = ["status_change", "document_added", "email_received", "system"].includes(note.note_type);
+                  let bg = "var(--surface)";
+                  let borderLeft = "transparent";
+                  if (note.note_type === "file_note") { bg = "#F0F7FF"; borderLeft = "#2563EB"; }
+                  else if (note.note_type === "attendance_note") { bg = "#F0FFF4"; borderLeft = "#059669"; }
+                  else if (note.note_type === "decision") { bg = LEGAL_50; borderLeft = LEGAL; }
+                  if (isSystem) { bg = "var(--surface-2)"; borderLeft = "transparent"; }
+                  return (
+                    <div key={note.id} className="relative">
+                      <span style={{
+                        position: "absolute", left: -19, top: 14, width: 9, height: 9, borderRadius: 999,
+                        background: borderLeft !== "transparent" ? borderLeft : "var(--text-4)",
+                        boxShadow: "0 0 0 3px var(--surface)",
+                      }} />
+                      <div style={{
+                        background: bg,
+                        border: "1px solid hsl(var(--border))",
+                        borderLeft: borderLeft !== "transparent" ? `3px solid ${borderLeft}` : "1px solid hsl(var(--border))",
+                        borderRadius: 10, padding: 12,
+                      }}>
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                          <Avatar className="h-5 w-5">
+                            <AvatarFallback className="text-2xs">{note.author?.full_name?.charAt(0) || note.author_external_name?.charAt(0) || "?"}</AvatarFallback>
+                          </Avatar>
+                          <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text)" }}>{note.author?.full_name || note.author_external_name || "System"}</span>
+                          <span style={{ fontSize: 10, fontWeight: 600, color: nt.color, background: `${nt.color}1A`, padding: "1px 6px", borderRadius: 4 }}>{nt.label}</span>
+                          {note.is_privileged && <span style={{ color: "#D97706", fontSize: 12 }}>⚖</span>}
+                          {note.is_internal && (
+                            <span style={{ fontSize: 10, color: "var(--text-3)", background: "var(--surface-3)", padding: "1px 6px", borderRadius: 999, marginLeft: "auto" }}>
+                              Legal only
+                            </span>
+                          )}
+                          <span style={{ fontSize: 10, color: "var(--text-3)", marginLeft: note.is_internal ? 0 : "auto" }}>
+                            {new Date(note.created_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                          </span>
+                        </div>
+                        <p className={`whitespace-pre-wrap ${isSystem ? "italic" : ""}`} style={{ fontSize: 13, color: isSystem ? "var(--text-3)" : "var(--text-2)" }}>{note.body}</p>
+                      </div>
                     </div>
-                    <p className={`text-sm whitespace-pre-wrap ${isSystem ? "text-muted-foreground italic" : ""}`}>{note.body}</p>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
 
             {/* Note composer */}
