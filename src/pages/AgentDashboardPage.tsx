@@ -276,8 +276,8 @@ export default function AgentDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Greeting bar */}
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3 md:gap-4">
+        <div className="min-w-0 flex-1 w-full">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: "var(--ws)" }}>
             {currentWorkspaceShortName ?? "Workspace"} · {todayLabel}
           </p>
@@ -301,7 +301,7 @@ export default function AgentDashboardPage() {
             )}
           </h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-shrink-0">
           <Button variant="outline" size="sm" onClick={loadDashboard} className="gap-1.5">
             <RefreshCw className="h-3.5 w-3.5" /> Refresh
           </Button>
