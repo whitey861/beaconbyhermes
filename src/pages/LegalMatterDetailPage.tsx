@@ -20,8 +20,26 @@ import { toast } from "sonner";
 import {
   ArrowLeft, FileText, MessageSquare, Users, Calendar, Scale, Plus,
   Upload, Download, Trash2, CheckCircle2, AlertTriangle, Clock, Mail,
-  Briefcase, Shield, ExternalLink, Copy,
+  Briefcase, Shield, ExternalLink, Copy, ChevronDown,
 } from "lucide-react";
+import { StatusPill, toneFromStatusName } from "@/components/atoms/StatusPill";
+
+const LEGAL = "#1E3A8A";
+const LEGAL_50 = "#EEF1FA";
+
+const FILE_ICON_COLOUR = (mime?: string, name?: string) => {
+  const n = (name || "").toLowerCase();
+  if (mime?.includes("pdf") || n.endsWith(".pdf")) return "#DC2626";
+  if (n.match(/\.docx?$/)) return "#2563EB";
+  if (n.match(/\.xlsx?$/)) return "#059669";
+  if (n.match(/\.(png|jpe?g|gif|webp)$/)) return "#8B5CF6";
+  return "#6B7280";
+};
+
+function initials(name?: string) {
+  if (!name) return "?";
+  return name.split(/\s+/).map(s => s[0]).slice(0, 2).join("").toUpperCase();
+}
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   intake: { label: "Intake", color: "#6B7280" },
@@ -283,35 +301,59 @@ export default function LegalMatterDetailPage() {
   const statusInfo = STATUS_LABELS[matter.status] || STATUS_LABELS.intake;
 
   return (
-    <div className="space-y-6">
+    <div data-ws="legal" className="max-w-6xl mx-auto px-6 py-6 space-y-6">
       {/* Header */}
-      <div className="flex items-start gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/agent/matters")}>
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xl font-bold font-mono" style={{ color: "#1E3A8A" }}>{matter.matter_number}</span>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => { navigator.clipboard.writeText(matter.matter_number); toast.success("Copied"); }}>
-              <Copy className="h-3 w-3" />
-            </Button>
-          </div>
-          <h1 className="text-lg font-semibold mt-1">{matter.title}</h1>
-          <div className="flex items-center gap-2 mt-2 flex-wrap">
-            <Badge style={{ backgroundColor: statusInfo.color + "20", color: statusInfo.color }}>{statusInfo.label}</Badge>
-            <Badge variant="outline">{TYPE_LABELS[matter.matter_type] || matter.matter_type}</Badge>
-            <Badge variant="outline" className="capitalize">{matter.priority}</Badge>
-            {matter.is_confidential && <Badge variant="secondary"><Shield className="h-3 w-3 mr-1" />Confidential</Badge>}
-            {matter.is_privileged && <Badge className="bg-amber-100 text-amber-800"><Scale className="h-3 w-3 mr-1" />Privileged</Badge>}
-          </div>
+      <div className="space-y-3">
+        <div className="flex items-center gap-3 flex-wrap">
+          <Button variant="ghost" size="icon" onClick={() => navigate("/agent/matters")}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <span style={{
+            fontFamily: "ui-monospace, SFMono-Regular, monospace",
+            fontSize: 14, fontWeight: 600,
+            color: LEGAL, background: LEGAL_50,
+            padding: "4px 12px", borderRadius: 8,
+          }}>{matter.matter_number}</span>
+          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => { navigator.clipboard.writeText(matter.matter_number); toast.success("Copied"); }}>
+            <Copy className="h-3 w-3" />
+          </Button>
+          <h1 className="font-display flex-1 min-w-0 truncate" style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--text)" }}>
+            {matter.title}
+          </h1>
         </div>
-        <div className="flex gap-2 flex-shrink-0">
-          {!["closed", "exported"].includes(matter.status) && (
-            <>
-              <Button variant="outline" size="sm" onClick={() => setShowStatusChange(true)}>Change Status</Button>
-              <Button variant="outline" size="sm" onClick={() => setShowCloseDialog(true)}>Close Matter</Button>
-            </>
-          )}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            <StatusPill label={statusInfo.label} tone={toneFromStatusName(matter.status)} />
+            <span style={{ fontSize: 11, color: "var(--text-2)", background: "var(--surface-3)", padding: "2px 8px", borderRadius: 5 }}>
+              {TYPE_LABELS[matter.matter_type] || matter.matter_type}
+            </span>
+            <span style={{ fontSize: 11, color: "var(--text-2)", background: "var(--surface-3)", padding: "2px 8px", borderRadius: 5, textTransform: "capitalize" }}>
+              {matter.priority}
+            </span>
+            {matter.is_confidential && (
+              <span style={{ fontSize: 11, color: "var(--text-2)", background: "var(--surface-3)", padding: "2px 8px", borderRadius: 999 }} className="inline-flex items-center gap-1">
+                <Shield size={11} /> Confidential
+              </span>
+            )}
+            {matter.is_privileged && (
+              <span style={{ fontSize: 11, fontWeight: 600, color: "#92400E", background: "#FEF3C7", padding: "2px 8px", borderRadius: 999 }} className="inline-flex items-center gap-1">
+                ⚖ Privileged
+              </span>
+            )}
+          </div>
+          <div className="flex gap-2 flex-shrink-0">
+            {!["closed", "exported"].includes(matter.status) && (
+              <>
+                <Button variant="outline" size="sm" onClick={() => setShowStatusChange(true)}>Change Status</Button>
+                <Button variant="outline" size="sm" onClick={() => setShowCloseDialog(true)}>Close Matter</Button>
+              </>
+            )}
+            {(matter.status === "closed" || matter.status === "exported") && (
+              <Button size="sm" style={{ backgroundColor: LEGAL, color: "#fff" }} className="hover:opacity-90">
+                <Download className="h-3.5 w-3.5 mr-1" /> Export to TRIM
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -370,19 +412,30 @@ export default function LegalMatterDetailPage() {
             ) : (
               <div className="space-y-2">
                 {documents.filter(d => d.is_current_version).map(doc => (
-                  <div key={doc.id} className={`flex items-center gap-3 p-3 rounded-lg border ${doc.is_privileged ? "border-amber-200 bg-amber-50/50" : ""}`}>
-                    <FileText className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                  <div
+                    key={doc.id}
+                    className="flex items-center gap-3 p-3 rounded-lg border"
+                    style={doc.is_privileged ? {
+                      background: "#FEF9E7",
+                      borderColor: "hsl(var(--border))",
+                      borderLeft: "2px solid #D97706",
+                    } : { borderColor: "hsl(var(--border))" }}
+                  >
+                    <FileText size={16} style={{ color: FILE_ICON_COLOUR(doc.mime_type, doc.file_name), flexShrink: 0 }} />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{doc.title}</p>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <Badge variant="outline" className="text-2xs">{DOC_TYPE_LABELS[doc.document_type] || doc.document_type}</Badge>
-                        {doc.is_privileged && <Scale className="h-3 w-3 text-amber-600" />}
-                        <span className="text-2xs text-muted-foreground">v{doc.version}</span>
-                        <span className="text-2xs text-muted-foreground">{doc.uploader?.full_name}</span>
+                      <p className="truncate" style={{ fontSize: 13, fontWeight: 500, color: "var(--text)" }}>{doc.title}</p>
+                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                        <span style={{ fontSize: 10, color: "var(--text-3)", background: "var(--surface-3)", padding: "1px 6px", borderRadius: 4 }}>
+                          {DOC_TYPE_LABELS[doc.document_type] || doc.document_type}
+                        </span>
+                        <span style={{ fontSize: 10, color: "var(--text-3)", background: "var(--surface-3)", padding: "1px 6px", borderRadius: 4 }}>v{doc.version}</span>
+                        {doc.is_privileged && <span style={{ color: "#D97706", fontSize: 12 }}>⚖</span>}
+                        <span style={{ fontSize: 11, color: "var(--text-3)" }}>{doc.uploader?.full_name}</span>
+                        <span style={{ fontSize: 11, color: "var(--text-3)" }}>· {new Date(doc.created_at).toLocaleDateString("en-AU")}</span>
                       </div>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDownloadDoc(doc)}>
-                      <Download className="h-4 w-4" />
+                    <Button variant="outline" size="sm" style={{ height: 30, borderRadius: 7 }} onClick={() => handleDownloadDoc(doc)}>
+                      <Download className="h-3.5 w-3.5 mr-1" /> Download
                     </Button>
                   </div>
                 ))}
@@ -434,28 +487,53 @@ export default function LegalMatterDetailPage() {
 
           {/* Notes */}
           <TabsContent value="notes" className="space-y-4">
-            <div className="space-y-3">
-              {notes.map(note => {
-                const nt = NOTE_TYPE_LABELS[note.note_type] || NOTE_TYPE_LABELS.general;
-                const isSystem = ["status_change", "document_added", "email_received", "system"].includes(note.note_type);
-                return (
-                  <div key={note.id} className={`p-3 rounded-lg border ${isSystem ? "bg-muted/30 border-transparent" : ""} ${note.is_privileged ? "border-amber-200 bg-amber-50/30" : ""}`}>
-                    <div className="flex items-center gap-2 mb-1">
-                      <Avatar className="h-5 w-5">
-                        <AvatarFallback className="text-2xs">{note.author?.full_name?.charAt(0) || note.author_external_name?.charAt(0) || "?"}</AvatarFallback>
-                      </Avatar>
-                      <span className="text-xs font-medium">{note.author?.full_name || note.author_external_name || "System"}</span>
-                      <Badge variant="outline" className="text-2xs" style={{ borderColor: nt.color, color: nt.color }}>{nt.label}</Badge>
-                      {note.is_privileged && <Scale className="h-3 w-3 text-amber-600" />}
-                      {!note.is_internal && <Badge variant="outline" className="text-2xs">Visible to Dept</Badge>}
-                      <span className="text-2xs text-muted-foreground ml-auto">
-                        {new Date(note.created_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-                      </span>
+            <div className="relative pl-6">
+              <div style={{ position: "absolute", left: 11, top: 4, bottom: 4, width: 1, background: "hsl(var(--border))" }} />
+              <div className="space-y-3">
+                {notes.map(note => {
+                  const nt = NOTE_TYPE_LABELS[note.note_type] || NOTE_TYPE_LABELS.general;
+                  const isSystem = ["status_change", "document_added", "email_received", "system"].includes(note.note_type);
+                  let bg = "var(--surface)";
+                  let borderLeft = "transparent";
+                  if (note.note_type === "file_note") { bg = "#F0F7FF"; borderLeft = "#2563EB"; }
+                  else if (note.note_type === "attendance_note") { bg = "#F0FFF4"; borderLeft = "#059669"; }
+                  else if (note.note_type === "decision") { bg = LEGAL_50; borderLeft = LEGAL; }
+                  if (isSystem) { bg = "var(--surface-2)"; borderLeft = "transparent"; }
+                  return (
+                    <div key={note.id} className="relative">
+                      <span style={{
+                        position: "absolute", left: -19, top: 14, width: 9, height: 9, borderRadius: 999,
+                        background: borderLeft !== "transparent" ? borderLeft : "var(--text-4)",
+                        boxShadow: "0 0 0 3px var(--surface)",
+                      }} />
+                      <div style={{
+                        background: bg,
+                        border: "1px solid hsl(var(--border))",
+                        borderLeft: borderLeft !== "transparent" ? `3px solid ${borderLeft}` : "1px solid hsl(var(--border))",
+                        borderRadius: 10, padding: 12,
+                      }}>
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                          <Avatar className="h-5 w-5">
+                            <AvatarFallback className="text-2xs">{note.author?.full_name?.charAt(0) || note.author_external_name?.charAt(0) || "?"}</AvatarFallback>
+                          </Avatar>
+                          <span style={{ fontSize: 12, fontWeight: 500, color: "var(--text)" }}>{note.author?.full_name || note.author_external_name || "System"}</span>
+                          <span style={{ fontSize: 10, fontWeight: 600, color: nt.color, background: `${nt.color}1A`, padding: "1px 6px", borderRadius: 4 }}>{nt.label}</span>
+                          {note.is_privileged && <span style={{ color: "#D97706", fontSize: 12 }}>⚖</span>}
+                          {note.is_internal && (
+                            <span style={{ fontSize: 10, color: "var(--text-3)", background: "var(--surface-3)", padding: "1px 6px", borderRadius: 999, marginLeft: "auto" }}>
+                              Legal only
+                            </span>
+                          )}
+                          <span style={{ fontSize: 10, color: "var(--text-3)", marginLeft: note.is_internal ? 0 : "auto" }}>
+                            {new Date(note.created_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                          </span>
+                        </div>
+                        <p className={`whitespace-pre-wrap ${isSystem ? "italic" : ""}`} style={{ fontSize: 13, color: isSystem ? "var(--text-3)" : "var(--text-2)" }}>{note.body}</p>
+                      </div>
                     </div>
-                    <p className={`text-sm whitespace-pre-wrap ${isSystem ? "text-muted-foreground italic" : ""}`}>{note.body}</p>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
 
             {/* Note composer */}
@@ -529,45 +607,67 @@ export default function LegalMatterDetailPage() {
                 <Plus className="h-4 w-4 mr-1" /> Add Milestone
               </Button>
             </div>
-            {matter.statutory_deadline && (
-              <Card className={`border-l-4 ${new Date(matter.statutory_deadline) < new Date() ? "border-l-destructive" : "border-l-warning"}`}>
-                <CardContent className="py-3 flex items-center gap-3">
-                  <AlertTriangle className={`h-4 w-4 ${new Date(matter.statutory_deadline) < new Date() ? "text-destructive" : "text-warning"}`} />
-                  <div>
-                    <p className="text-sm font-medium">Statutory Deadline: {new Date(matter.statutory_deadline).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}</p>
-                    {matter.statutory_deadline_type && <p className="text-xs text-muted-foreground">{matter.statutory_deadline_type}</p>}
+            {matter.statutory_deadline && (() => {
+              const dl = new Date(matter.statutory_deadline);
+              const overdue = dl < new Date();
+              const near = !overdue && (dl.getTime() - Date.now()) < 7 * 86400000;
+              const colour = overdue ? "var(--danger)" : near ? "var(--warn)" : "var(--text)";
+              return (
+                <div style={{
+                  background: overdue ? "var(--danger-bg)" : near ? "var(--warn-bg)" : "var(--surface)",
+                  border: "1px solid hsl(var(--border))",
+                  borderLeft: `3px solid ${colour}`,
+                  borderRadius: 10, padding: "14px 16px",
+                }}>
+                  <div style={{ fontSize: 16, fontWeight: 600, color: "var(--text)" }}>Statutory Deadline</div>
+                  <div className="font-display" style={{ fontSize: 18, fontWeight: 600, color: colour, marginTop: 4 }}>
+                    {dl.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}
                   </div>
-                </CardContent>
-              </Card>
-            )}
+                  {matter.statutory_deadline_type && <p style={{ fontSize: 12, color: "var(--text-3)", marginTop: 2 }}>{matter.statutory_deadline_type}</p>}
+                </div>
+              );
+            })()}
             {milestones.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">No milestones set.</p>
+              <p className="text-sm text-center py-8" style={{ color: "var(--text-3)" }}>No milestones set.</p>
             ) : (
-              <div className="space-y-2">
-                {milestones.map(ms => {
-                  const isOverdue = !ms.completed_date && new Date(ms.due_date) < new Date();
-                  const isNear = !ms.completed_date && !isOverdue && (new Date(ms.due_date).getTime() - Date.now()) < 7 * 86400000;
-                  return (
-                    <div key={ms.id} className={`flex items-center gap-3 p-3 rounded-lg border ${ms.completed_date ? "opacity-60" : ""}`}>
-                      <Calendar className={`h-4 w-4 ${isOverdue ? "text-destructive" : isNear ? "text-warning" : ms.completed_date ? "text-green-500" : "text-primary"}`} />
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium">{ms.title}</span>
-                          {ms.is_statutory && <Badge variant="outline" className="text-2xs text-destructive border-destructive/30">Statutory</Badge>}
+              <div className="relative pl-6">
+                <div style={{ position: "absolute", left: 11, top: 4, bottom: 4, width: 1, background: "hsl(var(--border))" }} />
+                <div className="space-y-2">
+                  {milestones.map(ms => {
+                    const isOverdue = !ms.completed_date && new Date(ms.due_date) < new Date();
+                    const isNear = !ms.completed_date && !isOverdue && (new Date(ms.due_date).getTime() - Date.now()) < 7 * 86400000;
+                    const dot = ms.completed_date ? "var(--ok)" : isOverdue ? "var(--danger)" : isNear ? "var(--warn)" : LEGAL;
+                    return (
+                      <div key={ms.id} className="relative">
+                        <span style={{
+                          position: "absolute", left: -19, top: 14, width: 9, height: 9, borderRadius: 999,
+                          background: dot, boxShadow: "0 0 0 3px var(--surface)",
+                        }} />
+                        <div className="flex items-center gap-3 p-3 rounded-lg" style={{ border: "1px solid hsl(var(--border))" }}>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                              <span style={{
+                                fontSize: 14, fontWeight: 500,
+                                color: ms.completed_date ? "var(--text-3)" : "var(--text)",
+                                textDecoration: ms.completed_date ? "line-through" : "none",
+                              }}>{ms.title}</span>
+                              {ms.is_statutory && <span style={{ fontSize: 10, fontWeight: 600, color: "var(--danger)", background: "var(--danger-bg)", padding: "1px 6px", borderRadius: 4 }}>Statutory</span>}
+                            </div>
+                            <p style={{ fontFamily: "ui-monospace, SFMono-Regular, monospace", fontSize: 13, color: "var(--text-3)", marginTop: 2 }}>
+                              {new Date(ms.due_date).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}
+                              {ms.completed_date && ` · done ${new Date(ms.completed_date).toLocaleDateString("en-AU")}`}
+                            </p>
+                          </div>
+                          {!ms.completed_date && (
+                            <Button variant="ghost" size="sm" onClick={() => handleCompleteMilestone(ms.id)}>
+                              <CheckCircle2 className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          Due: {new Date(ms.due_date).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}
-                          {ms.completed_date && ` — Completed ${new Date(ms.completed_date).toLocaleDateString("en-AU")}`}
-                        </p>
                       </div>
-                      {!ms.completed_date && (
-                        <Button variant="ghost" size="sm" onClick={() => handleCompleteMilestone(ms.id)}>
-                          <CheckCircle2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             )}
           </TabsContent>
@@ -576,40 +676,79 @@ export default function LegalMatterDetailPage() {
         {/* Right sidebar */}
         <div className="space-y-4">
           {/* Info card */}
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm">Matter Info</CardTitle></CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex justify-between"><span className="text-muted-foreground">Assigned to</span><span className="font-medium">{matter.assigned_to?.full_name || "—"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Department</span><span>{matter.requesting_dept?.name || "—"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Contact</span><span>{matter.requesting_contact?.full_name || "—"}</span></div>
-              <Separator />
-              <div className="flex justify-between"><span className="text-muted-foreground">Received</span><span>{matter.received_date ? new Date(matter.received_date).toLocaleDateString("en-AU") : "—"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Target</span><span>{matter.target_completion_date ? new Date(matter.target_completion_date).toLocaleDateString("en-AU") : "—"}</span></div>
-              {matter.statutory_deadline && (
-                <div className="flex justify-between"><span className="text-muted-foreground">Statutory</span><span className="text-destructive font-medium">{new Date(matter.statutory_deadline).toLocaleDateString("en-AU")}</span></div>
-              )}
-              <Separator />
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Matter #</span>
-                <span className="font-mono text-xs">{matter.matter_number}</span>
+          <div style={{ background: "var(--surface)", border: "1px solid hsl(var(--border))", borderRadius: 12, padding: 16 }} className="space-y-4">
+            {/* Assigned officer */}
+            <div>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 6 }}>Assigned officer</div>
+              <div className="flex items-center gap-2">
+                <div style={{
+                  width: 32, height: 32, borderRadius: 999,
+                  background: LEGAL_50, color: LEGAL,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontSize: 12, fontWeight: 600,
+                }}>{initials(matter.assigned_to?.full_name)}</div>
+                <div className="flex-1 min-w-0">
+                  <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text)" }} className="truncate">{matter.assigned_to?.full_name || "Unassigned"}</div>
+                </div>
+                <button onClick={() => setShowStatusChange(false)} style={{ fontSize: 11, color: LEGAL, fontWeight: 600 }}>Change</button>
               </div>
-              {matter.origin === "beacon_request" && <div className="flex justify-between"><span className="text-muted-foreground">Origin</span><span>Beacon Request</span></div>}
-              {matter.external_counsel_engaged && (
-                <>
-                  <Separator />
-                  <div className="flex justify-between"><span className="text-muted-foreground">Ext. Counsel</span><span>{matter.external_counsel_name || "—"}</span></div>
-                  {matter.external_counsel_firm && <div className="flex justify-between"><span className="text-muted-foreground">Firm</span><span>{matter.external_counsel_firm}</span></div>}
-                </>
+            </div>
+
+            {/* Department */}
+            <div>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 6 }}>Receiving department</div>
+              <div className="flex items-center gap-2">
+                <Briefcase size={14} style={{ color: "var(--text-3)" }} />
+                <span style={{ fontSize: 13, color: "var(--text)" }}>{matter.requesting_dept?.name || "—"}</span>
+              </div>
+              {matter.requesting_contact?.full_name && (
+                <div style={{ fontSize: 12, color: "var(--text-3)", marginTop: 2 }}>Contact: {matter.requesting_contact.full_name}</div>
               )}
-              {(matter.estimated_cost || matter.actual_cost) && (
-                <>
-                  <Separator />
-                  {matter.estimated_cost && <div className="flex justify-between"><span className="text-muted-foreground">Est. Cost</span><span>${Number(matter.estimated_cost).toLocaleString()}</span></div>}
-                  {matter.actual_cost && <div className="flex justify-between"><span className="text-muted-foreground">Actual Cost</span><span>${Number(matter.actual_cost).toLocaleString()}</span></div>}
-                </>
-              )}
-            </CardContent>
-          </Card>
+            </div>
+
+            {/* Key dates */}
+            <div>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 6 }}>Key dates</div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <div style={{ fontSize: 11, color: "var(--text-3)" }}>Received</div>
+                  <div style={{ fontSize: 13, color: "var(--text)" }}>{matter.received_date ? new Date(matter.received_date).toLocaleDateString("en-AU") : "—"}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: 11, color: "var(--text-3)" }}>Target</div>
+                  <div style={{ fontSize: 13, color: "var(--text)" }}>{matter.target_completion_date ? new Date(matter.target_completion_date).toLocaleDateString("en-AU") : "—"}</div>
+                </div>
+                {matter.statutory_deadline && (() => {
+                  const dl = new Date(matter.statutory_deadline);
+                  const overdue = dl < new Date();
+                  return (
+                    <div className="col-span-2">
+                      <div style={{ fontSize: 11, color: "var(--text-3)" }}>Statutory deadline</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: overdue ? "var(--danger)" : "var(--text)" }}>
+                        {dl.toLocaleDateString("en-AU")}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+
+            {matter.external_counsel_engaged && (
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 6 }}>External counsel</div>
+                <div style={{ fontSize: 12, color: "var(--text)" }}>{matter.external_counsel_name || "—"}</div>
+                {matter.external_counsel_firm && <div style={{ fontSize: 12, color: "var(--text-3)" }}>{matter.external_counsel_firm}</div>}
+              </div>
+            )}
+
+            {(matter.estimated_cost || matter.actual_cost) && (
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 6 }}>Costs</div>
+                {matter.estimated_cost && <div className="flex justify-between" style={{ fontSize: 12 }}><span style={{ color: "var(--text-3)" }}>Estimated</span><span>${Number(matter.estimated_cost).toLocaleString()}</span></div>}
+                {matter.actual_cost && <div className="flex justify-between" style={{ fontSize: 12 }}><span style={{ color: "var(--text-3)" }}>Actual</span><span>${Number(matter.actual_cost).toLocaleString()}</span></div>}
+              </div>
+            )}
+          </div>
 
           {/* Access panel */}
           <AccessManagementPanel
@@ -621,21 +760,32 @@ export default function LegalMatterDetailPage() {
 
           {/* TRIM Export */}
           {(matter.status === "closed" || matter.status === "exported") && (
-            <Card>
-              <CardHeader className="pb-2"><CardTitle className="text-sm">TRIM Export</CardTitle></CardHeader>
-              <CardContent>
-                {matter.trim_export_completed_at ? (
-                  <div className="text-sm">
-                    <p className="text-green-600 font-medium">Exported {new Date(matter.trim_export_completed_at).toLocaleDateString("en-AU")}</p>
-                    {matter.trim_container_reference && <p className="text-xs text-muted-foreground mt-1">Ref: {matter.trim_container_reference}</p>}
+            <div style={{
+              background: matter.trim_export_completed_at ? "var(--ok-bg)" : "var(--surface-3)",
+              border: matter.trim_export_completed_at ? "1px solid var(--ok)" : "1px dashed hsl(var(--border-strong, var(--border)))",
+              borderRadius: 12, padding: 16,
+            }}>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 8 }}>TRIM Export</div>
+              {matter.trim_export_completed_at ? (
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 size={16} style={{ color: "var(--ok)", marginTop: 1 }} />
+                  <div>
+                    <p style={{ fontSize: 12, fontWeight: 600, color: "var(--ok)" }}>
+                      Exported {new Date(matter.trim_export_completed_at).toLocaleDateString("en-AU")}
+                    </p>
+                    {matter.trim_container_reference && (
+                      <p style={{ fontSize: 11, color: "var(--text-3)", marginTop: 2, fontFamily: "ui-monospace, monospace" }}>
+                        Ref: {matter.trim_container_reference}
+                      </p>
+                    )}
                   </div>
-                ) : (
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Download className="h-4 w-4 mr-1" /> Prepare TRIM Export
-                  </Button>
-                )}
-              </CardContent>
-            </Card>
+                </div>
+              ) : (
+                <Button variant="outline" size="sm" className="w-full" style={{ borderColor: LEGAL, color: LEGAL }}>
+                  Prepare TRIM Export →
+                </Button>
+              )}
+            </div>
           )}
         </div>
       </div>
