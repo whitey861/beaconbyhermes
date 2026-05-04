@@ -448,37 +448,77 @@ export default function AgentRequestDetailPage() {
         </div>
 
         {/* RIGHT COLUMN */}
-        <div className="space-y-3">
+        <div
+          className="space-y-3"
+          style={anyBreached ? {
+            padding: 14,
+            borderRadius: 14,
+            background: "linear-gradient(180deg, #FFF1F1 0%, #FFF8F8 60%, transparent 100%)",
+          } : undefined}
+        >
           {/* Status & Actions — unified card */}
-          <div className="rounded-[10px] border border-[#E5E7EB] bg-card p-4 space-y-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">Status</span>
-
-            {/* Status badge — larger pill */}
-            <div>
+          <div className="rounded-[12px] border bg-card p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-3)" }}>Status</span>
               <span
-                className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold"
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-[3px] text-[11px] font-semibold"
                 style={{
-                  backgroundColor: `${request.workflow_statuses?.colour}26`,
+                  backgroundColor: `${request.workflow_statuses?.colour}22`,
                   color: request.workflow_statuses?.colour,
                 }}
               >
-                <span
-                  className="h-2 w-2 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: request.workflow_statuses?.colour }}
-                />
+                <span className="h-[5px] w-[5px] rounded-full" style={{ backgroundColor: request.workflow_statuses?.colour }} />
                 {request.workflow_statuses?.name}
               </span>
             </div>
 
-            {/* Workflow transitions */}
+            {/* Primary: Resolve */}
+            <button
+              onClick={() => setShowResolve(true)}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-[9px] py-3 text-white font-semibold transition-transform active:scale-[0.99]"
+              style={{
+                fontSize: "14.5px",
+                backgroundColor: "var(--ok)",
+                boxShadow: "0 1px 0 rgba(0,0,0,.06), 0 2px 6px rgba(5,150,105,.25)",
+              }}
+            >
+              <CheckCircle2 className="h-4 w-4" /> Resolve
+            </button>
+
+            {/* Secondary: Hold + Reassign */}
+            <div className="grid grid-cols-2 gap-2">
+              {request.on_hold ? (
+                <button onClick={handleToggleHold}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-[7px] border bg-white py-2 text-[12.5px] font-medium hover:bg-muted/30"
+                  style={{ color: "var(--text-2)" }}>
+                  <Play className="h-3.5 w-3.5" /> Resume
+                </button>
+              ) : (
+                <button onClick={() => setShowHold(true)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-[7px] border bg-white py-2 text-[12.5px] font-medium hover:bg-muted/30"
+                  style={{ color: "var(--text-2)" }}>
+                  <Pause className="h-3.5 w-3.5" /> Hold
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  document.getElementById("assignment-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                }}
+                className="inline-flex items-center justify-center gap-1.5 rounded-[7px] border bg-white py-2 text-[12.5px] font-medium hover:bg-muted/30"
+                style={{ color: "var(--text-2)" }}>
+                <UserCog className="h-3.5 w-3.5" /> Reassign
+              </button>
+            </div>
+
+            {/* Workflow transitions (other states) */}
             {transitions.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 pt-1">
                 {transitions.map((t: any) => (
                   <Button
                     key={t.id}
                     size="sm"
                     variant="outline"
-                    className="text-xs h-7"
+                    className="text-[11.5px] h-7"
                     onClick={() => handleStatusChange(t.to_status.id, t.to_status.name)}
                   >
                     {t.label || t.to_status.name}
@@ -487,97 +527,87 @@ export default function AgentRequestDetailPage() {
               </div>
             )}
 
-            {/* Action buttons — row 1: Hold + Resolve */}
-            <div className="flex gap-2">
-              {request.on_hold ? (
-                <Button
-                  variant="outline"
-                  className="flex-1 h-10 text-sm font-medium border-[1.5px] border-[#D1D5DB] text-[#374151] hover:bg-[#F9FAFB]"
-                  onClick={handleToggleHold}
-                >
-                  <Play className="h-4 w-4 mr-1.5 text-[#6B7280]" /> Remove Hold
-                </Button>
-              ) : (
-                <Button
-                  variant="outline"
-                  className="flex-1 h-10 text-sm font-medium border-[1.5px] border-[#D1D5DB] text-[#374151] hover:bg-[#F9FAFB]"
-                  onClick={() => setShowHold(true)}
-                >
-                  <PauseCircle className="h-4 w-4 mr-1.5 text-[#6B7280]" /> Put On Hold
-                </Button>
-              )}
-              <Button
-                className="flex-1 h-10 text-sm font-semibold bg-[#16A34A] hover:bg-[#15803D] text-white"
-                onClick={() => setShowResolve(true)}
-              >
-                <CheckCircle2 className="h-4 w-4 mr-1.5" /> Resolve
-              </Button>
-            </div>
-
-            {/* Action buttons — row 2: Convert (Legal only) */}
+            {/* Convert (Legal only) */}
             {isLegal && (
               <Button
                 variant="outline"
-                className="w-full h-9 text-sm font-medium border-[1.5px] border-[#D1D5DB] text-[#374151] hover:bg-[#F9FAFB]"
+                className="w-full h-9 text-sm font-medium"
                 onClick={() => navigate(`/agent/matters/new?from_request=${request.id}`)}
               >
-                <ArrowRightLeft className="h-4 w-4 mr-1.5 text-[#6B7280]" /> Convert
+                <ArrowRightLeft className="h-4 w-4 mr-1.5" /> Convert to matter
               </Button>
             )}
 
             {request.on_hold && (
-              <div className="text-xs text-warning bg-warning/10 p-2 rounded">
+              <div className="text-xs p-2 rounded" style={{ backgroundColor: "var(--warn-bg)", color: "var(--warn)" }}>
                 <strong>On Hold:</strong> {request.hold_reason}
               </div>
             )}
           </div>
 
-          {/* SLA Performance card */}
-          {(() => {
-            const isResBreached = request.sla_resolution_breached || (request.resolution_due_at && new Date(request.resolution_due_at) < new Date());
-            const isRespBreached = request.sla_response_breached || (request.response_due_at && new Date(request.response_due_at) < new Date());
-            const anyBreached = isResBreached || isRespBreached;
-
-            return (
-              <div
-                className={cn(
-                  "rounded-[10px] border border-[#E5E7EB] overflow-hidden",
-                  anyBreached ? "bg-[#FFF9F9]" : "bg-card"
-                )}
-              >
-                {/* Breach banner */}
-                {anyBreached && (
-                  <div className="flex items-center gap-1.5 px-4 py-2 bg-[#FEF2F2] border-b border-[#FECACA]">
-                    <AlertTriangle className="h-3.5 w-3.5 text-[#DC2626]" />
-                    <span className="text-xs font-semibold text-[#DC2626]">
-                      {isResBreached ? "Resolution" : "Response"} SLA Breached
-                    </span>
-                  </div>
-                )}
-
-                <div className="p-4 space-y-3">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">SLA Performance</span>
-                  <SLAProgressBar
-                    createdAt={request.created_at}
-                    dueAt={request.response_due_at}
-                    label="Response"
-                    metAt={request.first_responded_at}
-                  />
-                  <SLAProgressBar
-                    createdAt={request.created_at}
-                    dueAt={request.resolution_due_at}
-                    label="Resolution"
-                  />
-                  {request.sla_policy && (
-                    <p className="text-2xs text-muted-foreground">Policy: {request.sla_policy.name}</p>
-                  )}
-                </div>
+          {/* SLA card */}
+          {anyBreached ? (
+            <div className="rounded-[12px] overflow-hidden" style={{ backgroundColor: "#FFF7F7", border: "1px solid #FECACA" }}>
+              <div className="px-3 py-2 flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-[3px] text-[11px] font-bold uppercase tracking-wider text-white"
+                  style={{ backgroundColor: "var(--danger)" }}>
+                  <Flame className="h-3 w-3" /> Resolution SLA breached
+                </span>
               </div>
-            );
-          })()}
+              <div className="px-4 pb-4 space-y-2.5">
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.12em]" style={{ color: "var(--text-3)" }}>SLA Timeline</p>
+                {/* Visual timeline */}
+                <div className="relative pt-3 pb-7">
+                  {(() => {
+                    const opened = new Date(request.created_at).getTime();
+                    const due = request.resolution_due_at ? new Date(request.resolution_due_at).getTime() : opened;
+                    const now = Date.now();
+                    const total = Math.max(now - opened, 1);
+                    const greenPct = Math.max(0, Math.min(100, ((due - opened) / total) * 100));
+                    return (
+                      <div className="relative h-1 rounded-full bg-muted/40 overflow-visible">
+                        <div className="absolute left-0 top-0 bottom-0 rounded-l-full"
+                          style={{ width: `${greenPct}%`, backgroundColor: "var(--ok)" }} />
+                        <div className="absolute top-0 bottom-0 rounded-r-full"
+                          style={{ left: `${greenPct}%`, right: 0, backgroundColor: "var(--danger)" }} />
+                        {/* Opened */}
+                        <div className="absolute -top-1 left-0 -translate-x-1/2 h-3 w-3 rounded-full bg-white" style={{ border: "2px solid var(--ok)" }} />
+                        <span className="absolute top-3.5 left-0 -translate-x-1/2 text-[10px] tnum" style={{ color: "var(--text-3)" }}>Opened</span>
+                        {/* Due */}
+                        <div className="absolute -top-1 h-3 w-3 rounded-full bg-white" style={{ left: `${greenPct}%`, transform: "translateX(-50%)", border: "2px solid var(--danger)" }} />
+                        <span className="absolute top-3.5 text-[10px] tnum" style={{ left: `${greenPct}%`, transform: "translateX(-50%)", color: "var(--danger)" }}>Due</span>
+                        {/* NOW */}
+                        <div className="absolute -top-[5px] right-0 translate-x-1/2 h-[14px] w-[14px] rounded-full ring-2"
+                          style={{ backgroundColor: "var(--danger)", borderColor: "white", border: "2px solid white", boxShadow: "0 0 0 2px var(--danger)" }} />
+                        <span className="absolute top-4 right-0 translate-x-1/2 text-[10px] font-bold tnum" style={{ color: "var(--danger)" }}>NOW</span>
+                      </div>
+                    );
+                  })()}
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t" style={{ borderColor: "#FECACA" }}>
+                  <span className="text-[11px] font-semibold tnum" style={{ color: "var(--danger)" }}>
+                    Resolution due — Overdue {overdueDur(request.resolution_due_at)}
+                  </span>
+                  <span className="text-[11px] font-semibold tnum" style={{ color: request.first_responded_at ? "var(--ok)" : "var(--text-3)" }}>
+                    First response — {request.first_responded_at ? "Met" : "—"}
+                  </span>
+                </div>
+                {request.sla_policy && (
+                  <p className="text-[10.5px]" style={{ color: "var(--text-3)" }}>Policy: {request.sla_policy.name}</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-[12px] border bg-card p-4 space-y-3">
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-3)" }}>SLA Performance</span>
+              <SLAProgressBar createdAt={request.created_at} dueAt={request.response_due_at} label="Response" metAt={request.first_responded_at} />
+              <SLAProgressBar createdAt={request.created_at} dueAt={request.resolution_due_at} label="Resolution" />
+              {request.sla_policy && <p className="text-[10.5px]" style={{ color: "var(--text-3)" }}>Policy: {request.sla_policy.name}</p>}
+            </div>
+          )}
 
           {/* Assignment */}
-          <Card>
+          <Card id="assignment-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm">Assignment</CardTitle>
             </CardHeader>
