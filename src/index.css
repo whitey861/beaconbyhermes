@@ -116,6 +116,8 @@
     --ws-dark-token: var(--ws-dark);
     --ws-50: var(--ws-light);
     --ws-100: var(--ws-light);
+    --ws-tint: color-mix(in srgb, var(--ws) 5%, transparent);
+    --shadow-3: 0 12px 40px -8px rgba(15, 23, 42, 0.28), 0 4px 12px -4px rgba(15, 23, 42, 0.18);
   }
 
   /* Per-workspace static tints (used when explicitly themed via data-ws scope) */
