@@ -218,6 +218,32 @@ export default function ProblemDetailPage() {
             </CardContent>
           </Card>
 
+          {problem.is_known_error && (
+            <div style={{
+              background: "var(--warn-bg)",
+              border: "1px solid var(--warn)",
+              borderRadius: 12,
+              padding: 14,
+            }}>
+              <div className="flex items-center gap-2" style={{ color: "var(--warn)", fontWeight: 700, fontSize: 13 }}>
+                ⚠ Known Error — Workaround available
+              </div>
+              {problem.workaround && (
+                <p style={{ fontSize: 12, color: "var(--text-2)", marginTop: 6, lineHeight: 1.5 }} className="line-clamp-3">
+                  {problem.workaround}
+                </p>
+              )}
+              {problem.kb_article_id && (
+                <button
+                  onClick={() => navigate(`/knowledge/article/${problem.kb_article_id}`)}
+                  style={{ fontSize: 12, color: "var(--warn)", fontWeight: 600, marginTop: 8, textDecoration: "underline" }}
+                >
+                  View KB article →
+                </button>
+              )}
+            </div>
+          )}
+
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm">Assigned To</CardTitle></CardHeader>
             <CardContent>
