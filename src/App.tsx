@@ -130,6 +130,7 @@ function ProtectedRoutes() {
           <Route path="/director-reports" element={<DirectorReportsPage />} />
           <Route path="/reports/executive" element={<ExecutiveDashboardPage />} />
           <Route path="/agent/incidents" element={<IncidentQueuePage />} />
+          <Route path="/agent/incidents/:id" element={<AgentRequestDetailPage />} />
           <Route path="/agent/scheduled" element={<ScheduledTasksPage />} />
           <Route path="/agent/scheduled/new" element={<ScheduledTaskFormPage />} />
           <Route path="/agent/scheduled/:id" element={<ScheduledTaskDetailPage />} />
