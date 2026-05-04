@@ -311,6 +311,8 @@ export type Database = {
           asset_tag: string | null
           asset_type_id: string | null
           assigned_to_id: string | null
+          cost_centre: string | null
+          cpu: string | null
           created_at: string | null
           custom_fields: Json | null
           id: string
@@ -326,6 +328,7 @@ export type Database = {
           os_version: string | null
           purchase_cost: number | null
           purchase_date: string | null
+          ram: string | null
           serial_number: string | null
           status: string | null
           updated_at: string | null
@@ -336,6 +339,8 @@ export type Database = {
           asset_tag?: string | null
           asset_type_id?: string | null
           assigned_to_id?: string | null
+          cost_centre?: string | null
+          cpu?: string | null
           created_at?: string | null
           custom_fields?: Json | null
           id?: string
@@ -351,6 +356,7 @@ export type Database = {
           os_version?: string | null
           purchase_cost?: number | null
           purchase_date?: string | null
+          ram?: string | null
           serial_number?: string | null
           status?: string | null
           updated_at?: string | null
@@ -361,6 +367,8 @@ export type Database = {
           asset_tag?: string | null
           asset_type_id?: string | null
           assigned_to_id?: string | null
+          cost_centre?: string | null
+          cpu?: string | null
           created_at?: string | null
           custom_fields?: Json | null
           id?: string
@@ -376,6 +384,7 @@ export type Database = {
           os_version?: string | null
           purchase_cost?: number | null
           purchase_date?: string | null
+          ram?: string | null
           serial_number?: string | null
           status?: string | null
           updated_at?: string | null
