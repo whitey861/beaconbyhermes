@@ -220,11 +220,13 @@ export default function DirectorOverviewTab({ requests, priorRequests, workspace
               const filled = (sla / 100) * c;
               return (
                 <li key={ws.id} className="flex items-center gap-3">
-                  <svg width="42" height="42" viewBox="0 0 42 42" className="-rotate-90 flex-shrink-0">
-                    <circle cx="21" cy="21" r={r} fill="none" stroke="var(--border)" strokeWidth="3" />
-                    <circle cx="21" cy="21" r={r} fill="none" stroke={colour} strokeWidth="3" strokeDasharray={`${filled} ${c}`} strokeLinecap="round" />
-                    <text x="21" y="22" textAnchor="middle" className="rotate-90 origin-center" style={{ fontFamily: "Sora, system-ui, sans-serif", fontWeight: 600, fontSize: 11, fill: colour, transformBox: "fill-box", transformOrigin: "center" }} transform="rotate(90 21 21)">{sla}%</text>
-                  </svg>
+                  <div className="relative flex-shrink-0" style={{ width: 42, height: 42 }}>
+                    <svg width="42" height="42" viewBox="0 0 42 42" className="-rotate-90">
+                      <circle cx="21" cy="21" r={r} fill="none" stroke="var(--border)" strokeWidth="3" />
+                      <circle cx="21" cy="21" r={r} fill="none" stroke={colour} strokeWidth="3" strokeDasharray={`${filled} ${c}`} strokeLinecap="round" />
+                    </svg>
+                    <span className="absolute inset-0 flex items-center justify-center tnum" style={{ fontFamily: "Sora, system-ui, sans-serif", fontWeight: 600, fontSize: 13, color: colour }}>{sla}%</span>
+                  </div>
                   <div className="min-w-0">
                     <div className="text-[12px] font-medium truncate" style={{ color: "var(--text)" }}>{ws.name}</div>
                     <div className="text-[11px]" style={{ color: "var(--text-3)" }}>Target 90%</div>
