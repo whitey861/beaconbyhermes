@@ -1,15 +1,15 @@
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, BookOpen, Eye, Clock, FolderOpen } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Search, BookOpen, Plus, FileText } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
 
 export default function KnowledgeBasePage() {
   const navigate = useNavigate();
+  const { isAgent } = useAuth() as any;
   const [articles, setArticles] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [workspaces, setWorkspaces] = useState<any[]>([]);
@@ -20,9 +20,9 @@ export default function KnowledgeBasePage() {
   useEffect(() => {
     Promise.all([
       supabase.from("kb_articles")
-        .select("id, title, summary, views, slug, updated_at, tags, workspace_id, category:category_id(id, name), workspaces:workspace_id(short_name, colour, slug)")
+        .select("id, title, summary, views, slug, updated_at, tags, workspace_id, helpful_count, not_helpful_count, category:category_id(id, name), workspaces:workspace_id(short_name, colour, slug)")
         .eq("status", "published").eq("visibility", "all_staff").order("views", { ascending: false }),
-      supabase.from("kb_categories").select("id, name, workspace_id, workspaces:workspace_id(short_name, colour)").eq("is_active", true),
+      supabase.from("kb_categories").select("id, name, workspace_id, workspaces:workspace_id(short_name, colour, slug)").eq("is_active", true),
       supabase.from("workspaces").select("id, slug, short_name, colour").eq("is_active", true).order("sort_order"),
     ]).then(([artRes, catRes, wsRes]) => {
       if (artRes.data) setArticles(artRes.data);
@@ -32,18 +32,15 @@ export default function KnowledgeBasePage() {
     });
   }, []);
 
-  const filtered = useMemo(() => {
-    let result = articles;
-    if (wsFilter !== "all") result = result.filter(a => a.workspaces?.slug === wsFilter);
+  const filteredArticles = useMemo(() => {
+    let r = articles;
+    if (wsFilter !== "all") r = r.filter(a => a.workspaces?.slug === wsFilter);
     if (search) {
       const s = search.toLowerCase();
-      result = result.filter(a => a.title.toLowerCase().includes(s) || a.summary?.toLowerCase().includes(s) || a.tags?.some((t: string) => t.toLowerCase().includes(s)));
+      r = r.filter(a => a.title.toLowerCase().includes(s) || a.summary?.toLowerCase().includes(s) || a.tags?.some((t: string) => t.toLowerCase().includes(s)));
     }
-    return result;
+    return r;
   }, [articles, wsFilter, search]);
-
-  const popular = filtered.slice(0, 6);
-  const recent = [...filtered].sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()).slice(0, 6);
 
   const filteredCategories = useMemo(() => {
     if (wsFilter === "all") return categories;
@@ -51,105 +48,187 @@ export default function KnowledgeBasePage() {
     return categories.filter(c => c.workspace_id === ws?.id);
   }, [categories, wsFilter, workspaces]);
 
+  const popular = filteredArticles.slice(0, 8);
+
+  const helpfulPct = (a: any) => {
+    const up = a.helpful_count ?? 0; const dn = a.not_helpful_count ?? 0;
+    if (up + dn === 0) return null;
+    return Math.round((up / (up + dn)) * 100);
+  };
+
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-lg font-semibold">Knowledge Base</h1>
-        <p className="text-sm text-muted-foreground">Find answers, guides, and helpful resources</p>
-      </div>
-
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input placeholder="Search articles..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 h-10" />
-      </div>
-
-      <Tabs value={wsFilter} onValueChange={setWsFilter}>
-        <TabsList className="h-8">
-          <TabsTrigger value="all" className="text-xs h-7">All</TabsTrigger>
-          {workspaces.map(ws => (
-            <TabsTrigger key={ws.slug} value={ws.slug} className="text-xs h-7">{ws.short_name}</TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-
-      {/* Categories */}
-      {filteredCategories.length > 0 && !search && (
+    <div className="max-w-6xl mx-auto px-6 py-6 space-y-6">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Categories</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          <h1 className="font-display" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--text)" }}>Knowledge Base</h1>
+          <p style={{ fontSize: 13, color: "var(--text-3)", marginTop: 4 }}>Guides, how-tos and answers</p>
+        </div>
+        {isAgent && (
+          <Button
+            onClick={() => navigate("/agent/knowledge/new")}
+            style={{ backgroundColor: "var(--ws)", color: "var(--ws-text)", height: 36, borderRadius: 8 }}
+            className="hover:opacity-90"
+          >
+            <Plus className="h-4 w-4 mr-1.5" /> New Article
+          </Button>
+        )}
+      </div>
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5" style={{ color: "var(--ws)" }} />
+        <Input
+          placeholder="Search articles and guides…"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          style={{
+            height: 48,
+            paddingLeft: 44,
+            background: "var(--surface)",
+            border: "1px solid hsl(var(--border))",
+            borderRadius: 12,
+            fontSize: 15,
+          }}
+          onFocus={e => {
+            e.currentTarget.style.borderColor = "var(--ws)";
+            e.currentTarget.style.boxShadow = "0 0 0 3px var(--ws-tint)";
+          }}
+          onBlur={e => {
+            e.currentTarget.style.borderColor = "hsl(var(--border))";
+            e.currentTarget.style.boxShadow = "none";
+          }}
+        />
+      </div>
+
+      {/* Workspace tabs */}
+      <div style={{ borderBottom: "1px solid hsl(var(--border))" }} className="flex gap-1 overflow-x-auto">
+        {[{ slug: "all", short_name: "All" }, ...workspaces].map(w => {
+          const active = wsFilter === w.slug;
+          return (
+            <button
+              key={w.slug}
+              onClick={() => setWsFilter(w.slug)}
+              style={{
+                padding: "10px 14px",
+                fontSize: 13,
+                fontWeight: active ? 600 : 500,
+                color: active ? "var(--ws)" : "var(--text-3)",
+                borderBottom: active ? "2px solid var(--ws)" : "2px solid transparent",
+                marginBottom: -1,
+                whiteSpace: "nowrap",
+                background: "transparent",
+              }}
+            >
+              {w.short_name}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Categories grid */}
+      {filteredCategories.length > 0 && (
+        <div>
+          <div className="grid gap-3.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" }}>
             {filteredCategories.map(cat => {
-              const count = articles.filter(a => a.category?.id === cat.id).length;
+              const catArticles = articles.filter(a => a.category?.id === cat.id);
+              const recent = [...catArticles].sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())[0];
               return (
-                <Card key={cat.id} className="cursor-pointer hover:shadow-sm transition-shadow" onClick={() => navigate(`/knowledge/${cat.id}`)}>
-                  <CardContent className="p-4 flex items-center gap-3">
-                    <FolderOpen className="h-5 w-5 text-muted-foreground shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium truncate">{cat.name}</p>
-                      <p className="text-2xs text-muted-foreground">{count} article{count !== 1 ? "s" : ""}</p>
+                <button
+                  key={cat.id}
+                  onClick={() => navigate(`/knowledge/${cat.id}`)}
+                  className="text-left transition-all"
+                  style={{
+                    background: "var(--surface)",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: 12,
+                    padding: 16,
+                  }}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.transform = "translateY(-2px)";
+                    e.currentTarget.style.boxShadow = "var(--shadow-2)";
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.transform = "none";
+                    e.currentTarget.style.boxShadow = "none";
+                  }}
+                >
+                  <div className="flex items-center gap-2.5 mb-2.5">
+                    <div style={{
+                      width: 40, height: 40, borderRadius: 10,
+                      background: "var(--ws-50)",
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      color: "var(--ws)",
+                    }}>
+                      <BookOpen size={20} />
                     </div>
-                    {cat.workspaces && (
-                      <Badge variant="secondary" className="text-2xs ml-auto shrink-0" style={{ color: cat.workspaces.colour, backgroundColor: `${cat.workspaces.colour}12` }}>
-                        {cat.workspaces.short_name}
-                      </Badge>
-                    )}
-                  </CardContent>
-                </Card>
+                  </div>
+                  <p style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>{cat.name}</p>
+                  <p style={{ fontSize: 11, color: "var(--text-3)", marginTop: 2 }}>
+                    {catArticles.length} article{catArticles.length !== 1 ? "s" : ""}
+                  </p>
+                  {recent && (
+                    <p className="truncate" style={{ fontSize: 12, color: "var(--text-2)", marginTop: 8 }}>
+                      {recent.title}
+                    </p>
+                  )}
+                </button>
               );
             })}
           </div>
         </div>
       )}
 
-      {/* Popular Articles */}
+      {/* Popular articles */}
       {popular.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-            {search ? "Search Results" : "Popular Articles"}
+          <h2 className="ws-section-heading" style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>
+            Popular articles
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {popular.map(article => (
-              <Card key={article.id} className="cursor-pointer hover:shadow-sm transition-shadow" onClick={() => navigate(`/knowledge/article/${article.id}`)}>
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between gap-2 mb-1">
-                    <p className="text-sm font-medium line-clamp-2">{article.title}</p>
-                    {article.workspaces && (
-                      <Badge variant="secondary" className="text-2xs shrink-0" style={{ color: article.workspaces.colour, backgroundColor: `${article.workspaces.colour}12` }}>
-                        {article.workspaces.short_name}
-                      </Badge>
-                    )}
-                  </div>
-                  {article.summary && <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{article.summary}</p>}
-                  <div className="flex items-center gap-3 text-2xs text-muted-foreground">
-                    <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{article.views ?? 0}</span>
-                    <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{formatDistanceToNow(new Date(article.updated_at), { addSuffix: true })}</span>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+          <div style={{ background: "var(--surface)", border: "1px solid hsl(var(--border))", borderRadius: 12, overflow: "hidden" }}>
+            {popular.map((a, i) => {
+              const pct = helpfulPct(a);
+              const pctColor = pct === null ? "var(--text-3)" : pct > 70 ? "var(--ok)" : pct >= 40 ? "var(--warn)" : "var(--danger)";
+              return (
+                <button
+                  key={a.id}
+                  onClick={() => navigate(`/knowledge/article/${a.id}`)}
+                  className="w-full text-left flex items-center gap-3 hover:bg-[var(--ws-tint)] transition-colors"
+                  style={{
+                    padding: "12px 16px",
+                    borderTop: i === 0 ? "none" : "1px solid hsl(var(--border))",
+                  }}
+                >
+                  <FileText size={14} style={{ color: "var(--text-4)", flexShrink: 0 }} />
+                  <span className="flex-1 truncate" style={{ fontSize: 13, fontWeight: 500, color: "var(--text)" }}>{a.title}</span>
+                  {a.workspaces && (
+                    <span style={{
+                      fontSize: 11, fontWeight: 600,
+                      padding: "2px 8px", borderRadius: 999,
+                      background: `${a.workspaces.colour}1A`, color: a.workspaces.colour,
+                    }}>
+                      {a.workspaces.short_name}
+                    </span>
+                  )}
+                  <span style={{ fontSize: 11, color: "var(--text-3)", minWidth: 60, textAlign: "right" }}>
+                    {a.views ?? 0} views
+                  </span>
+                  {pct !== null && (
+                    <span style={{ fontSize: 11, color: pctColor, fontWeight: 600, minWidth: 56, textAlign: "right" }}>
+                      {pct}% helpful
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* Recently Updated */}
-      {!search && recent.length > 0 && (
-        <div>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Recently Updated</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {recent.map(article => (
-              <Card key={article.id} className="cursor-pointer hover:shadow-sm transition-shadow" onClick={() => navigate(`/knowledge/article/${article.id}`)}>
-                <CardContent className="p-4">
-                  <p className="text-sm font-medium line-clamp-2 mb-1">{article.title}</p>
-                  {article.category && <p className="text-2xs text-muted-foreground">{article.category.name}</p>}
-                  <p className="text-2xs text-muted-foreground mt-1">{formatDistanceToNow(new Date(article.updated_at), { addSuffix: true })}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
+      {loading && <p className="text-sm text-center py-8" style={{ color: "var(--text-3)" }}>Loading…</p>}
+      {!loading && filteredArticles.length === 0 && filteredCategories.length === 0 && (
+        <p className="text-sm text-center py-8" style={{ color: "var(--text-3)" }}>No articles found</p>
       )}
-
-      {loading && <p className="text-sm text-muted-foreground text-center py-8">Loading...</p>}
-      {!loading && filtered.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No articles found</p>}
     </div>
   );
 }
