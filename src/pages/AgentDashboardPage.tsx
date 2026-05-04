@@ -333,9 +333,12 @@ export default function AgentDashboardPage() {
       </div>
 
       {/* Two-column: act-now (left) + analytics (right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-4">
+      <div
+        className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-4"
+        style={{ overflow: "hidden" }}
+      >
         {/* LEFT — action panels */}
-        <div className="space-y-4">
+        <div className="space-y-4" style={{ minWidth: 0 }}>
           {/* SLA Breached panel */}
           <div className="rounded-[12px] bg-card border overflow-hidden"
                style={{ borderColor: "#FCA5A5", boxShadow: "0 4px 14px -6px rgba(220,38,38,0.18)" }}>
@@ -415,10 +418,10 @@ export default function AgentDashboardPage() {
                   r.priority === "high"     ? "var(--pri-high)" :
                   r.priority === "medium"   ? "var(--pri-medium)" :
                                               "var(--pri-low)";
-                return (
-                  <div key={r.id}
-                    className="relative flex items-center gap-3 pl-4 pr-3 py-2.5 border-t hover:bg-muted/30 transition-colors">
-                    <span className="absolute left-0 top-0 bottom-0 w-1" style={{ backgroundColor: priColour }} />
+                 return (
+                   <div key={r.id}
+                     className="relative flex items-center gap-3 pl-4 pr-3 py-2.5 border-t hover:bg-muted/30 transition-colors"
+                     style={{ borderLeft: `4px solid ${priColour}` }}>
                     <button className="font-mono text-[11px] font-semibold tnum w-[70px] text-left"
                       style={{ color: "var(--text-3)" }}
                       onClick={() => navigate(`/agent/requests/${r.id}`)}>
@@ -432,8 +435,8 @@ export default function AgentDashboardPage() {
                       {r.title}
                     </button>
                     <button
-                      className="text-[11.5px] font-semibold text-white rounded-[7px] px-2.5 py-1"
-                      style={{ backgroundColor: "var(--ws)" }}
+                      className="font-semibold text-white rounded-[7px] px-2.5"
+                      style={{ backgroundColor: "var(--ws)", height: 32, fontSize: "12px" }}
                       onClick={async (e) => {
                         e.stopPropagation();
                         if (!user) return;
@@ -450,15 +453,15 @@ export default function AgentDashboardPage() {
         </div>
 
         {/* RIGHT — analytics */}
-        <div className="space-y-4">
+        <div className="space-y-4" style={{ minWidth: 0 }}>
           {/* Volume area chart */}
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-[13px] font-semibold">Request volume — 14 days</CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={200}>
-                <AreaChart data={volumeByDay} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
+            <CardContent className="pb-0">
+              <ResponsiveContainer width="100%" height={220}>
+                <AreaChart data={volumeByDay} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="vCreated" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="var(--ws)" stopOpacity={0.18} />
@@ -474,8 +477,8 @@ export default function AgentDashboardPage() {
                   <YAxis tick={{ fontSize: 10, fill: "var(--text-3)" }} allowDecimals={false} axisLine={false} tickLine={false} width={28} />
                   <Tooltip />
                   <ReferenceLine x={volumeByDay[volumeByDay.length - 1]?.date} stroke="var(--text-3)" strokeDasharray="3 3" />
-                  <Area type="monotone" dataKey="created" stroke="var(--ws)" strokeWidth={2} fill="url(#vCreated)" name="Created" />
-                  <Area type="monotone" dataKey="resolved" stroke="var(--ok)" strokeWidth={2} fill="url(#vResolved)" name="Resolved" />
+                  <Area type="monotone" dataKey="created" stroke="var(--ws-it)" strokeWidth={2} fill="var(--ws-it)" fillOpacity={0.15} name="Created" />
+                  <Area type="monotone" dataKey="resolved" stroke="var(--ok)" strokeWidth={2} fill="var(--ok)" fillOpacity={0.15} name="Resolved" />
                   <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" />
                 </AreaChart>
               </ResponsiveContainer>
