@@ -607,45 +607,67 @@ export default function LegalMatterDetailPage() {
                 <Plus className="h-4 w-4 mr-1" /> Add Milestone
               </Button>
             </div>
-            {matter.statutory_deadline && (
-              <Card className={`border-l-4 ${new Date(matter.statutory_deadline) < new Date() ? "border-l-destructive" : "border-l-warning"}`}>
-                <CardContent className="py-3 flex items-center gap-3">
-                  <AlertTriangle className={`h-4 w-4 ${new Date(matter.statutory_deadline) < new Date() ? "text-destructive" : "text-warning"}`} />
-                  <div>
-                    <p className="text-sm font-medium">Statutory Deadline: {new Date(matter.statutory_deadline).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}</p>
-                    {matter.statutory_deadline_type && <p className="text-xs text-muted-foreground">{matter.statutory_deadline_type}</p>}
+            {matter.statutory_deadline && (() => {
+              const dl = new Date(matter.statutory_deadline);
+              const overdue = dl < new Date();
+              const near = !overdue && (dl.getTime() - Date.now()) < 7 * 86400000;
+              const colour = overdue ? "var(--danger)" : near ? "var(--warn)" : "var(--text)";
+              return (
+                <div style={{
+                  background: overdue ? "var(--danger-bg)" : near ? "var(--warn-bg)" : "var(--surface)",
+                  border: "1px solid hsl(var(--border))",
+                  borderLeft: `3px solid ${colour}`,
+                  borderRadius: 10, padding: "14px 16px",
+                }}>
+                  <div style={{ fontSize: 16, fontWeight: 600, color: "var(--text)" }}>Statutory Deadline</div>
+                  <div className="font-display" style={{ fontSize: 18, fontWeight: 600, color: colour, marginTop: 4 }}>
+                    {dl.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}
                   </div>
-                </CardContent>
-              </Card>
-            )}
+                  {matter.statutory_deadline_type && <p style={{ fontSize: 12, color: "var(--text-3)", marginTop: 2 }}>{matter.statutory_deadline_type}</p>}
+                </div>
+              );
+            })()}
             {milestones.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">No milestones set.</p>
+              <p className="text-sm text-center py-8" style={{ color: "var(--text-3)" }}>No milestones set.</p>
             ) : (
-              <div className="space-y-2">
-                {milestones.map(ms => {
-                  const isOverdue = !ms.completed_date && new Date(ms.due_date) < new Date();
-                  const isNear = !ms.completed_date && !isOverdue && (new Date(ms.due_date).getTime() - Date.now()) < 7 * 86400000;
-                  return (
-                    <div key={ms.id} className={`flex items-center gap-3 p-3 rounded-lg border ${ms.completed_date ? "opacity-60" : ""}`}>
-                      <Calendar className={`h-4 w-4 ${isOverdue ? "text-destructive" : isNear ? "text-warning" : ms.completed_date ? "text-green-500" : "text-primary"}`} />
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium">{ms.title}</span>
-                          {ms.is_statutory && <Badge variant="outline" className="text-2xs text-destructive border-destructive/30">Statutory</Badge>}
+              <div className="relative pl-6">
+                <div style={{ position: "absolute", left: 11, top: 4, bottom: 4, width: 1, background: "hsl(var(--border))" }} />
+                <div className="space-y-2">
+                  {milestones.map(ms => {
+                    const isOverdue = !ms.completed_date && new Date(ms.due_date) < new Date();
+                    const isNear = !ms.completed_date && !isOverdue && (new Date(ms.due_date).getTime() - Date.now()) < 7 * 86400000;
+                    const dot = ms.completed_date ? "var(--ok)" : isOverdue ? "var(--danger)" : isNear ? "var(--warn)" : LEGAL;
+                    return (
+                      <div key={ms.id} className="relative">
+                        <span style={{
+                          position: "absolute", left: -19, top: 14, width: 9, height: 9, borderRadius: 999,
+                          background: dot, boxShadow: "0 0 0 3px var(--surface)",
+                        }} />
+                        <div className="flex items-center gap-3 p-3 rounded-lg" style={{ border: "1px solid hsl(var(--border))" }}>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                              <span style={{
+                                fontSize: 14, fontWeight: 500,
+                                color: ms.completed_date ? "var(--text-3)" : "var(--text)",
+                                textDecoration: ms.completed_date ? "line-through" : "none",
+                              }}>{ms.title}</span>
+                              {ms.is_statutory && <span style={{ fontSize: 10, fontWeight: 600, color: "var(--danger)", background: "var(--danger-bg)", padding: "1px 6px", borderRadius: 4 }}>Statutory</span>}
+                            </div>
+                            <p style={{ fontFamily: "ui-monospace, SFMono-Regular, monospace", fontSize: 13, color: "var(--text-3)", marginTop: 2 }}>
+                              {new Date(ms.due_date).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}
+                              {ms.completed_date && ` · done ${new Date(ms.completed_date).toLocaleDateString("en-AU")}`}
+                            </p>
+                          </div>
+                          {!ms.completed_date && (
+                            <Button variant="ghost" size="sm" onClick={() => handleCompleteMilestone(ms.id)}>
+                              <CheckCircle2 className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          Due: {new Date(ms.due_date).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}
-                          {ms.completed_date && ` — Completed ${new Date(ms.completed_date).toLocaleDateString("en-AU")}`}
-                        </p>
                       </div>
-                      {!ms.completed_date && (
-                        <Button variant="ghost" size="sm" onClick={() => handleCompleteMilestone(ms.id)}>
-                          <CheckCircle2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             )}
           </TabsContent>
