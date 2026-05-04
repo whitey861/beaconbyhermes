@@ -20,7 +20,7 @@ import { toast } from "sonner";
 import {
   ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
   Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle, CalendarClock, Briefcase,
-  PauseCircle, ArrowRightLeft, AlertTriangle,
+  PauseCircle, ArrowRightLeft, AlertTriangle, Flame, UserCog,
 } from "lucide-react";
 import { CannedResponsePicker } from "@/components/CannedResponsePicker";
 
@@ -282,8 +282,29 @@ export default function AgentRequestDetailPage() {
 
   const totalMinutes = timeEntries.reduce((sum, t) => sum + t.minutes_spent, 0);
 
+  const isResBreached = !!(request.sla_resolution_breached ||
+    (request.resolution_due_at && new Date(request.resolution_due_at) < new Date() && !request.resolved_at));
+  const isRespBreached = !!(request.sla_response_breached ||
+    (request.response_due_at && new Date(request.response_due_at) < new Date() && !request.first_responded_at));
+  const anyBreached = isResBreached || isRespBreached;
+
+  const overdueDur = (dueAt: string | null) => {
+    if (!dueAt) return "Overdue";
+    const ms = Date.now() - new Date(dueAt).getTime();
+    const d = Math.floor(ms / 86400000);
+    const h = Math.floor((ms % 86400000) / 3600000);
+    return d > 0 ? `${d}d ${h}h` : `${h}h`;
+  };
+
   return (
-    <div className="space-y-4">
+    <div
+      className="space-y-4 -mx-4 -mt-4 md:-mx-6 md:-mt-6 px-4 md:px-6 pt-4 md:pt-6 pb-4 relative"
+      style={anyBreached ? { background: "linear-gradient(180deg, #FFF5F5 0%, transparent 280px)" } : undefined}
+    >
+      {anyBreached && (
+        <div className="absolute top-0 left-0 right-0 h-[3px]"
+          style={{ background: "linear-gradient(90deg, #E11D48, #F97316 70%, #E11D48)" }} aria-hidden />
+      )}
       {/* Header */}
       <div className="flex items-center gap-2 md:gap-3 flex-wrap">
         <Button variant="ghost" size="icon" className="shrink-0" onClick={() => navigate("/agent/requests")}>
