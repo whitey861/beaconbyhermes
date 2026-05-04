@@ -152,7 +152,7 @@ export function AppSidebar() {
         )}
       </SidebarHeader>
 
-      <SidebarContent style={{ backgroundColor: theme.dark }}>
+      <SidebarContent style={{ backgroundColor: theme.primary }}>
         {/* Staff nav - always visible */}
         <SidebarGroup>
           <SidebarGroupLabel className="text-sidebar-foreground/50 text-2xs uppercase tracking-wider">
@@ -360,7 +360,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-3" style={{ backgroundColor: theme.dark }}>
+      <SidebarFooter className="p-3 border-t border-white/12" style={{ backgroundColor: theme.primary }}>
         <DropdownMenu>
           <DropdownMenuTrigger className="w-full flex items-center gap-2 rounded-md p-1.5 text-sidebar-foreground hover:bg-white/10 transition-colors">
             <Avatar className="h-7 w-7">
