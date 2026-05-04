@@ -250,9 +250,8 @@
   background-color: var(--ws-dark);
 }
 
-/* Workspace accent border on header */
 .ws-header-border {
-  border-bottom: 2px solid var(--ws-accent);
+  border-bottom: 2px solid var(--ws-primary);
   transition: border-color var(--ws-transition);
 }
 
