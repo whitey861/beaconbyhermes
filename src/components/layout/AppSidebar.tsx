@@ -3,6 +3,7 @@ import {
   Home, Inbox, BookOpen, BarChart3, Settings,
   AlertTriangle, GitBranch, Bug, HardDrive,
   ChevronDown, LogOut, Megaphone, Zap, MessageSquare, Bell, TrendingUp, LifeBuoy, Upload, CalendarClock, Briefcase
+  , Activity
 } from "lucide-react";
 import { BeaconIcon } from "@/components/BeaconIcon";
 import { NavLink } from "@/components/NavLink";
@@ -38,6 +39,7 @@ export function AppSidebar() {
   const staffNav = [
     { title: "Portal", url: "/portal", icon: Home },
     { title: "My Requests", url: "/my-requests", icon: Inbox },
+    { title: "Request Tracking", url: "/my-requests/tracking", icon: Activity },
     { title: "Knowledge Base", url: "/knowledge", icon: BookOpen },
   ];
 
