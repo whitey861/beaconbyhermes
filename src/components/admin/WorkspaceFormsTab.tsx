@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,10 +8,14 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, GripVertical, Trash2, Eye } from "lucide-react";
+import { Plus, GripVertical, Trash2, Eye, Type, AlignLeft, ChevronDown, CheckSquare, Calendar, Hash, Mail, Paperclip } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const FIELD_TYPES = ["text", "textarea", "select", "checkbox", "date", "number", "email", "file"];
+const FIELD_ICONS: Record<string, any> = {
+  text: Type, textarea: AlignLeft, select: ChevronDown, checkbox: CheckSquare,
+  date: Calendar, number: Hash, email: Mail, file: Paperclip,
+};
 
 interface Props { workspaceId: string; }
 
@@ -37,6 +40,8 @@ export default function WorkspaceFormsTab({ workspaceId }: Props) {
   useEffect(fetch, [workspaceId]);
 
   const schemaFields = fields.filter(f => f.schema_id === selectedSchema);
+  const [activeFieldId, setActiveFieldId] = useState<string | null>(null);
+  const activeField = schemaFields.find(f => f.id === activeFieldId) ?? null;
 
   const createSchema = async () => {
     await supabase.from("form_schemas").insert({ ...newSchema, workspace_id: workspaceId });
@@ -63,27 +68,76 @@ export default function WorkspaceFormsTab({ workspaceId }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 flex-wrap">
+      {/* Schema selector — underline tabs */}
+      <div className="flex items-center gap-1 border-b overflow-x-auto" style={{ borderColor: "var(--border)" }}>
         {schemas.map(s => (
-          <Button key={s.id} size="sm" variant={selectedSchema === s.id ? "default" : "outline"} className="h-7 text-xs" onClick={() => setSelectedSchema(s.id)}>
+          <button
+            key={s.id}
+            onClick={() => { setSelectedSchema(s.id); setActiveFieldId(null); }}
+            className="relative px-3 py-2 text-[13px] font-medium whitespace-nowrap"
+            style={{ color: selectedSchema === s.id ? "var(--ws)" : "var(--text-3)" }}
+          >
             {s.name}
-          </Button>
+            {selectedSchema === s.id && <span className="absolute left-0 right-0 -bottom-px h-[2px]" style={{ background: "var(--ws)" }} />}
+          </button>
         ))}
-        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setShowNew(true)}><Plus className="h-3 w-3 mr-1" /> New Schema</Button>
+        <button
+          onClick={() => setShowNew(true)}
+          className="px-3 py-2 text-[12px] font-medium ml-1 inline-flex items-center gap-1"
+          style={{ color: "var(--ws)" }}
+        >
+          <Plus className="h-3.5 w-3.5" /> New Schema
+        </button>
       </div>
 
       {selectedSchema && (
-        <Card>
-          <CardHeader className="pb-2 flex flex-row items-center justify-between">
-            <CardTitle className="text-sm">Fields</CardTitle>
-            <div className="flex gap-1">
-              <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setPreview(!preview)}><Eye className="h-3 w-3 mr-1" /> {preview ? "Editor" : "Preview"}</Button>
-              <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setShowAddField(true)}><Plus className="h-3 w-3 mr-1" /> Add Field</Button>
+        <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4">
+          {/* Left: field list */}
+          <div className="rounded-[12px] border bg-white flex flex-col overflow-hidden" style={{ borderColor: "var(--border)" }}>
+            <div className="flex items-center justify-between px-3 py-2 border-b" style={{ borderColor: "var(--border)" }}>
+              <span className="text-[12px] font-semibold uppercase tracking-wide" style={{ color: "var(--text-3)" }}>Fields</span>
+              <button onClick={() => setPreview(!preview)} className="text-[11px] font-medium inline-flex items-center gap-1" style={{ color: "var(--ws)" }}>
+                <Eye className="h-3 w-3" /> {preview ? "Editor" : "Preview"}
+              </button>
             </div>
-          </CardHeader>
-          <CardContent>
+            <div className="flex-1 overflow-y-auto">
+              {schemaFields.map(f => {
+                const Icon = FIELD_ICONS[f.field_type] ?? Type;
+                const active = activeFieldId === f.id;
+                return (
+                  <div
+                    key={f.id}
+                    onClick={() => setActiveFieldId(f.id)}
+                    className="flex items-center gap-2 h-10 px-3 cursor-pointer border-b last:border-b-0 transition-colors"
+                    style={{
+                      borderColor: "var(--border)",
+                      background: active ? "var(--ws-tint)" : "transparent",
+                      borderLeft: active ? "3px solid var(--ws)" : "3px solid transparent",
+                    }}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" style={{ color: "var(--ws)" }} />
+                    <span className="text-[13px] font-medium truncate flex-1" style={{ color: "var(--text)" }}>{f.label}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded" style={{ background: "var(--surface-3)", color: "var(--text-3)" }}>{f.field_type}</span>
+                    {f.is_required && <span className="text-[10px]" style={{ color: "var(--danger, #DC2626)" }}>*</span>}
+                    <GripVertical className="h-3 w-3" style={{ color: "var(--text-4)" }} />
+                  </div>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAddField(true)}
+              className="w-full h-9 flex items-center justify-center gap-1.5 text-[12px] font-medium text-white border-t"
+              style={{ background: "var(--ws)", borderColor: "var(--border)" }}
+            >
+              <Plus className="h-3.5 w-3.5" /> Add field
+            </button>
+          </div>
+
+          {/* Right: editor / preview */}
+          <div className="rounded-[14px] border bg-white p-5" style={{ borderColor: "var(--border)" }}>
             {preview ? (
-              <div className="space-y-3 p-3 border rounded bg-muted/30">
+              <div className="space-y-3">
                 {schemaFields.map(f => (
                   <div key={f.id}>
                     <Label className="text-xs">{f.label} {f.is_required && <span className="text-destructive">*</span>}</Label>
@@ -98,24 +152,40 @@ export default function WorkspaceFormsTab({ workspaceId }: Props) {
                   </div>
                 ))}
               </div>
-            ) : (
-              <div className="space-y-1">
-                {schemaFields.map(f => (
-                  <div key={f.id} className="flex items-center justify-between text-xs border-b pb-1">
-                    <div className="flex items-center gap-2">
-                      <GripVertical className="h-3 w-3 text-muted-foreground" />
-                      <span className="font-medium">{f.label}</span>
-                      <Badge variant="outline" className="text-[9px]">{f.field_type}</Badge>
-                      <span className="text-muted-foreground font-mono">{f.field_key}</span>
-                      {f.is_required && <Badge variant="destructive" className="text-[8px]">Required</Badge>}
-                    </div>
-                    <Button size="sm" variant="ghost" className="h-5 w-5 p-0 text-destructive" onClick={() => deleteField(f.id)}><Trash2 className="h-3 w-3" /></Button>
+            ) : activeField ? (
+              <div className="space-y-5">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--text-3)" }}>Basics</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><Label className="text-xs">Label</Label><Input value={activeField.label} readOnly className="h-9 text-sm" /></div>
+                    <div><Label className="text-xs">Field Key</Label><Input value={activeField.field_key} readOnly className="h-9 text-sm font-mono" /></div>
                   </div>
-                ))}
+                  <div className="mt-3">
+                    <Label className="text-xs">Type</Label>
+                    <Input value={activeField.field_type} readOnly className="h-9 text-sm capitalize" />
+                  </div>
+                </div>
+                <div className="border-t pt-4" style={{ borderColor: "var(--border)" }}>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--text-3)" }}>Help & Validation</p>
+                  <div className="space-y-3">
+                    <div><Label className="text-xs">Placeholder</Label><Input value={activeField.placeholder ?? ""} readOnly className="h-9 text-sm" /></div>
+                    <div><Label className="text-xs">Help Text</Label><Input value={activeField.help_text ?? ""} readOnly className="h-9 text-sm" /></div>
+                    <div className="flex items-center gap-2"><Switch checked={activeField.is_required} disabled /><Label className="text-xs">Required</Label></div>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2 pt-3 border-t" style={{ borderColor: "var(--border)" }}>
+                  <Button variant="outline" size="sm" className="h-9 text-destructive" onClick={() => deleteField(activeField.id)}>
+                    <Trash2 className="h-3.5 w-3.5 mr-1" /> Delete
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-12 text-[13px]" style={{ color: "var(--text-3)" }}>
+                Select a field to edit, or add a new one.
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       <Dialog open={showNew} onOpenChange={setShowNew}>
