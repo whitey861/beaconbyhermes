@@ -1,11 +1,57 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
+    /* === Beacon brand & neutral tokens === */
+    --bcn-primary: #1B4F8A;
+    --bcn-accent: #00A651;
+
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --surface-2: #FAFBFD;
+    --surface-3: #F0F3F7;
+    --border-strong: #D2D8E0;
+    --text: #1A1A2E;
+    --text-2: #4A5160;
+    --text-3: #7A8294;
+    --text-4: #A6ACBA;
+
+    /* Workspace primaries (fixed) */
+    --ws-it: #1B4F8A;       --ws-it-dark: #0F2D54;
+    --ws-hr: #6D28D9;       --ws-hr-dark: #4C1D95;
+    --ws-legal: #1E3A8A;    --ws-legal-dark: #172554;
+    --ws-finance: #065F46;  --ws-finance-dark: #022C22;
+    --ws-payroll: #9D174D;  --ws-payroll-dark: #5C0F2E;
+
+    /* Per-workspace tints */
+    --ws-it-50: #EEF3F9;  --ws-it-100: #DBE6F1;  --ws-it-200: #B7CDE3;
+    --ws-hr-50: #F5F0FE;  --ws-hr-100: #EBE0FD;
+    --ws-legal-50: #EEF1FA;
+    --ws-finance-50: #ECF6F2;
+    --ws-payroll-50: #FAEEF2;
+
+    /* Status */
+    --status-new: #2563EB;       --status-new-bg: #EFF4FE;
+    --status-assigned: #7C3AED;  --status-assigned-bg: #F4EEFE;
+    --status-progress: #D97706;  --status-progress-bg: #FEF6E7;
+    --status-pending: #6B7280;   --status-pending-bg: #F3F4F6;
+    --status-resolved: #059669;  --status-resolved-bg: #ECFAF3;
+    --status-closed: #4B5563;    --status-closed-bg: #EEF0F3;
+
+    /* Priority */
+    --pri-critical: #DC2626;
+    --pri-high: #EA580C;
+    --pri-medium: #CA8A04;
+    --pri-low: #2563EB;
+
+    /* SLA / urgency */
+    --danger: #DC2626;  --danger-bg: #FEF1F1;
+    --warn: #D97706;    --warn-bg: #FEF6E7;
+    --ok: #059669;      --ok-bg: #ECFAF3;
+
+    /* === Existing HSL design tokens (kept for shadcn compatibility) === */
     --background: 216 25% 97%;
     --foreground: 240 40% 13%;
 
@@ -59,7 +105,32 @@
     --ws-accent-rgb: 0, 166, 81;
     --ws-transition: 300ms ease;
 
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    /* Default active workspace tokens (inherited unless data-ws scope overrides) */
+    --ws: var(--ws-it);
+    --ws-dark-token: var(--ws-it-dark);
+    --ws-50: var(--ws-it-50);
+    --ws-100: var(--ws-it-100);
+
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  /* Per-workspace scoping: <div data-ws="it"> exposes --ws / --ws-dark-token / --ws-50 / --ws-100 */
+  [data-ws="it"]      { --ws: var(--ws-it);      --ws-dark-token: var(--ws-it-dark);      --ws-50: var(--ws-it-50);      --ws-100: var(--ws-it-100); }
+  [data-ws="hr"]      { --ws: var(--ws-hr);      --ws-dark-token: var(--ws-hr-dark);      --ws-50: var(--ws-hr-50);      --ws-100: var(--ws-hr-100); }
+  [data-ws="legal"]   { --ws: var(--ws-legal);   --ws-dark-token: var(--ws-legal-dark);   --ws-50: var(--ws-legal-50);   --ws-100: var(--ws-legal-50); }
+  [data-ws="finance"] { --ws: var(--ws-finance); --ws-dark-token: var(--ws-finance-dark); --ws-50: var(--ws-finance-50); --ws-100: var(--ws-finance-50); }
+  [data-ws="payroll"] { --ws: var(--ws-payroll); --ws-dark-token: var(--ws-payroll-dark); --ws-50: var(--ws-payroll-50); --ws-100: var(--ws-payroll-50); }
+
+  h1, h2, h3, h4 {
+    font-family: 'Sora', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  /* Tabular numerics everywhere numbers matter */
+  .tnum, kbd, .font-mono {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
   }
 
   .dark {
@@ -141,7 +212,6 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
