@@ -132,6 +132,10 @@ export default function AssetDetailPage() {
       purchase_cost: form.purchase_cost ? parseFloat(form.purchase_cost) : null,
       warranty_expiry: form.warranty_expiry || null, notes: form.notes,
       mac_address: form.mac_address,
+      ip_address: form.ip_address || null,
+      cpu: form.cpu || null,
+      ram: form.ram || null,
+      cost_centre: form.cost_centre || null,
     }).eq("id", id);
     if (error) toast.error(error.message);
     else { toast.success("Asset saved"); loadData(); }
