@@ -412,19 +412,30 @@ export default function LegalMatterDetailPage() {
             ) : (
               <div className="space-y-2">
                 {documents.filter(d => d.is_current_version).map(doc => (
-                  <div key={doc.id} className={`flex items-center gap-3 p-3 rounded-lg border ${doc.is_privileged ? "border-amber-200 bg-amber-50/50" : ""}`}>
-                    <FileText className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                  <div
+                    key={doc.id}
+                    className="flex items-center gap-3 p-3 rounded-lg border"
+                    style={doc.is_privileged ? {
+                      background: "#FEF9E7",
+                      borderColor: "hsl(var(--border))",
+                      borderLeft: "2px solid #D97706",
+                    } : { borderColor: "hsl(var(--border))" }}
+                  >
+                    <FileText size={16} style={{ color: FILE_ICON_COLOUR(doc.mime_type, doc.file_name), flexShrink: 0 }} />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{doc.title}</p>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <Badge variant="outline" className="text-2xs">{DOC_TYPE_LABELS[doc.document_type] || doc.document_type}</Badge>
-                        {doc.is_privileged && <Scale className="h-3 w-3 text-amber-600" />}
-                        <span className="text-2xs text-muted-foreground">v{doc.version}</span>
-                        <span className="text-2xs text-muted-foreground">{doc.uploader?.full_name}</span>
+                      <p className="truncate" style={{ fontSize: 13, fontWeight: 500, color: "var(--text)" }}>{doc.title}</p>
+                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                        <span style={{ fontSize: 10, color: "var(--text-3)", background: "var(--surface-3)", padding: "1px 6px", borderRadius: 4 }}>
+                          {DOC_TYPE_LABELS[doc.document_type] || doc.document_type}
+                        </span>
+                        <span style={{ fontSize: 10, color: "var(--text-3)", background: "var(--surface-3)", padding: "1px 6px", borderRadius: 4 }}>v{doc.version}</span>
+                        {doc.is_privileged && <span style={{ color: "#D97706", fontSize: 12 }}>⚖</span>}
+                        <span style={{ fontSize: 11, color: "var(--text-3)" }}>{doc.uploader?.full_name}</span>
+                        <span style={{ fontSize: 11, color: "var(--text-3)" }}>· {new Date(doc.created_at).toLocaleDateString("en-AU")}</span>
                       </div>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDownloadDoc(doc)}>
-                      <Download className="h-4 w-4" />
+                    <Button variant="outline" size="sm" style={{ height: 30, borderRadius: 7 }} onClick={() => handleDownloadDoc(doc)}>
+                      <Download className="h-3.5 w-3.5 mr-1" /> Download
                     </Button>
                   </div>
                 ))}
