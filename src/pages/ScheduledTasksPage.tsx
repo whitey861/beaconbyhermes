@@ -198,18 +198,28 @@ export default function ScheduledTasksPage() {
     }
   };
 
+  const Chip = ({ active, onClick, children }: any) => (
+    <button
+      onClick={onClick}
+      className="inline-flex items-center px-3 h-7 rounded-full text-[11px] font-semibold transition-colors"
+      style={{
+        background: active ? "var(--ws-50)" : "var(--surface-3)",
+        color: active ? "var(--ws)" : "var(--text-3)",
+      }}
+    >{children}</button>
+  );
+
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="mx-auto w-full max-w-[1100px] px-4 pt-8 pb-12 space-y-6">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Scheduled Tasks</h1>
-          <p className="text-sm text-muted-foreground">Automatically generated requests and changes</p>
+          <h1 className="text-[28px] font-semibold leading-tight" style={{ fontFamily: "var(--font-display, Sora, Inter, sans-serif)" }}>Scheduled Tasks</h1>
+          <p className="text-[13px] mt-1" style={{ color: "var(--text-3)" }}>Automatically generated requests and changes</p>
         </div>
-        <Button onClick={() => navigate("/agent/scheduled/new")} className="gap-2">
-          <Plus className="h-4 w-4" />
-          New Schedule
+        <Button onClick={() => navigate("/agent/scheduled/new")} className="h-10 px-4 text-[13px] font-semibold text-white" style={{ background: "var(--ws)" }}>
+          <Plus className="h-4 w-4 mr-1.5" /> New Schedule
         </Button>
-      </div>
+      </header>
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
@@ -224,27 +234,23 @@ export default function ScheduledTasksPage() {
         </TabsList>
 
         <TabsContent value="schedules" className="space-y-4">
-          <div className="flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search schedules..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: "var(--text-3)" }} />
+              <Input placeholder="Search schedules..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 h-9" />
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="paused">Paused</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="request">Requests</SelectItem>
-                <SelectItem value="change">Changes</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-semibold uppercase tracking-wide mr-1" style={{ color: "var(--text-4)" }}>Status</span>
+              <Chip active={statusFilter === "all"} onClick={() => setStatusFilter("all")}>All</Chip>
+              <Chip active={statusFilter === "active"} onClick={() => setStatusFilter("active")}>Active</Chip>
+              <Chip active={statusFilter === "paused"} onClick={() => setStatusFilter("paused")}>Paused</Chip>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-semibold uppercase tracking-wide mr-1" style={{ color: "var(--text-4)" }}>Generates</span>
+              <Chip active={typeFilter === "all"} onClick={() => setTypeFilter("all")}>All</Chip>
+              <Chip active={typeFilter === "request"} onClick={() => setTypeFilter("request")}>Requests</Chip>
+              <Chip active={typeFilter === "change"} onClick={() => setTypeFilter("change")}>Changes</Chip>
+            </div>
           </div>
 
           {loading ? (
@@ -264,35 +270,55 @@ export default function ScheduledTasksPage() {
             <div className="space-y-3">
               {filtered.map(t => {
                 const sched = t.scheduled_template_schedules?.[0];
-                const isOverdue = t.next_run_at && new Date(t.next_run_at) < new Date();
+                const nextRun = t.next_run_at ? new Date(t.next_run_at) : null;
+                const now = new Date();
+                const isOverdue = nextRun && nextRun < now;
+                const isToday = nextRun && nextRun.toDateString() === now.toDateString() && !isOverdue;
+                const nextChipBg = isOverdue ? "var(--danger-bg)" : isToday ? "#FEF3C7" : "var(--surface-3)";
+                const nextChipFg = isOverdue ? "var(--danger)" : isToday ? "#92400E" : "var(--text-3)";
                 const assignedName = t.generates === "request" 
                   ? profiles[t.request_assigned_to_id || ""]
                   : profiles[t.change_assigned_to_id || ""];
                 const teamName = teams[t.request_assigned_team_id || ""];
+                const isChange = t.generates === "change";
 
                 return (
-                  <Card key={t.id} className={`overflow-hidden cursor-pointer hover:shadow-md transition-shadow ${isOverdue ? "ring-1 ring-amber-400" : ""}`}
-                    onClick={() => navigate(`/agent/scheduled/${t.id}`)}>
-                    <div className="flex">
-                      <div className={`w-1.5 ${t.is_active ? "bg-green-500" : "bg-muted-foreground/30"}`} />
-                      <CardContent className="flex-1 p-4 space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-semibold text-foreground truncate">{t.name}</span>
-                            <Badge variant={t.generates === "request" ? "default" : "secondary"} className="shrink-0 text-xs">
-                              {t.generates === "request" ? "Request" : "Change"}
-                            </Badge>
-                            {isOverdue && <Badge variant="outline" className="text-xs shrink-0 border-destructive text-destructive">Overdue</Badge>}
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
-                            <Switch checked={t.is_active} onCheckedChange={() => toggleActive(t)} />
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/agent/scheduled/${t.id}/edit`)}>
-                              <Pencil className="h-3.5 w-3.5" />
+                  <div
+                    key={t.id}
+                    onClick={() => navigate(`/agent/scheduled/${t.id}`)}
+                    className="group relative bg-white cursor-pointer transition-shadow hover:shadow-md"
+                    style={{
+                      borderRadius: 12,
+                      border: "1px solid var(--border)",
+                      borderLeft: `3px solid ${t.is_active ? "var(--ok)" : "var(--border-strong)"}`,
+                      padding: 16,
+                    }}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-[14px] font-semibold truncate" style={{ color: "var(--text)" }}>{t.name}</span>
+                          <span
+                            className="inline-flex items-center px-2 h-[20px] text-[10px] font-semibold rounded-full shrink-0"
+                            style={{
+                              background: isChange ? "#FEF3C7" : "var(--ws-50)",
+                              color: isChange ? "#92400E" : "var(--ws)",
+                            }}
+                          >{isChange ? "Change" : "Request"}</span>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
+                          <Switch checked={t.is_active} onCheckedChange={() => toggleActive(t)} />
+                          <div className="hidden group-hover:flex items-center gap-0.5">
+                            <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px]" onClick={() => navigate(`/agent/scheduled/${t.id}/edit`)}>
+                              <Pencil className="h-3 w-3 mr-1" /> Edit
+                            </Button>
+                            <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px]" onClick={() => duplicateTemplate(t)}>
+                              <RotateCcw className="h-3 w-3 mr-1" /> Run Now
                             </Button>
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive">
-                                  <Trash2 className="h-3.5 w-3.5" />
+                                <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px] text-destructive">
+                                  <Trash2 className="h-3 w-3 mr-1" /> Delete
                                 </Button>
                               </AlertDialogTrigger>
                               <AlertDialogContent>
@@ -308,44 +334,40 @@ export default function ScheduledTasksPage() {
                             </AlertDialog>
                           </div>
                         </div>
+                      </div>
 
-                        {t.description && (
-                          <p className="text-sm text-muted-foreground truncate">{t.description}</p>
+                      {sched && (
+                        <p className="text-[13px] flex items-center gap-1.5" style={{ color: "var(--text-2)" }}>
+                          <Clock className="h-3.5 w-3.5" style={{ color: "var(--text-3)" }} />
+                          {formatSchedule(sched)}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-2 text-[12px]" style={{ color: "var(--text-3)" }}>
+                        {assignedName && (
+                          <span className="inline-flex items-center gap-1.5">
+                            <Avatar className="h-5 w-5">
+                              <AvatarFallback className="text-[9px]">{assignedName.split(" ").map(n => n[0]).join("").slice(0,2)}</AvatarFallback>
+                            </Avatar>
+                            Assigned to {assignedName}{teamName ? ` in ${teamName}` : ""}
+                          </span>
                         )}
-
-                        {sched && (
-                          <p className="text-sm text-foreground/70 flex items-center gap-1.5">
-                            <Clock className="h-3.5 w-3.5" />
-                            {formatSchedule(sched)}
-                          </p>
+                        {t.last_generated_at && (
+                          <span className="inline-flex items-center px-2 h-[20px] rounded-full text-[10px] font-medium" style={{ background: "var(--surface-3)", color: "var(--text-3)" }}>
+                            Last run {formatDistanceToNow(new Date(t.last_generated_at), { addSuffix: true })}
+                          </span>
                         )}
-
-                        {(assignedName || teamName) && (
-                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            {assignedName && (
-                              <span className="flex items-center gap-1">
-                                <Avatar className="h-5 w-5">
-                                  <AvatarFallback className="text-[10px]">{assignedName.split(" ").map(n => n[0]).join("").slice(0,2)}</AvatarFallback>
-                                </Avatar>
-                                {assignedName}
-                              </span>
-                            )}
-                            {teamName && <span>in {teamName}</span>}
-                          </div>
+                        {nextRun && (
+                          <span className="inline-flex items-center px-2 h-[20px] rounded-full text-[10px] font-semibold" style={{ background: nextChipBg, color: nextChipFg }}>
+                            {isOverdue ? "Overdue · " : "Next "}{format(nextRun, "d MMM HH:mm")}{!isOverdue && !isToday && ` · in ${formatDistanceToNow(nextRun)}`}
+                            {isToday ? " · today" : ""}
+                          </span>
                         )}
+                      </div>
 
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                          {t.last_generated_at && (
-                            <span>Last run: {format(new Date(t.last_generated_at), "d MMM yyyy HH:mm")}</span>
-                          )}
-                          {t.next_run_at && (
-                            <span>Next run: {format(new Date(t.next_run_at), "d MMM yyyy HH:mm")} ({formatDistanceToNow(new Date(t.next_run_at), { addSuffix: true })})</span>
-                          )}
-                          <span>Generated {t.total_generated} times</span>
-                        </div>
-                      </CardContent>
+                      <p className="text-[11px]" style={{ color: "var(--text-4)" }}>Generated {t.total_generated} times total</p>
                     </div>
-                  </Card>
+                  </div>
                 );
               })}
             </div>

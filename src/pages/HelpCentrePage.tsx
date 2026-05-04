@@ -101,147 +101,187 @@ export default function HelpCentrePage() {
     navigate(`/help/${sectionSlug}/${article.slug}`);
   };
 
+  const manuals: { label: string; href: string; show: boolean }[] = [
+    { label: "Staff Guide", href: "/help/manuals/staff", show: true },
+    { label: "Agent Guide", href: "/help/manuals/agent", show: profile?.platform_role === "super_admin" || agentWorkspaces.length > 0 },
+    { label: "Admin Guide", href: "/help/manuals/workspace-admin", show: profile?.platform_role === "super_admin" || agentWorkspaces.some((w: any) => w.workspace_role === "workspace_admin") },
+    { label: "Platform Admin Guide", href: "/help/manuals/platform-admin", show: profile?.platform_role === "super_admin" },
+  ];
+
   return (
-    <div className="max-w-5xl mx-auto space-y-6 md:space-y-8">
-      {/* Hero Search */}
-      <div className="text-center space-y-3 md:space-y-4 pt-2 md:pt-4">
-         <h1 className="text-xl md:text-3xl font-bold text-foreground">Beacon Help Centre</h1>
-        <p className="text-sm text-muted-foreground hidden md:block">Find. Guide. Resolve.</p>
-        <div className="relative max-w-xl mx-auto">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
+    <div className="mx-auto w-full max-w-[1100px] px-4 pb-12 space-y-10">
+      {/* Hero */}
+      <section className="pt-12 text-center">
+        <h1
+          className="text-[30px] font-semibold leading-tight"
+          style={{ fontFamily: "var(--font-display, Sora, Inter, sans-serif)", color: "var(--text)" }}
+        >
+          How can we help you?
+        </h1>
+        <div className="relative mx-auto mt-6" style={{ maxWidth: 540 }}>
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5" style={{ color: "var(--bcn-primary)" }} />
+          <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search help articles..."
-            className="pl-10 h-[52px] md:h-11 text-base md:text-sm"
+            placeholder="Search help articles…"
+            className="w-full bg-white outline-none"
+            style={{
+              height: 52,
+              paddingLeft: 48,
+              paddingRight: 60,
+              borderRadius: 12,
+              border: "1px solid var(--border)",
+              boxShadow: "var(--shadow-2)",
+              fontSize: 15,
+              fontFamily: "var(--font-display, Inter, sans-serif)",
+              color: "var(--text)",
+            }}
           />
+          <span
+            className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center px-2 h-[22px] rounded text-[11px] font-mono"
+            style={{ background: "var(--surface-3)", color: "var(--text-3)" }}
+          >⌘K</span>
+
           {searchQuery.length >= 2 && (
-            <Card className="absolute top-full left-0 right-0 mt-1 z-50 max-h-80 overflow-auto">
-              <CardContent className="p-2">
-                {searching && <p className="text-sm text-muted-foreground p-2">Searching...</p>}
+            <div
+              className="absolute top-full left-0 right-0 mt-2 z-50 max-h-80 overflow-auto bg-white text-left"
+              style={{ borderRadius: 12, border: "1px solid var(--border)", boxShadow: "var(--shadow-2)" }}
+            >
+              <div className="p-2">
+                {searching && <p className="text-sm p-2" style={{ color: "var(--text-3)" }}>Searching...</p>}
                 {!searching && searchResults.length === 0 && (
-                  <p className="text-sm text-muted-foreground p-2">No results found</p>
+                  <p className="text-sm p-2" style={{ color: "var(--text-3)" }}>No results found</p>
                 )}
                 {searchResults.map((a) => (
                   <button
                     key={a.id}
                     onClick={() => { navigateToArticle(a); setSearchQuery(""); }}
-                    className="w-full text-left p-3 md:p-2 rounded hover:bg-muted flex items-start gap-2 min-h-[44px]"
+                    className="w-full text-left p-3 rounded hover:bg-[var(--surface-2)] flex items-start gap-2 min-h-[44px]"
                   >
-                    <BookOpen className="h-4 w-4 mt-0.5 text-muted-foreground flex-shrink-0" />
+                    <BookOpen className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: "var(--text-3)" }} />
                     <div>
                       <p className="text-sm font-medium">{a.title}</p>
-                      {a.summary && <p className="text-xs text-muted-foreground line-clamp-1">{a.summary}</p>}
+                      {a.summary && <p className="text-xs line-clamp-1" style={{ color: "var(--text-3)" }}>{a.summary}</p>}
                       {a.help_sections && (
-                        <Badge variant="secondary" className="text-2xs mt-1" style={{ color: a.help_sections.colour ?? undefined }}>
+                        <span className="inline-block mt-1 text-[10px] font-medium uppercase tracking-wide" style={{ color: a.help_sections.colour ?? "var(--text-3)" }}>
                           {a.help_sections.title}
-                        </Badge>
+                        </span>
                       )}
                     </div>
                   </button>
                 ))}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           )}
         </div>
-      </div>
+      </section>
+
+      {/* Sections grid */}
+      {sections.length > 0 && (
+        <section>
+          <h2 className="text-[12px] font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--text-3)" }}>Browse by topic</h2>
+          <div className="grid gap-3.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
+            {sections.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => navigate(`/help/${s.slug}`)}
+                className="group bg-white text-left p-4 transition-all duration-200 hover:-translate-y-0.5"
+                style={{ borderRadius: 12, border: "1px solid var(--border)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.boxShadow = "var(--shadow-2)")}
+                onMouseLeave={(e) => (e.currentTarget.style.boxShadow = "")}
+              >
+                <div
+                  className="flex items-center justify-center mb-3"
+                  style={{ width: 44, height: 44, borderRadius: 10, background: s.colour ?? "var(--bcn-primary)", color: "white" }}
+                >
+                  {renderIcon(s.icon, "h-5 w-5")}
+                </div>
+                <h3 className="text-[14px] font-semibold" style={{ color: "var(--text)" }}>{s.title}</h3>
+                {s.description && <p className="text-[12px] mt-1 line-clamp-2" style={{ color: "var(--text-3)" }}>{s.description}</p>}
+                <p className="text-[11px] mt-2" style={{ color: "var(--text-4)" }}>{sectionArticleCount(s.id)} articles</p>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Manual Download Banner */}
+      <section
+        className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+        style={{ background: "var(--bcn-primary)", color: "white", padding: 24, borderRadius: 14 }}
+      >
+        <div>
+          <h2 className="text-[18px] font-semibold" style={{ fontFamily: "var(--font-display, Sora, Inter, sans-serif)" }}>
+            Download your Beacon guide
+          </h2>
+          <p className="text-[13px] opacity-80 mt-0.5">Comprehensive PDFs to get started quickly.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {manuals.filter((m) => m.show).map((m) => (
+            <button
+              key={m.label}
+              onClick={() => window.open(m.href, "_blank")}
+              className="text-[13px] font-medium transition-colors hover:bg-white/15"
+              style={{ height: 36, padding: "0 14px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.6)", color: "white" }}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* Featured Articles */}
       {featuredArticles.length > 0 && (
-        <div>
-          <h2 className="text-base md:text-lg font-semibold mb-3">Featured Articles</h2>
-          <div className="space-y-2 md:space-y-0 md:flex md:gap-3 md:overflow-x-auto md:pb-2">
-            {featuredArticles.map((a) => (
-              <Card
-                key={a.id}
-                className="md:min-w-[260px] md:max-w-[300px] cursor-pointer hover:shadow-md transition-shadow md:flex-shrink-0"
-                onClick={() => navigateToArticle(a)}
-              >
-                <CardContent className="p-3 md:p-4 space-y-1 md:space-y-2">
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="h-4 w-4 text-primary flex-shrink-0" />
-                    <h3 className="text-sm font-medium line-clamp-1">{a.title}</h3>
+        <section>
+          <h2 className="text-[12px] font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--text-3)" }}>Featured articles</h2>
+          <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
+            {featuredArticles.map((a) => {
+              const colour = a.help_sections?.colour ?? "var(--bcn-primary)";
+              return (
+                <button
+                  key={a.id}
+                  onClick={() => navigateToArticle(a)}
+                  className="text-left bg-white shrink-0 transition-shadow"
+                  style={{ minWidth: 200, maxWidth: 240, padding: 14, borderRadius: 12, border: "1px solid var(--border)" }}
+                >
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <span className="h-2 w-2 rounded-full" style={{ background: colour }} />
+                    <span className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: "var(--text-3)" }}>
+                      {a.help_sections?.title ?? "General"}
+                    </span>
                   </div>
-                  {a.summary && <p className="text-xs text-muted-foreground line-clamp-2">{a.summary}</p>}
-                  {a.help_sections && (
-                    <Badge variant="secondary" className="text-2xs" style={{ color: a.help_sections.colour ?? undefined }}>
-                      {a.help_sections.title}
-                    </Badge>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+                  <h3 className="text-[13px] font-semibold line-clamp-2" style={{ color: "var(--text)" }}>{a.title}</h3>
+                  {a.summary && <p className="text-[11px] mt-1 line-clamp-2" style={{ color: "var(--text-3)" }}>{a.summary}</p>}
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Sections Grid */}
-      <div>
-        <h2 className="text-base md:text-lg font-semibold mb-3">Browse by Topic</h2>
-        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-          {sections.map((s) => (
-            <Card
-              key={s.id}
-              className="cursor-pointer hover:shadow-md transition-shadow"
-              onClick={() => navigate(`/help/${s.slug}`)}
-            >
-              <CardContent className="p-3 md:p-4 flex flex-col md:flex-row items-start gap-2 md:gap-3">
-                <div
-                  className="h-8 w-8 md:h-10 md:w-10 rounded-lg flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: `${s.colour}15`, color: s.colour }}
-                >
-                  {renderIcon(s.icon, "h-4 w-4 md:h-5 md:w-5")}
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-xs md:text-sm font-semibold">{s.title}</h3>
-                  {s.description && <p className="text-2xs text-muted-foreground line-clamp-2 mt-0.5 hidden md:block">{s.description}</p>}
-                  <p className="text-2xs text-muted-foreground mt-0.5 md:mt-1">{sectionArticleCount(s.id)} articles</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
-
-      {/* Manual Download Banner */}
-      <div className="rounded-lg p-4 md:p-6 text-center" style={{ backgroundColor: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" }}>
-         <h2 className="text-base md:text-lg font-semibold mb-1">New to Beacon?</h2>
-        <p className="text-xs md:text-sm opacity-90 mb-3 md:mb-4">Download your comprehensive guide to get started quickly.</p>
-        <div className="flex flex-col md:flex-row flex-wrap gap-2 justify-center">
-          <button onClick={() => window.open("/help/manuals/staff", "_blank")} className="px-4 py-2.5 md:py-2 rounded-md text-sm font-medium bg-white/20 hover:bg-white/30 transition-colors min-h-[44px]">📘 Staff Guide</button>
-          {(profile?.platform_role === "super_admin" || agentWorkspaces.length > 0) && (
-            <button onClick={() => window.open("/help/manuals/agent", "_blank")} className="px-4 py-2.5 md:py-2 rounded-md text-sm font-medium bg-white/20 hover:bg-white/30 transition-colors min-h-[44px]">📗 Agent Guide</button>
-          )}
-          {(profile?.platform_role === "super_admin" || agentWorkspaces.some((w: any) => w.workspace_role === "workspace_admin")) && (
-            <button onClick={() => window.open("/help/manuals/workspace-admin", "_blank")} className="px-4 py-2.5 md:py-2 rounded-md text-sm font-medium bg-white/20 hover:bg-white/30 transition-colors min-h-[44px]">📙 Admin Guide</button>
-          )}
-          {profile?.platform_role === "super_admin" && (
-            <button onClick={() => window.open("/help/manuals/platform-admin", "_blank")} className="px-4 py-2.5 md:py-2 rounded-md text-sm font-medium bg-white/20 hover:bg-white/30 transition-colors min-h-[44px]">📕 Platform Admin Guide</button>
-          )}
-        </div>
-      </div>
       {recentArticles.length > 0 && (
-        <div>
-          <h2 className="text-lg font-semibold mb-3">Recently Updated Articles</h2>
+        <section>
+          <h2 className="text-[12px] font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--text-3)" }}>Recently updated</h2>
           <div className="space-y-2">
             {recentArticles.map((a) => (
               <button
                 key={a.id}
                 onClick={() => navigateToArticle(a)}
-                className="w-full text-left flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors"
+                className="w-full text-left flex items-center gap-3 px-4 py-3 bg-white transition-colors hover:bg-[var(--surface-2)]"
+                style={{ borderRadius: 10, border: "1px solid var(--border)" }}
               >
-                <ExternalLink className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                <ExternalLink className="h-4 w-4 flex-shrink-0" style={{ color: "var(--text-3)" }} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{a.title}</p>
-                  {a.summary && <p className="text-xs text-muted-foreground line-clamp-1">{a.summary}</p>}
+                  <p className="text-[13px] font-medium" style={{ color: "var(--text)" }}>{a.title}</p>
+                  {a.summary && <p className="text-[11px] line-clamp-1" style={{ color: "var(--text-3)" }}>{a.summary}</p>}
                 </div>
-                <span className="text-xs text-muted-foreground flex-shrink-0">
+                <span className="text-[11px] flex-shrink-0" style={{ color: "var(--text-4)" }}>
                   {new Date(a.updated_at).toLocaleDateString()}
                 </span>
               </button>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

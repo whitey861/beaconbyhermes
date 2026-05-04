@@ -307,20 +307,20 @@ export default function ScheduledTaskFormPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-[1100px] px-4 pt-8 pb-12 space-y-6">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" onClick={() => navigate("/agent/scheduled")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">{isEdit ? "Edit Schedule" : "New Schedule"}</h1>
-          <p className="text-sm text-muted-foreground">Configure automated request or change generation</p>
+          <h1 className="text-[28px] font-semibold leading-tight" style={{ fontFamily: "var(--font-display, Sora, Inter, sans-serif)" }}>{isEdit ? "Edit Schedule" : "New Schedule"}</h1>
+          <p className="text-[13px] mt-0.5" style={{ color: "var(--text-3)" }}>Configure automated request or change generation</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-6">
         {/* Left: Form */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="space-y-6">
           {/* Section 1: Template Details */}
           <Card>
             <CardHeader><CardTitle className="text-base">Template Details</CardTitle></CardHeader>
@@ -525,14 +525,26 @@ export default function ScheduledTaskFormPage() {
           <Card>
             <CardHeader><CardTitle className="text-base">When should this run?</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              {/* Frequency selector */}
-              <div className="grid grid-cols-4 gap-2">
-                {FREQUENCIES.map(f => (
-                  <Button key={f.value} variant={scheduleForm.frequency === f.value ? "default" : "outline"} size="sm"
-                    onClick={() => updateSchedule("frequency", f.value)} className="text-xs">
-                    {f.label}
-                  </Button>
-                ))}
+              {/* Frequency selector — large pills */}
+              <div className="flex flex-wrap gap-2">
+                {FREQUENCIES.map(f => {
+                  const active = scheduleForm.frequency === f.value;
+                  return (
+                    <button
+                      key={f.value}
+                      onClick={() => updateSchedule("frequency", f.value)}
+                      className="text-[12px] font-semibold transition-colors"
+                      style={{
+                        height: 36,
+                        padding: "0 16px",
+                        borderRadius: 999,
+                        background: active ? "var(--ws)" : "white",
+                        color: active ? "white" : "var(--text-2)",
+                        border: active ? "1px solid var(--ws)" : "1px solid var(--border)",
+                      }}
+                    >{f.label}</button>
+                  );
+                })}
               </div>
 
               {/* Frequency-specific options */}
@@ -559,19 +571,25 @@ export default function ScheduledTaskFormPage() {
                       <span className="text-sm text-muted-foreground">weeks</span>
                     </div>
                   )}
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <Label>On these days</Label>
                     <div className="flex gap-1.5">
-                      {DAY_LABELS.map((label, idx) => (
-                        <button key={idx} onClick={() => toggleDay(idx)}
-                          className={`h-9 w-9 rounded-full text-xs font-medium transition-colors ${
-                            scheduleForm.days_of_week.includes(idx) 
-                              ? "bg-primary text-primary-foreground" 
-                              : "border border-input bg-background hover:bg-accent"
-                          }`}>
-                          {label}
-                        </button>
-                      ))}
+                      {DAY_LABELS.map((label, idx) => {
+                        const active = scheduleForm.days_of_week.includes(idx);
+                        return (
+                          <button
+                            key={idx}
+                            onClick={() => toggleDay(idx)}
+                            className="text-[12px] font-semibold transition-colors"
+                            style={{
+                              height: 36, width: 36, borderRadius: 999,
+                              background: active ? "var(--ws)" : "white",
+                              color: active ? "white" : "var(--text-2)",
+                              border: active ? "1px solid var(--ws)" : "1px solid var(--border)",
+                            }}
+                          >{label.slice(0, 2)}</button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -680,34 +698,42 @@ export default function ScheduledTaskFormPage() {
         </div>
 
         {/* Right: Preview */}
-        <div className="space-y-4">
-          <Card className="sticky top-4">
-            <CardHeader><CardTitle className="text-base flex items-center gap-2"><CalendarDays className="h-4 w-4" /> Next 5 Occurrences</CardTitle></CardHeader>
-            <CardContent>
+        <div>
+          <div
+            className="sticky top-4 bg-white p-4 space-y-5"
+            style={{ borderRadius: 12, border: "1px solid var(--border)" }}
+          >
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-3)" }}>Schedule summary</p>
+              <p className="text-[14px]" style={{ color: "var(--text)" }}>{formatSchedule(scheduleConfig)}</p>
+            </div>
+
+            <div className="border-t pt-4" style={{ borderColor: "var(--border)" }}>
+              <p className="text-[11px] font-semibold uppercase tracking-wide mb-2 flex items-center gap-1.5" style={{ color: "var(--text-3)" }}>
+                <CalendarDays className="h-3 w-3" /> Next 5 occurrences
+              </p>
               {nextOccurrences.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Configure a schedule to see upcoming dates</p>
+                <p className="text-[12px]" style={{ color: "var(--text-3)" }}>Configure a schedule to see upcoming dates</p>
               ) : (
-                <ol className="space-y-2 list-decimal list-inside">
+                <ol className="space-y-1.5">
                   {nextOccurrences.map((d, i) => (
-                    <li key={i} className="text-sm text-foreground">{format(d, "EEEE d MMMM yyyy")} at {format(d, "HH:mm")}</li>
+                    <li key={i} className="text-[12px] flex gap-2" style={{ color: "var(--text-2)" }}>
+                      <span style={{ color: "var(--text-4)", width: 16 }}>{i + 1}.</span>
+                      <span style={{ fontFamily: "var(--font-mono, ui-monospace, monospace)" }}>{format(d, "EEE d MMM yyyy · HH:mm")}</span>
+                    </li>
                   ))}
                 </ol>
               )}
-            </CardContent>
-          </Card>
+            </div>
 
-          <Card>
-            <CardHeader><CardTitle className="text-base">Schedule Summary</CardTitle></CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground">{formatSchedule(scheduleConfig)}</p>
-              <Separator />
-              <div>
-                <p className="text-xs text-muted-foreground mb-1">Generated title preview:</p>
-                <p className="text-sm font-medium text-foreground">{previewTitle || "—"}</p>
-                <p className="text-xs text-muted-foreground mt-1 italic">Example with today's date</p>
+            <div className="border-t pt-4" style={{ borderColor: "var(--border)" }}>
+              <p className="text-[11px] font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-3)" }}>Generated title preview</p>
+              <div className="flex items-start gap-2">
+                <span className="inline-flex items-center px-2 h-[20px] rounded text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ background: "var(--surface-3)", color: "var(--text-3)" }}>Example</span>
+                <p className="text-[13px] italic" style={{ color: "var(--text-3)" }}>{previewTitle || "—"}</p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </div>
     </div>
