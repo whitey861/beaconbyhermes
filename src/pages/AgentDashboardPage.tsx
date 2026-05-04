@@ -281,7 +281,10 @@ export default function AgentDashboardPage() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: "var(--ws)" }}>
             {currentWorkspaceShortName ?? "Workspace"} · {todayLabel}
           </p>
-          <h1 className="font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] mt-1">
+          <h1
+            className="font-display leading-[1.15] font-semibold tracking-[-0.02em] mt-1"
+            style={{ fontSize: "clamp(18px, 4vw, 28px)" }}
+          >
             {greeting}, {firstName}
             {(stats.breached > 0 || stats.unassigned > 0) && (
               <>
@@ -617,86 +620,25 @@ export default function AgentDashboardPage() {
         </div>
       )}
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card className="lg:col-span-2 self-start">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Request Volume (14 days)</CardTitle>
-          </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <div className="min-w-[400px]">
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={volumeByDay}>
-                  <CartesianGrid stroke="var(--border)" strokeDasharray="2 4" vertical={false} />
-                  <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                  <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" />
-                  <Bar dataKey="created" fill="var(--ws)" radius={[3, 3, 0, 0]} name="Created" />
-                  <Bar dataKey="resolved" fill="var(--ok)" radius={[3, 3, 0, 0]} name="Resolved" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm">By Status</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={140}>
-                <PieChart>
-                  <Pie data={byStatus} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={50} innerRadius={25}>
-                    {byStatus.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-                  </Pie>
-                  <Legend wrapperStyle={{ fontSize: 10 }} />
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm">By Priority</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={140}>
-                <PieChart>
-                  <Pie data={byPriority} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={50} innerRadius={25}>
-                    {byPriority.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-                  </Pie>
-                  <Legend wrapperStyle={{ fontSize: 10 }} />
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-
-      {/* By Catalogue Group (shown for all workspaces, especially useful for HR) */}
-      {byCatalogueGroup.length > 0 && (
+      {/* By Status (donut) — only chart not covered by the right-column analytics */}
+      <div className="grid grid-cols-1 gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">By Catalogue Group</CardTitle>
+            <CardTitle className="text-sm">By Status</CardTitle>
           </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <div className="min-w-[350px]">
-              <ResponsiveContainer width="100%" height={Math.max(120, byCatalogueGroup.length * 28)}>
-                <BarChart data={byCatalogueGroup} layout="vertical" margin={{ left: 80 }}>
-                  <XAxis type="number" tick={{ fontSize: 10 }} allowDecimals={false} />
-                  <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={80} />
-                  <Tooltip />
-                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[0, 3, 3, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={160}>
+              <PieChart>
+                <Pie data={byStatus} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={55} innerRadius={28}>
+                  {byStatus.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+                </Pie>
+                <Legend wrapperStyle={{ fontSize: 10 }} />
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
           </CardContent>
         </Card>
-      )}
+      </div>
 
       {/* Attention Lists */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
