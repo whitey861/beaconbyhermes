@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { ArrowLeft, ThumbsUp, ThumbsDown, Copy, Check, Clock, Eye } from "lucide-react";
+import { ArrowLeft, ThumbsUp, ThumbsDown, Copy, Check, Clock, Eye, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -112,14 +112,27 @@ export default function HelpArticlePage() {
   const renderedContent = renderMarkdown(article.content);
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <Button variant="ghost" size="sm" onClick={() => navigate(`/help/${sectionSlug}`)} className="gap-1 mb-4">
-        <ArrowLeft className="h-4 w-4" /> Back to {article.help_sections?.title || "Section"}
+    <div className="mx-auto w-full max-w-[1100px] px-4 pt-6 pb-12">
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-1 text-[12px] mb-3" style={{ color: "var(--text-3)" }}>
+        <button onClick={() => navigate("/help")} className="hover:underline">Help</button>
+        <ChevronRight className="h-3 w-3" />
+        <button onClick={() => navigate(`/help/${sectionSlug}`)} className="hover:underline">{article.help_sections?.title ?? sectionSlug}</button>
+        <ChevronRight className="h-3 w-3" />
+        <span style={{ color: "var(--text-2)" }}>{article.title}</span>
+      </nav>
+
+      <Button variant="ghost" size="sm" onClick={() => navigate(`/help/${sectionSlug}`)} className="gap-1 mb-4 -ml-2">
+        <ArrowLeft className="h-4 w-4" /> Back
       </Button>
+
+      <h1 className="text-[28px] font-semibold leading-tight mb-3" style={{ fontFamily: "var(--font-display, Sora, Inter, sans-serif)", color: "var(--text)" }}>
+        {article.title}
+      </h1>
 
       {/* Mobile TOC disclosure */}
       {headings.length > 0 && (
-        <details className="md:hidden mb-4 border rounded-lg">
+        <details className="lg:hidden mb-4 border rounded-lg">
           <summary className="px-3 py-2.5 text-sm font-medium cursor-pointer min-h-[44px] flex items-center">
             Jump to section
           </summary>
@@ -140,7 +153,7 @@ export default function HelpArticlePage() {
       <div className="flex gap-8">
         {/* Main Content */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4 flex-wrap">
+          <div className="flex items-center gap-2 text-[12px] mb-6 flex-wrap" style={{ color: "var(--text-3)" }}>
             <Clock className="h-3.5 w-3.5" />
             <span>{readingTime} min read</span>
             <span>·</span>
@@ -166,29 +179,34 @@ export default function HelpArticlePage() {
           />
 
           {/* Feedback */}
-          <Card className="mt-8">
-            <CardContent className="p-4">
-              <p className="text-sm font-medium mb-3">Was this article helpful?</p>
-              <div className="flex gap-2">
-                <Button
-                  variant={feedback === "up" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => handleFeedback("up")}
-                  disabled={!!feedback}
-                  className="gap-1 min-h-[44px] min-w-[80px] md:min-h-0 md:min-w-0"
-                >
-                  <ThumbsUp className="h-4 w-4" /> Yes
-                </Button>
-                <Button
-                  variant={feedback === "down" ? "destructive" : "outline"}
-                  size="sm"
-                  onClick={() => handleFeedback("down")}
-                  disabled={!!feedback}
-                  className="gap-1 min-h-[44px] min-w-[80px] md:min-h-0 md:min-w-0"
-                >
-                  <ThumbsDown className="h-4 w-4" /> No
-                </Button>
-              </div>
+          <div className="mt-10 pt-5 border-t" style={{ borderColor: "var(--border)" }}>
+            <p className="text-[12px] font-medium mb-3" style={{ color: "var(--text-3)" }}>Was this helpful?</p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => handleFeedback("up")}
+                disabled={!!feedback}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] text-[12px] font-semibold transition-colors disabled:opacity-50"
+                style={{
+                  background: feedback === "up" ? "var(--bcn-primary)" : "transparent",
+                  color: feedback === "up" ? "white" : "var(--bcn-primary)",
+                  border: "1px solid var(--bcn-primary)",
+                }}
+              >
+                <ThumbsUp className="h-3.5 w-3.5" /> Yes
+              </button>
+              <button
+                onClick={() => handleFeedback("down")}
+                disabled={!!feedback}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] text-[12px] font-semibold transition-colors disabled:opacity-50"
+                style={{
+                  background: feedback === "down" ? "var(--text-3)" : "transparent",
+                  color: feedback === "down" ? "white" : "var(--text-3)",
+                  border: "1px solid var(--border-strong)",
+                }}
+              >
+                <ThumbsDown className="h-3.5 w-3.5" /> No
+              </button>
+            </div>
               {feedback === "down" && (
                 <div className="mt-3 space-y-2">
                   <Textarea
@@ -202,22 +220,22 @@ export default function HelpArticlePage() {
                   </Button>
                 </div>
               )}
-            </CardContent>
-          </Card>
+          </div>
         </div>
 
-        {/* Right Sidebar - Desktop only */}
-        <div className="hidden lg:block w-56 flex-shrink-0">
-          <div className="sticky top-6 space-y-4">
+        {/* Right Sidebar */}
+        <aside className="hidden lg:block w-60 flex-shrink-0">
+          <div className="sticky top-6 space-y-5">
             {headings.length > 0 && (
               <div>
-                <p className="text-xs font-semibold text-muted-foreground uppercase mb-2">In this article</p>
-                <nav className="space-y-1">
+                <p className="text-[11px] font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-3)" }}>In this article</p>
+                <nav className="space-y-0.5">
                   {headings.map((h, i) => (
                     <a
                       key={i}
                       href={`#${h}`}
-                      className="block text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5"
+                      className="block text-[12px] py-1.5 px-2.5 rounded-full transition-colors hover:text-[var(--bcn-primary)]"
+                      style={{ color: "var(--text-3)" }}
                     >
                       {h}
                     </a>
@@ -226,12 +244,16 @@ export default function HelpArticlePage() {
               </div>
             )}
 
-            <Button variant="outline" size="sm" className="w-full gap-1" onClick={handleCopyLink}>
+            <button
+              onClick={handleCopyLink}
+              className="w-full inline-flex items-center justify-center gap-1.5 h-9 rounded-[8px] text-[12px] font-medium"
+              style={{ border: "1px solid var(--border)", color: "var(--text-2)" }}
+            >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? "Copied!" : "Share link"}
-            </Button>
+            </button>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );
