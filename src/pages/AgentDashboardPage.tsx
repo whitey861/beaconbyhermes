@@ -9,12 +9,16 @@ import { Button } from "@/components/ui/button";
 import { SLAProgressBar } from "@/components/SLAProgressBar";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  AreaChart, Area, CartesianGrid, ReferenceLine,
   PieChart, Pie, Cell, Legend,
 } from "recharts";
 import {
   Inbox, CheckCircle2, AlertTriangle, Clock, Users, TrendingUp,
   ShieldAlert, UserPlus, ClipboardCheck, CalendarDays, CalendarClock, Briefcase, Scale, Download,
+  Flame, RefreshCw, Plus, ArrowRight, Hourglass,
 } from "lucide-react";
+import { PriorityDot } from "@/components/atoms/PriorityDot";
+import { useNavigate as _useNav } from "react-router-dom";
 
 // Payroll pay period helper
 function getPayPeriod(): { start: string; end: string } {
