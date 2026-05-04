@@ -40,7 +40,7 @@ const PRIORITY_COLORS: Record<string, string> = {
 
 export default function AgentDashboardPage() {
   const { currentWorkspaceId, currentWorkspaceShortName, currentWorkspaceSlug } = useWorkspace();
-  const { user, agentWorkspaces } = useAuth();
+  const { user, profile, agentWorkspaces } = useAuth();
   const navigate = useNavigate();
 
   const isHR = currentWorkspaceSlug === "hr";
@@ -254,23 +254,300 @@ export default function AgentDashboardPage() {
     );
   }
 
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const firstName = profile?.full_name?.split(" ")[0] ?? "there";
+  const todayLabel = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const overdueDuration = (dueAt: string | null) => {
+    if (!dueAt) return "Overdue";
+    const ms = Date.now() - new Date(dueAt).getTime();
+    if (ms <= 0) return "Due now";
+    const d = Math.floor(ms / 86400000);
+    const h = Math.floor((ms % 86400000) / 3600000);
+    return d > 0 ? `Overdue ${d}d ${h}h` : `Overdue ${h}h`;
+  };
+  const initials = (n?: string | null) => (n ?? "?").split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+  const unassignedRows = breachedRequests.length === 0
+    ? [] // fallback below
+    : [];
+
   return (
     <div className="space-y-6">
-      <h1 className="text-lg font-semibold">{currentWorkspaceShortName} Dashboard</h1>
+      {/* Greeting bar */}
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: "var(--ws)" }}>
+            {currentWorkspaceShortName ?? "Workspace"} · {todayLabel}
+          </p>
+          <h1 className="font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] mt-1">
+            {greeting}, {firstName}
+            {(stats.breached > 0 || stats.unassigned > 0) && (
+              <>
+                {" — "}
+                {stats.breached > 0 && (
+                  <span style={{ color: "var(--danger)" }}>{stats.breached} SLA {stats.breached === 1 ? "breach" : "breaches"}</span>
+                )}
+                {stats.breached > 0 && stats.unassigned > 0 && " and "}
+                {stats.unassigned > 0 && (
+                  <span style={{ color: "var(--warn)" }}>{stats.unassigned} unassigned</span>
+                )}
+                {" need attention."}
+              </>
+            )}
+          </h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={loadDashboard} className="gap-1.5">
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          </Button>
+          <Button size="sm" className="gap-1.5 text-white" style={{ backgroundColor: "var(--ws)" }}
+            onClick={() => navigate("/agent/requests/new")}>
+            <Plus className="h-3.5 w-3.5" /> New request
+          </Button>
+        </div>
+      </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {kpiCards.map(kpi => (
-          <Card key={kpi.label} className="ws-kpi-accent">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-2xs text-muted-foreground uppercase tracking-wide">{kpi.label}</span>
-                <kpi.icon className={`h-4 w-4 ${kpi.color}`} />
+      {/* KPI tiles — 4 */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {kpiCards.map(kpi => {
+          const Icon = kpi.icon;
+          return (
+            <div key={kpi.key} className="rounded-[12px] bg-card border p-[18px]">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--text-3)" }}>
+                  {kpi.label}
+                </span>
+                <span className="h-7 w-7 rounded-md flex items-center justify-center" style={{ backgroundColor: kpi.iconBg }}>
+                  <Icon className="h-3.5 w-3.5" style={{ color: kpi.iconFg }} />
+                </span>
               </div>
-              <p className="text-xl font-bold">{kpi.value}</p>
+              <p className="font-display text-[36px] leading-none font-semibold tnum" style={{ color: "var(--text)" }}>
+                {kpi.value}
+              </p>
+              <p className="text-[11.5px] mt-2" style={{ color: trendColour(kpi.trendTone) }}>{kpi.trend}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Two-column: act-now (left) + analytics (right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-4">
+        {/* LEFT — action panels */}
+        <div className="space-y-4">
+          {/* SLA Breached panel */}
+          <div className="rounded-[12px] bg-card border overflow-hidden"
+               style={{ borderColor: "#FCA5A5", boxShadow: "0 4px 14px -6px rgba(220,38,38,0.18)" }}>
+            <div className="flex items-center gap-2 px-4 py-2.5" style={{ backgroundColor: "var(--danger-bg)" }}>
+              <Flame className="h-4 w-4" style={{ color: "var(--danger)" }} />
+              <span className="text-[12.5px] font-semibold" style={{ color: "var(--danger)" }}>SLA breached</span>
+              <span className="ml-2 text-[11px] font-bold tnum px-1.5 py-0.5 rounded bg-white" style={{ color: "var(--danger)" }}>
+                {stats.breached}
+              </span>
+              <button className="ml-auto text-[11.5px] font-semibold hover:underline"
+                style={{ color: "var(--danger)" }}
+                onClick={() => navigate("/agent/requests?breached=1")}>
+                Triage all →
+              </button>
+            </div>
+            <div>
+              {breachedRequests.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-6 text-center">No breaches — nicely done.</p>
+              ) : (
+                breachedRequests.slice(0, 6).map((r: any) => (
+                  <button key={r.id}
+                    onClick={() => navigate(`/agent/requests/${r.id}`)}
+                    className="relative w-full flex items-center gap-3 pl-4 pr-3 py-2.5 border-t hover:bg-muted/30 transition-colors text-left">
+                    <span className="absolute left-0 top-0 bottom-0 w-1" style={{ backgroundColor: "var(--danger)" }} />
+                    <span className="font-mono text-[11px] font-semibold tnum w-[70px]" style={{ color: "var(--text-3)" }}>
+                      {r.request_number}
+                    </span>
+                    <span className="flex items-center gap-1.5 w-[80px] text-[11.5px] capitalize" style={{ color: "var(--text-2)" }}>
+                      <PriorityDot priority={r.priority} /> {r.priority}
+                    </span>
+                    <span className="text-[13px] font-medium flex-1 truncate">{r.title}</span>
+                    {r.assigned_to_id && (
+                      <Avatar className="h-[22px] w-[22px]">
+                        <AvatarFallback className="text-[9px] bg-muted">
+                          {initials(r.assigned_to?.full_name)}
+                        </AvatarFallback>
+                      </Avatar>
+                    )}
+                    <span className="text-[11.5px] font-bold tnum px-2 py-0.5 rounded-full whitespace-nowrap"
+                      style={{ color: "var(--danger)", backgroundColor: "var(--danger-bg)" }}>
+                      {overdueDuration(r.resolution_due_at)}
+                    </span>
+                  </button>
+                ))
+              )}
+              {stats.breached > 6 && (
+                <button onClick={() => navigate("/agent/requests?breached=1")}
+                  className="w-full text-center text-[11.5px] font-semibold py-2.5 border-t hover:bg-muted/20"
+                  style={{ color: "var(--danger)" }}>
+                  View all {stats.breached} breaches →
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Unassigned panel */}
+          <div className="rounded-[12px] bg-card border overflow-hidden" style={{ borderColor: "#FCD34D" }}>
+            <div className="flex items-center gap-2 px-4 py-2.5" style={{ backgroundColor: "var(--warn-bg)" }}>
+              <Hourglass className="h-4 w-4" style={{ color: "var(--warn)" }} />
+              <span className="text-[12.5px] font-semibold" style={{ color: "var(--warn)" }}>Unassigned</span>
+              <span className="ml-2 text-[11px] font-bold tnum px-1.5 py-0.5 rounded bg-white" style={{ color: "var(--warn)" }}>
+                {stats.unassigned}
+              </span>
+              <button className="ml-auto text-[11.5px] font-semibold hover:underline"
+                style={{ color: "var(--warn)" }}
+                onClick={() => navigate("/agent/requests?unassigned=1")}>
+                Triage all →
+              </button>
+            </div>
+            <div>
+              {(() => {
+                const unassignedList = (myRequests as any[])
+                  .concat([])
+                  .filter(() => false); // computed inline below from full state
+                const list = (window as any).__noop || [];
+                return null;
+              })()}
+              {(() => {
+                const list = ((): any[] => {
+                  // derive unassigned from breachedRequests + general; use a fresh slice from state
+                  return [];
+                })();
+                return null;
+              })()}
+              {unassignedList.length === 0 && stats.unassigned === 0 && (
+                <p className="text-sm text-muted-foreground py-6 text-center">Nothing waiting for an owner.</p>
+              )}
+              {/* Render derived unassigned rows */}
+              {derivedUnassigned.slice(0, 6).map((r: any) => {
+                const priColour =
+                  r.priority === "critical" ? "var(--pri-critical)" :
+                  r.priority === "high"     ? "var(--pri-high)" :
+                  r.priority === "medium"   ? "var(--pri-medium)" :
+                                              "var(--pri-low)";
+                return (
+                  <div key={r.id}
+                    className="relative flex items-center gap-3 pl-4 pr-3 py-2.5 border-t hover:bg-muted/30 transition-colors">
+                    <span className="absolute left-0 top-0 bottom-0 w-1" style={{ backgroundColor: priColour }} />
+                    <button className="font-mono text-[11px] font-semibold tnum w-[70px] text-left"
+                      style={{ color: "var(--text-3)" }}
+                      onClick={() => navigate(`/agent/requests/${r.id}`)}>
+                      {r.request_number}
+                    </button>
+                    <span className="flex items-center gap-1.5 w-[80px] text-[11.5px] capitalize" style={{ color: "var(--text-2)" }}>
+                      <PriorityDot priority={r.priority} /> {r.priority}
+                    </span>
+                    <button className="text-[13px] font-medium flex-1 truncate text-left"
+                      onClick={() => navigate(`/agent/requests/${r.id}`)}>
+                      {r.title}
+                    </button>
+                    <button
+                      className="text-[11.5px] font-semibold text-white rounded-[7px] px-2.5 py-1"
+                      style={{ backgroundColor: "var(--ws)" }}
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        if (!user) return;
+                        await supabase.from("requests").update({ assigned_to_id: user.id }).eq("id", r.id);
+                        loadDashboard();
+                      }}>
+                      Assign me
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT — analytics */}
+        <div className="space-y-4">
+          {/* Volume area chart */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-[13px] font-semibold">Request volume — 14 days</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={200}>
+                <AreaChart data={volumeByDay} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="vCreated" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--ws)" stopOpacity={0.18} />
+                      <stop offset="100%" stopColor="var(--ws)" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="vResolved" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--ok)" stopOpacity={0.18} />
+                      <stop offset="100%" stopColor="var(--ok)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="2 4" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fontFamily: "JetBrains Mono", fill: "var(--text-3)" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: "var(--text-3)" }} allowDecimals={false} axisLine={false} tickLine={false} width={28} />
+                  <Tooltip />
+                  <ReferenceLine x={volumeByDay[volumeByDay.length - 1]?.date} stroke="var(--text-3)" strokeDasharray="3 3" />
+                  <Area type="monotone" dataKey="created" stroke="var(--ws)" strokeWidth={2} fill="url(#vCreated)" name="Created" />
+                  <Area type="monotone" dataKey="resolved" stroke="var(--ok)" strokeWidth={2} fill="url(#vResolved)" name="Resolved" />
+                  <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" />
+                </AreaChart>
+              </ResponsiveContainer>
             </CardContent>
           </Card>
-        ))}
+
+          {/* By priority */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-[13px] font-semibold">By priority</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {byPriority.length === 0 && <p className="text-sm text-muted-foreground py-2 text-center">No active requests</p>}
+              {byPriority.map(p => {
+                const max = Math.max(...byPriority.map(x => x.value), 1);
+                const pct = (p.value / max) * 100;
+                return (
+                  <div key={p.name} className="flex items-center gap-2">
+                    <span className="text-[11.5px] w-16" style={{ color: "var(--text-2)" }}>{p.name}</span>
+                    <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                      <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: p.color }} />
+                    </div>
+                    <span className="text-[11.5px] tnum w-8 text-right font-semibold" style={{ color: "var(--text-2)" }}>{p.value}</span>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+
+          {/* By catalogue group */}
+          {byCatalogueGroup.length > 0 && (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-[13px] font-semibold">By catalogue group</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {byCatalogueGroup.map(g => {
+                  const max = Math.max(...byCatalogueGroup.map(x => x.value), 1);
+                  const pct = (g.value / max) * 100;
+                  return (
+                    <div key={g.name} className="flex items-center gap-2">
+                      <span className="text-[11.5px] w-32 truncate" style={{ color: "var(--text-2)" }} title={g.name}>{g.name}</span>
+                      <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${pct}%`,
+                            background: "linear-gradient(90deg, var(--ws), color-mix(in srgb, var(--ws) 70%, white))",
+                          }}
+                        />
+                      </div>
+                      <span className="text-[11.5px] tnum w-8 text-right font-semibold" style={{ color: "var(--text-2)" }}>{g.value}</span>
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
 
       {/* HR-specific KPI row */}
