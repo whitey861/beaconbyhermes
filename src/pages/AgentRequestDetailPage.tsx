@@ -585,10 +585,10 @@ export default function AgentRequestDetailPage() {
                           style={{ left: `${greenPct}%`, right: 0, backgroundColor: "var(--danger)" }} />
                         {/* Opened */}
                         <div className="absolute -top-1 left-0 -translate-x-1/2 h-3 w-3 rounded-full bg-white" style={{ border: "2px solid var(--ok)" }} />
-                        <span className="absolute top-3.5 left-0 -translate-x-1/2 text-[10px] tnum" style={{ color: "var(--text-3)" }}>Opened</span>
+                        <span className="absolute top-3.5 left-0 -translate-x-1/2 text-[10px] tnum" style={{ color: "var(--text-3)", whiteSpace: "nowrap" }}>Opened</span>
                         {/* Due */}
                         <div className="absolute -top-1 h-3 w-3 rounded-full bg-white" style={{ left: `${greenPct}%`, transform: "translateX(-50%)", border: "2px solid var(--danger)" }} />
-                        <span className="absolute top-3.5 text-[10px] tnum" style={{ left: `${greenPct}%`, transform: "translateX(-50%)", color: "var(--danger)" }}>Due</span>
+                        <span className="absolute top-3.5 text-[10px] tnum" style={{ left: `${Math.max(greenPct, 8)}%`, transform: "translateX(-50%)", color: "var(--danger)", whiteSpace: "nowrap" }}>Due</span>
                         {/* NOW */}
                         <div className="absolute -top-[5px] right-0 translate-x-1/2 h-[14px] w-[14px] rounded-full ring-2"
                           style={{ backgroundColor: "var(--danger)", borderColor: "white", border: "2px solid white", boxShadow: "0 0 0 2px var(--danger)" }} />
