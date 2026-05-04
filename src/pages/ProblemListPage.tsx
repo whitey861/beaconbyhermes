@@ -2,30 +2,56 @@ import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Search, Inbox, AlertTriangle, Bug } from "lucide-react";
+import { Plus, Search, Bug, Link2 } from "lucide-react";
 import { PaginationControls, paginate } from "@/components/PaginationControls";
+import { StatusPill, toneFromStatusName } from "@/components/atoms/StatusPill";
 
-const STATUS_COLORS: Record<string, string> = {
-  open: "bg-warning/10 text-warning",
-  investigating: "bg-primary/10 text-primary",
-  root_cause_identified: "bg-accent/10 text-accent",
-  resolved: "bg-muted text-muted-foreground",
-  closed: "bg-muted text-muted-foreground",
+const STATUS_BORDER: Record<string, string> = {
+  open: "var(--ws)",
+  investigating: "var(--ws)",
+  root_cause_identified: "var(--warn)",
+  resolved: "var(--ok)",
+  closed: "var(--text-4)",
 };
+
+const STATUS_LABEL: Record<string, string> = {
+  open: "Open",
+  investigating: "Investigating",
+  root_cause_identified: "Root cause identified",
+  resolved: "Resolved",
+  closed: "Closed",
+};
+
+const PRIORITY_DOT: Record<string, string> = {
+  critical: "var(--danger)",
+  high: "#EA580C",
+  medium: "var(--warn)",
+  low: "var(--ok)",
+};
+
+const TABS = [
+  { key: "all", label: "All" },
+  { key: "open", label: "Open" },
+  { key: "investigating", label: "Investigating" },
+  { key: "known_error", label: "Known Errors" },
+  { key: "resolved", label: "Resolved" },
+];
+
+function initials(name?: string) {
+  if (!name) return "?";
+  return name.split(/\s+/).map(s => s[0]).slice(0, 2).join("").toUpperCase();
+}
 
 export default function ProblemListPage() {
   const { currentWorkspaceId } = useWorkspace();
   const navigate = useNavigate();
   const [problems, setProblems] = useState<any[]>([]);
+  const [incidentCounts, setIncidentCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState("all");
+  const [tab, setTab] = useState("all");
   const [page, setPage] = useState(0);
 
   useEffect(() => {
@@ -36,119 +62,153 @@ export default function ProblemListPage() {
       .select("*, assigned_to:assigned_to_id(full_name)")
       .eq("workspace_id", currentWorkspaceId)
       .order("created_at", { ascending: false })
-      .then(({ data }) => { if (data) setProblems(data); setLoading(false); });
+      .then(({ data }) => { setProblems(data || []); setLoading(false); });
   }, [currentWorkspaceId]);
 
-  // Count linked incidents per problem
-  const [incidentCounts, setIncidentCounts] = useState<Record<string, number>>({});
   useEffect(() => {
     if (problems.length === 0) return;
     supabase.from("itil_problem_requests").select("problem_id").in("problem_id", problems.map(p => p.id))
       .then(({ data }) => {
         const counts: Record<string, number> = {};
-        data?.forEach(r => { counts[r.problem_id] = (counts[r.problem_id] || 0) + 1; });
+        data?.forEach((r: any) => { counts[r.problem_id] = (counts[r.problem_id] || 0) + 1; });
         setIncidentCounts(counts);
       });
   }, [problems]);
 
-  const filtered = useMemo(() => {
-    let result = problems;
-    if (filterStatus !== "all") result = result.filter(p => p.status === filterStatus);
+  const filtered = useMemo(() => problems.filter(p => {
+    if (tab === "known_error" && !p.is_known_error) return false;
+    if (!["all", "known_error"].includes(tab) && p.status !== tab) return false;
     if (search) {
       const s = search.toLowerCase();
-      result = result.filter(p => p.title?.toLowerCase().includes(s) || p.problem_number?.toLowerCase().includes(s));
+      return p.title?.toLowerCase().includes(s) || p.problem_number?.toLowerCase().includes(s);
     }
-    return result;
-  }, [problems, filterStatus, search]);
+    return true;
+  }), [problems, tab, search]);
+
+  const visible = paginate(filtered, page);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Problems</h1>
-        <Button size="sm" onClick={() => navigate("/agent/problems/new")}>
-          <Plus className="h-4 w-4 mr-1" /> <span className="hidden sm:inline">New Problem</span><span className="sm:hidden">New</span>
+    <div className="max-w-6xl mx-auto px-6 py-6 space-y-5">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4">
+        <h1 className="font-display" style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--text)" }}>Problems</h1>
+        <Button onClick={() => navigate("/agent/problems/new")} style={{ backgroundColor: "var(--ws)", color: "var(--ws-text)", height: 36, borderRadius: 8 }} className="hover:opacity-90">
+          <Plus className="h-4 w-4 mr-1.5" /> New Problem
         </Button>
       </div>
 
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <Input placeholder="Search problems..." value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-8 text-sm" />
+      <div className="relative max-w-md">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: "var(--ws)" }} />
+        <Input placeholder="Search problems…" value={search} onChange={e => setSearch(e.target.value)} style={{ paddingLeft: 36, height: 40, borderRadius: 10 }} />
+      </div>
+
+      {/* Tabs */}
+      <div style={{ borderBottom: "1px solid hsl(var(--border))" }} className="flex gap-1 overflow-x-auto">
+        {TABS.map(t => {
+          const active = tab === t.key;
+          const count = t.key === "all"
+            ? problems.length
+            : t.key === "known_error"
+              ? problems.filter(p => p.is_known_error).length
+              : problems.filter(p => p.status === t.key).length;
+          return (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              style={{
+                padding: "10px 14px",
+                fontSize: 13,
+                fontWeight: active ? 600 : 500,
+                color: active ? "var(--ws)" : "var(--text-3)",
+                borderBottom: active ? "2px solid var(--ws)" : "2px solid transparent",
+                marginBottom: -1,
+                whiteSpace: "nowrap",
+                background: "transparent",
+              }}
+            >
+              {t.label} <span style={{ color: active ? "var(--ws)" : "var(--text-4)", fontWeight: 500 }}>({count})</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {loading ? (
+        <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-24 animate-pulse bg-muted rounded-xl" />)}</div>
+      ) : filtered.length === 0 ? (
+        <div className="text-center py-16" style={{ color: "var(--text-3)" }}>
+          <Bug className="h-10 w-10 mx-auto mb-3 opacity-30" />
+          <p style={{ fontSize: 14, fontWeight: 500 }}>No problems found</p>
+          <p style={{ fontSize: 12, marginTop: 4 }}>That's a good thing.</p>
         </div>
-        <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-[140px] h-8 text-xs"><SelectValue placeholder="Status" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            {Object.keys(STATUS_COLORS).map(s => <SelectItem key={s} value={s}>{s.replace(/_/g, " ")}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Mobile card list */}
-      <div className="md:hidden space-y-2">
-        {loading ? Array.from({ length: 5 }).map((_, i) => (
-          <Card key={i}><CardContent className="p-3"><div className="h-16 animate-pulse bg-muted rounded" /></CardContent></Card>
-        )) : filtered.length === 0 ? (
-          <Card><CardContent className="py-8 text-center">
-            <Bug className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
-            <p className="text-sm text-muted-foreground">No problems found</p>
-          </CardContent></Card>
-        ) : paginate(filtered, page).map(p => (
-          <Card key={p.id} className="active:bg-muted/50 transition-colors" onClick={() => navigate(`/agent/problems/${p.id}`)}>
-            <CardContent className="p-3 space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono text-muted-foreground">{p.problem_number}</span>
-                <div className="flex gap-1 items-center">
-                  <Badge variant="secondary" className={`text-[10px] px-1.5 capitalize ${STATUS_COLORS[p.status] ?? ""}`}>{p.status?.replace(/_/g, " ")}</Badge>
-                  {p.is_known_error && <AlertTriangle className="h-3.5 w-3.5 text-warning" />}
+      ) : (
+        <div className="space-y-2.5">
+          {visible.map(p => {
+            const accent = p.is_known_error ? "var(--warn)" : (STATUS_BORDER[p.status] || "var(--text-3)");
+            const priorityColour = PRIORITY_DOT[p.priority] || "var(--text-4)";
+            const incidents = incidentCounts[p.id] ?? 0;
+            return (
+              <button
+                key={p.id}
+                onClick={() => navigate(`/agent/problems/${p.id}`)}
+                className="w-full text-left transition-all hover:shadow-md"
+                style={{
+                  background: "var(--surface)",
+                  border: "1px solid hsl(var(--border))",
+                  borderLeft: `3px solid ${accent}`,
+                  borderRadius: 12,
+                  padding: "14px 18px",
+                }}
+              >
+                <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                  <span style={{
+                    fontFamily: "ui-monospace, SFMono-Regular, monospace",
+                    fontSize: 11.5, fontWeight: 600, color: "var(--ws)",
+                    background: "var(--ws-50)", padding: "2px 8px", borderRadius: 6,
+                  }}>{p.problem_number}</span>
+                  <StatusPill label={STATUS_LABEL[p.status] || p.status} tone={toneFromStatusName(p.status)} />
+                  {p.is_known_error && (
+                    <span style={{
+                      fontSize: 11, fontWeight: 600, color: "var(--warn)",
+                      background: "var(--warn-bg)", padding: "2px 8px", borderRadius: 999,
+                    }}>Known Error</span>
+                  )}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, color: "var(--text-3)", textTransform: "capitalize" }}>
+                    <span style={{ width: 8, height: 8, borderRadius: 999, background: priorityColour }} />
+                    {p.priority}
+                  </span>
                 </div>
-              </div>
-              <p className="text-sm font-medium line-clamp-1">{p.title}</p>
-              <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="capitalize">{p.priority}</span>
-                <span className="truncate">{p.assigned_to?.full_name ?? "Unassigned"}</span>
-                <span className="ml-auto">{incidentCounts[p.id] ?? 0} incidents</span>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
 
-      {/* Desktop table */}
-      <Card className="hidden md:block">
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="text-2xs w-[110px]">Number</TableHead>
-                <TableHead className="text-2xs">Title</TableHead>
-                <TableHead className="text-2xs w-[100px]">Status</TableHead>
-                <TableHead className="text-2xs w-[80px]">Priority</TableHead>
-                <TableHead className="text-2xs w-[120px]">Assigned To</TableHead>
-                <TableHead className="text-2xs w-[80px]">Incidents</TableHead>
-                <TableHead className="text-2xs w-[70px]">Known</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                Array.from({ length: 5 }).map((_, i) => <TableRow key={i}>{Array.from({ length: 7 }).map((_, j) => <TableCell key={j}><div className="h-4 bg-muted rounded animate-pulse" /></TableCell>)}</TableRow>)
-              ) : filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={7} className="text-center py-8"><Bug className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" /><p className="text-sm text-muted-foreground">No problems found</p><p className="text-xs text-muted-foreground mt-1">That's a good thing!</p></TableCell></TableRow>
-              ) : paginate(filtered, page).map(p => (
-                <TableRow key={p.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/agent/problems/${p.id}`)}>
-                  <TableCell className="font-mono text-xs text-muted-foreground">{p.problem_number}</TableCell>
-                  <TableCell className="text-sm font-medium truncate max-w-[250px]">{p.title}</TableCell>
-                  <TableCell><Badge variant="secondary" className={`text-[10px] px-1.5 capitalize ${STATUS_COLORS[p.status] ?? ""}`}>{p.status?.replace(/_/g, " ")}</Badge></TableCell>
-                  <TableCell className="text-xs capitalize">{p.priority}</TableCell>
-                  <TableCell className="text-xs truncate">{p.assigned_to?.full_name ?? "—"}</TableCell>
-                  <TableCell className="text-xs text-center">{incidentCounts[p.id] ?? 0}</TableCell>
-                  <TableCell>{p.is_known_error && <AlertTriangle className="h-3.5 w-3.5 text-warning" />}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                <div className="flex items-center gap-3">
+                  <span className="flex-1 truncate" style={{ fontSize: 15, fontWeight: 600, color: "var(--text)" }}>{p.title}</span>
+                  {p.assigned_to && (
+                    <div className="flex items-center gap-1.5">
+                      <div style={{
+                        width: 24, height: 24, borderRadius: 999,
+                        background: "var(--ws-50)", color: "var(--ws)",
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        fontSize: 10, fontWeight: 600,
+                      }}>{initials(p.assigned_to.full_name)}</div>
+                      <span style={{ fontSize: 12, color: "var(--text-2)" }}>{p.assigned_to.full_name}</span>
+                    </div>
+                  )}
+                </div>
+
+                {incidents > 0 && (
+                  <div className="mt-2">
+                    <span style={{
+                      fontSize: 10, color: "var(--text-3)",
+                      background: "var(--surface-3)", padding: "2px 8px", borderRadius: 4,
+                    }} className="inline-flex items-center gap-1">
+                      <Link2 size={10} /> {incidents} linked incident{incidents !== 1 ? "s" : ""}
+                    </span>
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <PaginationControls page={page} totalItems={filtered.length} onPageChange={setPage} />
     </div>
   );
