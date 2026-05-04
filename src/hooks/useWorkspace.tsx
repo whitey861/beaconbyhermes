@@ -42,6 +42,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     Object.entries(theme.cssVars).forEach(([prop, value]) => {
       root.style.setProperty(prop, value);
     });
+    if (current?.workspace_slug) {
+      root.setAttribute("data-ws", current.workspace_slug);
+    } else {
+      root.removeAttribute("data-ws");
+    }
   }, [theme]);
 
   return (
