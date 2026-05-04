@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Pencil, Star } from "lucide-react";
+import { Plus, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface Props { workspaceId: string; }
 
 const empty = { name: "", description: "", response_critical: 30, response_high: 60, response_medium: 240, response_low: 480, resolution_critical: 240, resolution_high: 480, resolution_medium: 1440, resolution_low: 2880, use_business_hours: true, is_default: false };
+
+const PRIORITY_COLOUR: Record<string, string> = { critical: "#DC2626", high: "#F59E0B", medium: "#3B82F6", low: "#6B7280" };
 
 export default function WorkspaceSLATab({ workspaceId }: Props) {
   const [policies, setPolicies] = useState<any[]>([]);
@@ -67,32 +67,52 @@ export default function WorkspaceSLATab({ workspaceId }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button size="sm" className="h-8 text-xs" onClick={() => setShowNew(true)}><Plus className="h-3 w-3 mr-1" /> New Policy</Button>
+        <Button onClick={() => setShowNew(true)} className="h-10 px-4 text-[13px] font-semibold text-white" style={{ background: "var(--ws)" }}>
+          <Plus className="h-4 w-4 mr-1.5" /> New Policy
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="space-y-4">
         {policies.map(p => (
-          <Card key={p.id}>
-            <CardHeader className="pb-2 flex flex-row items-center justify-between">
-              <div className="flex items-center gap-2">
-                <CardTitle className="text-sm">{p.name}</CardTitle>
-                {p.is_default && <Badge className="text-[9px]"><Star className="h-2.5 w-2.5 mr-0.5" /> Default</Badge>}
+          <div key={p.id} className="rounded-[12px] border bg-white overflow-hidden" style={{ borderColor: "var(--border)" }}>
+            <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: "var(--border)" }}>
+              <div className="flex items-center gap-2.5">
+                <h3 className="text-[15px] font-semibold" style={{ color: "var(--text)" }}>{p.name}</h3>
+                {p.is_default && (
+                  <span className="inline-flex items-center px-3 h-[22px] text-[10px] font-semibold rounded-full" style={{ background: "var(--ws-50)", color: "var(--ws)" }}>
+                    Default policy
+                  </span>
+                )}
               </div>
               <div className="flex gap-1">
-                {!p.is_default && <Button size="sm" variant="ghost" className="h-6 text-[10px]" onClick={() => setDefault(p.id)}>Set Default</Button>}
-                <Button size="sm" variant="ghost" className="h-6 text-[10px]" onClick={() => setEditing(p)}>Edit</Button>
+                {!p.is_default && <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setDefault(p.id)}>Set Default</Button>}
+                <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setEditing(p)}><Pencil className="h-3 w-3 mr-1" /> Edit</Button>
               </div>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-4 gap-1 text-[10px]">
-                <div /><div className="text-center font-medium">Critical</div><div className="text-center font-medium">High</div><div className="text-center font-medium">Med</div>
-                <div className="font-medium">Response</div>
-                <div className="text-center">{p.response_critical}m</div><div className="text-center">{p.response_high}m</div><div className="text-center">{p.response_medium}m</div>
-                <div className="font-medium">Resolution</div>
-                <div className="text-center">{p.resolution_critical}m</div><div className="text-center">{p.resolution_high}m</div><div className="text-center">{p.resolution_medium}m</div>
-              </div>
-            </CardContent>
-          </Card>
+            </div>
+            <table className="w-full text-[12px]">
+              <thead>
+                <tr style={{ background: "var(--surface-2)" }}>
+                  <th className="text-left px-4 py-2 font-semibold uppercase tracking-wide text-[11px]" style={{ color: "var(--text-3)" }}>Priority</th>
+                  <th className="text-right px-4 py-2 font-semibold uppercase tracking-wide text-[11px]" style={{ color: "var(--text-3)" }}>Response</th>
+                  <th className="text-right px-4 py-2 font-semibold uppercase tracking-wide text-[11px]" style={{ color: "var(--text-3)" }}>Resolution</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(["critical", "high", "medium", "low"] as const).map((pr, i, arr) => (
+                  <tr key={pr} className={i < arr.length - 1 ? "border-b" : ""} style={{ borderColor: "var(--border)" }}>
+                    <td className="px-4 py-2.5">
+                      <span className="inline-flex items-center gap-2 capitalize text-[13px]" style={{ color: "var(--text)" }}>
+                        <span className="h-2 w-2 rounded-full" style={{ background: PRIORITY_COLOUR[pr] }} />
+                        {pr}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2.5 text-right" style={{ fontFamily: "var(--font-mono, ui-monospace, monospace)" }}>{p[`response_${pr}`]}m</td>
+                    <td className="px-4 py-2.5 text-right" style={{ fontFamily: "var(--font-mono, ui-monospace, monospace)" }}>{p[`resolution_${pr}`]}m</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ))}
       </div>
 

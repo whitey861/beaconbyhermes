@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Pencil } from "lucide-react";
+import { Plus, GripVertical } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface Props { workspaceId: string; }
@@ -66,57 +65,112 @@ export default function WorkspaceWorkflowsTab({ workspaceId }: Props) {
     </div>
   );
 
-  // Visual diagram
-  const diagram = wfStatuses.length > 0 && (
-    <div className="flex flex-wrap gap-2 mt-3">
-      {wfStatuses.map(s => (
-        <div key={s.id} className="border rounded px-3 py-1.5 text-xs font-medium flex items-center gap-1.5" style={{ borderColor: s.colour }}>
-          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.colour }} />
-          {s.label || s.slug}
-          {s.is_initial && <Badge variant="outline" className="text-[8px] px-1">Start</Badge>}
-          {s.is_resolved && <Badge variant="outline" className="text-[8px] px-1">Resolved</Badge>}
-          {s.is_closed && <Badge variant="outline" className="text-[8px] px-1">Closed</Badge>}
-        </div>
-      ))}
-    </div>
+  // SVG visual workflow diagram
+  const BOX_W = 140;
+  const BOX_H = 48;
+  const GAP = 32;
+  const PER_ROW = 4;
+  const renderDiagram = () => {
+    if (wfStatuses.length === 0) return null;
+    const rows = Math.ceil(wfStatuses.length / PER_ROW);
+    const width = PER_ROW * BOX_W + (PER_ROW - 1) * GAP + 8;
+    const height = rows * BOX_H + (rows - 1) * GAP + 8;
+    return (
+      <div className="overflow-x-auto rounded-[12px] border bg-white p-4" style={{ borderColor: "var(--border)" }}>
+        <svg width={width} height={height} className="block">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L8,4 L0,8" fill="none" stroke="var(--border)" strokeWidth="1.5" />
+            </marker>
+          </defs>
+          {wfStatuses.map((s, i) => {
+            const col = i % PER_ROW;
+            const row = Math.floor(i / PER_ROW);
+            const x = col * (BOX_W + GAP) + 4;
+            const y = row * (BOX_H + GAP) + 4;
+            const next = wfStatuses[i + 1];
+            return (
+              <g key={s.id}>
+                <rect x={x} y={y} width={BOX_W} height={BOX_H} rx="12" fill="var(--ws-50)" stroke="var(--ws)" strokeWidth="1.5" />
+                <text x={x + BOX_W / 2} y={y + BOX_H / 2 + 4} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--ws)">
+                  {s.label || s.slug}
+                </text>
+                {next && (col < PER_ROW - 1) && (
+                  <line x1={x + BOX_W} y1={y + BOX_H / 2} x2={x + BOX_W + GAP - 2} y2={y + BOX_H / 2} stroke="var(--border)" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                )}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    );
+  };
+
+  const FlagPill = ({ active, children }: { active: boolean; children: React.ReactNode }) => (
+    <span
+      className="inline-flex items-center px-2 h-[18px] text-[10px] font-medium rounded-full"
+      style={{
+        background: active ? "var(--ws-50)" : "var(--surface-3)",
+        color: active ? "var(--ws)" : "var(--text-3)",
+      }}
+    >{children}</span>
   );
 
   return (
     <div className="space-y-4">
       {workflows.length > 1 && (
-        <div className="flex gap-2">
+        <div className="flex gap-1 border-b" style={{ borderColor: "var(--border)" }}>
           {workflows.map(wf => (
-            <Button key={wf.id} size="sm" variant={selectedWf === wf.id ? "default" : "outline"} className="h-7 text-xs" onClick={() => setSelectedWf(wf.id)}>
+            <button
+              key={wf.id}
+              onClick={() => setSelectedWf(wf.id)}
+              className="relative px-3 py-2 text-[13px] font-medium"
+              style={{ color: selectedWf === wf.id ? "var(--ws)" : "var(--text-3)" }}
+            >
               {wf.name}
-            </Button>
+              {selectedWf === wf.id && <span className="absolute left-0 right-0 -bottom-px h-[2px]" style={{ background: "var(--ws)" }} />}
+            </button>
           ))}
         </div>
       )}
 
-      <Card>
-        <CardHeader className="pb-2 flex flex-row items-center justify-between">
-          <CardTitle className="text-sm">Statuses</CardTitle>
-          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setShowNewStatus(true)}><Plus className="h-3 w-3 mr-1" /> Add Status</Button>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-1">
-            {wfStatuses.map(s => (
-              <div key={s.id} className="flex items-center justify-between text-xs border-b pb-1">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.colour }} />
-                  <span className="font-medium">{s.label || s.slug}</span>
-                  <span className="text-muted-foreground font-mono">{s.slug}</span>
-                  {s.is_initial && <Badge className="text-[8px] px-1">Initial</Badge>}
-                  {s.is_resolved && <Badge variant="secondary" className="text-[8px] px-1">Resolved</Badge>}
-                  {s.is_closed && <Badge variant="outline" className="text-[8px] px-1">Closed</Badge>}
-                </div>
-                <Button size="sm" variant="ghost" className="h-5 text-[10px]" onClick={() => setEditStatus(s)}>Edit</Button>
+      <div className="rounded-[12px] border bg-white" style={{ borderColor: "var(--border)" }}>
+        <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--border)" }}>
+          <h3 className="text-[13px] font-semibold uppercase tracking-wide" style={{ color: "var(--text-3)" }}>Statuses</h3>
+        </div>
+        <div>
+          {wfStatuses.map(s => (
+            <div
+              key={s.id}
+              className="flex items-center gap-3 h-10 px-4 border-b last:border-b-0 hover:bg-[var(--surface-2)] cursor-pointer"
+              style={{ borderColor: "var(--border)" }}
+              onClick={() => setEditStatus(s)}
+            >
+              <GripVertical className="h-3.5 w-3.5" style={{ color: "var(--text-4)" }} />
+              <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: s.colour }} />
+              <span className="text-[13px] font-medium" style={{ color: "var(--text)" }}>{s.label || s.slug}</span>
+              <span className="text-[11px]" style={{ color: "var(--text-3)", fontFamily: "var(--font-mono, ui-monospace, monospace)" }}>{s.slug}</span>
+              <div className="flex gap-1 ml-auto">
+                <FlagPill active={!!s.is_initial}>Initial</FlagPill>
+                <FlagPill active={!!s.is_resolved}>Resolved</FlagPill>
+                <FlagPill active={!!s.is_closed}>Closed</FlagPill>
+                <FlagPill active={!!s.is_cancelled}>Cancelled</FlagPill>
+                <FlagPill active={!!s.requires_note}>Requires note</FlagPill>
               </div>
-            ))}
-          </div>
-          {diagram}
-        </CardContent>
-      </Card>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => setShowNewStatus(true)}
+            className="w-full h-9 flex items-center justify-center gap-1.5 text-[12px] font-medium border-t border-dashed hover:bg-[var(--ws-tint)]"
+            style={{ borderColor: "var(--ws)", color: "var(--ws)" }}
+          >
+            <Plus className="h-3.5 w-3.5" /> Add Status
+          </button>
+        </div>
+      </div>
+
+      {renderDiagram()}
 
       <Dialog open={showNewStatus} onOpenChange={setShowNewStatus}>
         <DialogContent className="max-w-sm"><DialogHeader><DialogTitle className="text-sm">New Status</DialogTitle></DialogHeader>
