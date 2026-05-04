@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChevronRight, Plus, Pencil } from "lucide-react";
+import { ChevronDown, ChevronRight, Plus, GripVertical } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface Props { workspaceId: string; }
@@ -22,6 +21,7 @@ export default function WorkspaceCatalogueAdminTab({ workspaceId }: Props) {
   const [newService, setNewService] = useState<string | null>(null);
   const [groupForm, setGroupForm] = useState({ name: "", description: "", colour: "#1e5a96", icon: "" });
   const [serviceForm, setServiceForm] = useState({ name: "", short_description: "", default_priority: "medium", is_active: true, is_visible_to_staff: true, group_id: "" });
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
 
   const fetch = () => {
@@ -56,41 +56,81 @@ export default function WorkspaceCatalogueAdminTab({ workspaceId }: Props) {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button size="sm" className="h-8 text-xs" onClick={() => setNewGroup(true)}><Plus className="h-3 w-3 mr-1" /> New Group</Button>
-      </div>
+    <div className="space-y-3">
+      {groups.map(g => {
+        const isOpen = expanded[g.id] !== false; // open by default
+        const groupServices = services.filter(s => s.group_id === g.id);
+        return (
+          <div
+            key={g.id}
+            className="rounded-[12px] border bg-white overflow-hidden"
+            style={{
+              borderColor: "var(--border)",
+              borderLeft: isOpen ? "3px solid var(--ws)" : "1px solid var(--border)",
+              background: isOpen ? "var(--ws-tint)" : "white",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setExpanded(e => ({ ...e, [g.id]: !isOpen }))}
+              className="w-full flex items-center justify-between px-4 py-3.5 text-left"
+            >
+              <div className="flex items-center gap-2.5">
+                {isOpen ? <ChevronDown className="h-4 w-4" style={{ color: "var(--text-3)" }} /> : <ChevronRight className="h-4 w-4" style={{ color: "var(--text-3)" }} />}
+                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: g.colour }} />
+                <span className="text-[14px] font-semibold" style={{ color: "var(--text)" }}>{g.name}</span>
+                <span className="text-[11px]" style={{ color: "var(--text-3)" }}>{groupServices.length} services</span>
+                {!g.is_active && <Badge variant="outline" className="text-[9px]">Inactive</Badge>}
+              </div>
+              <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setEditGroup(g)}>Edit</Button>
+              </div>
+            </button>
 
-      {groups.map(g => (
-        <Card key={g.id}>
-          <CardHeader className="pb-2 flex flex-row items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full" style={{ backgroundColor: g.colour }} />
-              <CardTitle className="text-sm">{g.name}</CardTitle>
-              {!g.is_active && <Badge variant="outline" className="text-[9px]">Inactive</Badge>}
-            </div>
-            <div className="flex gap-1">
-              <Button size="sm" variant="ghost" className="h-6 text-[10px]" onClick={() => setEditGroup(g)}>Edit</Button>
-              <Button size="sm" variant="outline" className="h-6 text-[10px]" onClick={() => setNewService(g.id)}><Plus className="h-3 w-3" /></Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-1">
-              {services.filter(s => s.group_id === g.id).map(s => (
-                <div key={s.id} className="flex items-center justify-between text-xs border-b pb-1">
-                  <div className="flex items-center gap-1.5">
-                    <ChevronRight className="h-3 w-3 text-muted-foreground" />
-                    <span className={s.is_active ? "font-medium" : "text-muted-foreground line-through"}>{s.name}</span>
+            {isOpen && (
+              <div className="bg-white border-t" style={{ borderColor: "var(--border)" }}>
+                {groupServices.map(s => (
+                  <div
+                    key={s.id}
+                    className="group flex items-center gap-2 h-11 px-4 border-b last:border-b-0 cursor-pointer transition-colors hover:bg-[var(--surface-2)]"
+                    style={{ borderColor: "var(--border)" }}
+                    onClick={() => setEditService(s)}
+                  >
+                    <GripVertical className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100" style={{ color: "var(--text-4)" }} />
+                    <span className={`text-[13px] flex-1 ${s.is_active ? "font-medium" : "line-through"}`} style={{ color: s.is_active ? "var(--text)" : "var(--text-3)" }}>
+                      {s.name}
+                    </span>
                     <Badge variant="outline" className="text-[9px] capitalize">{s.default_priority}</Badge>
                     {!s.is_visible_to_staff && <Badge variant="secondary" className="text-[9px]">Hidden</Badge>}
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <Switch checked={s.is_active ?? true} onCheckedChange={async (v) => {
+                        await supabase.from("catalogue_services").update({ is_active: v }).eq("id", s.id); fetch();
+                      }} className="scale-75" />
+                    </div>
                   </div>
-                  <Button size="sm" variant="ghost" className="h-5 text-[10px]" onClick={() => setEditService(s)}>Edit</Button>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setNewService(g.id)}
+                  className="w-full h-9 flex items-center justify-center gap-1.5 text-[12px] font-medium border-t border-dashed transition-colors hover:bg-[var(--ws-tint)]"
+                  style={{ borderColor: "var(--ws)", color: "var(--ws)" }}
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add Service
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+
+      <button
+        type="button"
+        onClick={() => setNewGroup(true)}
+        className="w-full h-9 flex items-center justify-center gap-1.5 text-[12px] font-medium rounded-[10px] border border-dashed transition-colors hover:bg-[var(--ws-tint)]"
+        style={{ borderColor: "var(--ws)", color: "var(--ws)" }}
+      >
+        <Plus className="h-3.5 w-3.5" /> Add Group
+      </button>
 
       {/* Group dialogs */}
       <Dialog open={newGroup} onOpenChange={setNewGroup}>
