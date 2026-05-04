@@ -624,10 +624,13 @@ export default function AgentDashboardPage() {
             <div className="min-w-[400px]">
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={volumeByDay}>
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="2 4" vertical={false} />
                   <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                   <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" />
+                  <Bar dataKey="created" fill="var(--ws)" radius={[3, 3, 0, 0]} name="Created" />
+                  <Bar dataKey="resolved" fill="var(--ok)" radius={[3, 3, 0, 0]} name="Resolved" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
