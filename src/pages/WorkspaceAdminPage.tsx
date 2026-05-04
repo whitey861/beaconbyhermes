@@ -1,8 +1,6 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { Navigate } from "react-router-dom";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Users, Layers, GitBranch, FileText, Clock, CheckSquare, Zap } from "lucide-react";
@@ -14,10 +12,21 @@ import WorkspaceSLATab from "@/components/admin/WorkspaceSLATab";
 import WorkspaceApprovalChainsTab from "@/components/admin/WorkspaceApprovalChainsTab";
 import QuickActionsAdminTab from "@/components/admin/QuickActionsAdminTab";
 
+const TABS = [
+  { id: "agents", label: "Agents & Teams", icon: Users },
+  { id: "catalogue", label: "Catalogue", icon: Layers },
+  { id: "workflows", label: "Workflows", icon: GitBranch },
+  { id: "forms", label: "Forms", icon: FileText },
+  { id: "sla", label: "SLA", icon: Clock },
+  { id: "approvals", label: "Approvals", icon: CheckSquare },
+  { id: "quick-actions", label: "Quick Actions", icon: Zap },
+] as const;
+
 export default function WorkspaceAdminPage() {
   const { isAgent, isSuperAdmin } = useAuth();
   const { currentWorkspaceId, currentWorkspaceName, currentWorkspaceRole } = useWorkspace();
   const [stats, setStats] = useState({ agents: 0, teams: 0, openRequests: 0 });
+  const [tab, setTab] = useState<typeof TABS[number]["id"]>("agents");
 
   const canAdmin = currentWorkspaceRole === "workspace_admin" || currentWorkspaceRole === "admin" || isSuperAdmin;
 
@@ -33,36 +42,58 @@ export default function WorkspaceAdminPage() {
   if (!isAgent || !currentWorkspaceId) return <Navigate to="/portal" replace />;
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-lg font-semibold">{currentWorkspaceName} — Settings</h1>
-        <p className="text-sm text-muted-foreground">Manage workspace configuration</p>
-      </div>
+    <div className="mx-auto w-full max-w-[1100px] px-4 pt-8 pb-12 space-y-6">
+      <header>
+        <h1 className="text-[28px] font-semibold leading-tight" style={{ fontFamily: "var(--font-display, Sora, Inter, sans-serif)" }}>
+          {currentWorkspaceName} — Settings
+        </h1>
+        <p className="text-[13px] mt-1" style={{ color: "var(--text-3)" }}>Manage workspace configuration</p>
+      </header>
 
       <div className="grid grid-cols-3 gap-3">
-        <Card><CardContent className="p-4 text-center"><p className="text-2xl font-bold">{stats.agents}</p><p className="text-xs text-muted-foreground">Agents</p></CardContent></Card>
-        <Card><CardContent className="p-4 text-center"><p className="text-2xl font-bold">{stats.teams}</p><p className="text-xs text-muted-foreground">Teams</p></CardContent></Card>
-        <Card><CardContent className="p-4 text-center"><p className="text-2xl font-bold">{stats.openRequests}</p><p className="text-xs text-muted-foreground">Requests</p></CardContent></Card>
+        {[
+          { label: "Agents", value: stats.agents },
+          { label: "Teams", value: stats.teams },
+          { label: "Requests", value: stats.openRequests },
+        ].map((s) => (
+          <div key={s.label} className="rounded-[12px] border bg-white px-4 py-3" style={{ borderColor: "var(--border)" }}>
+            <p className="text-[22px] font-semibold leading-none" style={{ color: "var(--text)" }}>{s.value}</p>
+            <p className="text-[11px] uppercase tracking-wide mt-1" style={{ color: "var(--text-3)" }}>{s.label}</p>
+          </div>
+        ))}
       </div>
 
-      <Tabs defaultValue="agents">
-        <TabsList className="flex-wrap">
-          <TabsTrigger value="agents" className="text-xs gap-1"><Users className="h-3 w-3" /> Agents & Teams</TabsTrigger>
-          <TabsTrigger value="catalogue" className="text-xs gap-1"><Layers className="h-3 w-3" /> Catalogue</TabsTrigger>
-          <TabsTrigger value="workflows" className="text-xs gap-1"><GitBranch className="h-3 w-3" /> Workflows</TabsTrigger>
-          <TabsTrigger value="forms" className="text-xs gap-1"><FileText className="h-3 w-3" /> Forms</TabsTrigger>
-          <TabsTrigger value="sla" className="text-xs gap-1"><Clock className="h-3 w-3" /> SLA</TabsTrigger>
-          <TabsTrigger value="approvals" className="text-xs gap-1"><CheckSquare className="h-3 w-3" /> Approvals</TabsTrigger>
-          <TabsTrigger value="quick-actions" className="text-xs gap-1"><Zap className="h-3 w-3" /> Quick Actions</TabsTrigger>
-        </TabsList>
-        <TabsContent value="agents"><WorkspaceAgentsTab workspaceId={currentWorkspaceId} /></TabsContent>
-        <TabsContent value="catalogue"><WorkspaceCatalogueAdminTab workspaceId={currentWorkspaceId} /></TabsContent>
-        <TabsContent value="workflows"><WorkspaceWorkflowsTab workspaceId={currentWorkspaceId} /></TabsContent>
-        <TabsContent value="forms"><WorkspaceFormsTab workspaceId={currentWorkspaceId} /></TabsContent>
-        <TabsContent value="sla"><WorkspaceSLATab workspaceId={currentWorkspaceId} /></TabsContent>
-        <TabsContent value="approvals"><WorkspaceApprovalChainsTab workspaceId={currentWorkspaceId} /></TabsContent>
-        <TabsContent value="quick-actions"><QuickActionsAdminTab scopeWorkspaceId={currentWorkspaceId} /></TabsContent>
-      </Tabs>
+      {/* Underline tabs */}
+      <div className="border-b flex gap-1 overflow-x-auto" style={{ borderColor: "var(--border)" }}>
+        {TABS.map(({ id, label, icon: Icon }) => {
+          const active = tab === id;
+          return (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              className="relative flex items-center gap-1.5 px-3 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors"
+              style={{
+                color: active ? "var(--ws)" : "var(--text-3)",
+              }}
+            >
+              <Icon className="h-3.5 w-3.5" /> {label}
+              {active && (
+                <span className="absolute left-0 right-0 -bottom-px h-[2px]" style={{ background: "var(--ws)" }} />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="pt-2">
+        {tab === "agents" && <WorkspaceAgentsTab workspaceId={currentWorkspaceId} />}
+        {tab === "catalogue" && <WorkspaceCatalogueAdminTab workspaceId={currentWorkspaceId} />}
+        {tab === "workflows" && <WorkspaceWorkflowsTab workspaceId={currentWorkspaceId} />}
+        {tab === "forms" && <WorkspaceFormsTab workspaceId={currentWorkspaceId} />}
+        {tab === "sla" && <WorkspaceSLATab workspaceId={currentWorkspaceId} />}
+        {tab === "approvals" && <WorkspaceApprovalChainsTab workspaceId={currentWorkspaceId} />}
+        {tab === "quick-actions" && <QuickActionsAdminTab scopeWorkspaceId={currentWorkspaceId} />}
+      </div>
     </div>
   );
 }
