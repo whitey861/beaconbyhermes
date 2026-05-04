@@ -676,40 +676,79 @@ export default function LegalMatterDetailPage() {
         {/* Right sidebar */}
         <div className="space-y-4">
           {/* Info card */}
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm">Matter Info</CardTitle></CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex justify-between"><span className="text-muted-foreground">Assigned to</span><span className="font-medium">{matter.assigned_to?.full_name || "—"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Department</span><span>{matter.requesting_dept?.name || "—"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Contact</span><span>{matter.requesting_contact?.full_name || "—"}</span></div>
-              <Separator />
-              <div className="flex justify-between"><span className="text-muted-foreground">Received</span><span>{matter.received_date ? new Date(matter.received_date).toLocaleDateString("en-AU") : "—"}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Target</span><span>{matter.target_completion_date ? new Date(matter.target_completion_date).toLocaleDateString("en-AU") : "—"}</span></div>
-              {matter.statutory_deadline && (
-                <div className="flex justify-between"><span className="text-muted-foreground">Statutory</span><span className="text-destructive font-medium">{new Date(matter.statutory_deadline).toLocaleDateString("en-AU")}</span></div>
-              )}
-              <Separator />
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Matter #</span>
-                <span className="font-mono text-xs">{matter.matter_number}</span>
+          <div style={{ background: "var(--surface)", border: "1px solid hsl(var(--border))", borderRadius: 12, padding: 16 }} className="space-y-4">
+            {/* Assigned officer */}
+            <div>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 6 }}>Assigned officer</div>
+              <div className="flex items-center gap-2">
+                <div style={{
+                  width: 32, height: 32, borderRadius: 999,
+                  background: LEGAL_50, color: LEGAL,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontSize: 12, fontWeight: 600,
+                }}>{initials(matter.assigned_to?.full_name)}</div>
+                <div className="flex-1 min-w-0">
+                  <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text)" }} className="truncate">{matter.assigned_to?.full_name || "Unassigned"}</div>
+                </div>
+                <button onClick={() => setShowStatusChange(false)} style={{ fontSize: 11, color: LEGAL, fontWeight: 600 }}>Change</button>
               </div>
-              {matter.origin === "beacon_request" && <div className="flex justify-between"><span className="text-muted-foreground">Origin</span><span>Beacon Request</span></div>}
-              {matter.external_counsel_engaged && (
-                <>
-                  <Separator />
-                  <div className="flex justify-between"><span className="text-muted-foreground">Ext. Counsel</span><span>{matter.external_counsel_name || "—"}</span></div>
-                  {matter.external_counsel_firm && <div className="flex justify-between"><span className="text-muted-foreground">Firm</span><span>{matter.external_counsel_firm}</span></div>}
-                </>
+            </div>
+
+            {/* Department */}
+            <div>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 6 }}>Receiving department</div>
+              <div className="flex items-center gap-2">
+                <Briefcase size={14} style={{ color: "var(--text-3)" }} />
+                <span style={{ fontSize: 13, color: "var(--text)" }}>{matter.requesting_dept?.name || "—"}</span>
+              </div>
+              {matter.requesting_contact?.full_name && (
+                <div style={{ fontSize: 12, color: "var(--text-3)", marginTop: 2 }}>Contact: {matter.requesting_contact.full_name}</div>
               )}
-              {(matter.estimated_cost || matter.actual_cost) && (
-                <>
-                  <Separator />
-                  {matter.estimated_cost && <div className="flex justify-between"><span className="text-muted-foreground">Est. Cost</span><span>${Number(matter.estimated_cost).toLocaleString()}</span></div>}
-                  {matter.actual_cost && <div className="flex justify-between"><span className="text-muted-foreground">Actual Cost</span><span>${Number(matter.actual_cost).toLocaleString()}</span></div>}
-                </>
-              )}
-            </CardContent>
-          </Card>
+            </div>
+
+            {/* Key dates */}
+            <div>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 6 }}>Key dates</div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <div style={{ fontSize: 11, color: "var(--text-3)" }}>Received</div>
+                  <div style={{ fontSize: 13, color: "var(--text)" }}>{matter.received_date ? new Date(matter.received_date).toLocaleDateString("en-AU") : "—"}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: 11, color: "var(--text-3)" }}>Target</div>
+                  <div style={{ fontSize: 13, color: "var(--text)" }}>{matter.target_completion_date ? new Date(matter.target_completion_date).toLocaleDateString("en-AU") : "—"}</div>
+                </div>
+                {matter.statutory_deadline && (() => {
+                  const dl = new Date(matter.statutory_deadline);
+                  const overdue = dl < new Date();
+                  return (
+                    <div className="col-span-2">
+                      <div style={{ fontSize: 11, color: "var(--text-3)" }}>Statutory deadline</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: overdue ? "var(--danger)" : "var(--text)" }}>
+                        {dl.toLocaleDateString("en-AU")}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+
+            {matter.external_counsel_engaged && (
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 6 }}>External counsel</div>
+                <div style={{ fontSize: 12, color: "var(--text)" }}>{matter.external_counsel_name || "—"}</div>
+                {matter.external_counsel_firm && <div style={{ fontSize: 12, color: "var(--text-3)" }}>{matter.external_counsel_firm}</div>}
+              </div>
+            )}
+
+            {(matter.estimated_cost || matter.actual_cost) && (
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 6 }}>Costs</div>
+                {matter.estimated_cost && <div className="flex justify-between" style={{ fontSize: 12 }}><span style={{ color: "var(--text-3)" }}>Estimated</span><span>${Number(matter.estimated_cost).toLocaleString()}</span></div>}
+                {matter.actual_cost && <div className="flex justify-between" style={{ fontSize: 12 }}><span style={{ color: "var(--text-3)" }}>Actual</span><span>${Number(matter.actual_cost).toLocaleString()}</span></div>}
+              </div>
+            )}
+          </div>
 
           {/* Access panel */}
           <AccessManagementPanel
