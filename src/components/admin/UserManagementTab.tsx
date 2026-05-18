@@ -17,6 +17,8 @@ interface Profile {
   is_active: boolean | null; job_title: string | null; department_id: string | null;
   location_id: string | null; display_name: string | null; phone: string | null;
   mobile: string | null; employee_id: string | null; reporting_access: boolean | null;
+  manager_id: string | null; ad_object_id: string | null; ad_upn: string | null;
+  ad_synced_at: string | null;
 }
 
 const ROLES = ["staff", "workspace_admin", "super_admin"];
@@ -38,7 +40,7 @@ export default function UserManagementTab() {
 
   const fetchUsers = async () => {
     const { data } = await supabase.from("profiles")
-      .select("id, email, full_name, platform_role, is_active, job_title, department_id, location_id, display_name, phone, mobile, employee_id, reporting_access")
+      .select("id, email, full_name, platform_role, is_active, job_title, department_id, location_id, display_name, phone, mobile, employee_id, reporting_access, manager_id, ad_object_id, ad_upn, ad_synced_at")
       .order("full_name");
     setUsers(data ?? []);
   };
@@ -179,7 +181,14 @@ export default function UserManagementTab() {
                 {filtered.slice(0, 50).map(u => (
                   <tr key={u.id} className="border-b hover:bg-muted/30">
                     <td className="text-xs font-medium">{u.full_name}</td>
-                    <td className="text-xs text-muted-foreground">{u.email}</td>
+                    <td className="text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <span>{u.email}</span>
+                        {u.ad_object_id && (
+                          <Badge variant="outline" className="text-[8px] px-1 py-0 h-4" title={u.ad_synced_at ? `AD synced ${new Date(u.ad_synced_at).toLocaleString()}` : "AD provisioned"}>AD</Badge>
+                        )}
+                      </div>
+                    </td>
                     <td><Badge variant="outline" className="text-[10px] capitalize">{(u.platform_role ?? "staff").replace("_", " ")}</Badge></td>
                     <td className="text-xs">
                       {(agentWorkspaces[u.id] ?? []).map((w, i) => (
