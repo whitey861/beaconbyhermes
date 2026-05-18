@@ -14,6 +14,11 @@ interface Profile {
   job_title: string | null;
   preferences: Record<string, any> | null;
   reporting_access: boolean;
+  phone: string | null;
+  manager_id: string | null;
+  ad_object_id: string | null;
+  ad_upn: string | null;
+  ad_synced_at: string | null;
 }
 
 interface WorkspaceAgent {
@@ -53,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const fetchProfile = async (userId: string) => {
     const { data } = await supabase
       .from("profiles")
-      .select("id, email, full_name, display_name, platform_role, department_id, location_id, avatar_url, job_title, preferences, reporting_access")
+      .select("id, email, full_name, display_name, platform_role, department_id, location_id, avatar_url, job_title, preferences, reporting_access, phone, manager_id, ad_object_id, ad_upn, ad_synced_at")
       .eq("id", userId)
       .single();
     if (data) setProfile(data as Profile);

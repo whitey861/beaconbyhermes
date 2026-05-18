@@ -2601,6 +2601,9 @@ export type Database = {
       }
       profiles: {
         Row: {
+          ad_object_id: string | null
+          ad_synced_at: string | null
+          ad_upn: string | null
           avatar_url: string | null
           created_at: string | null
           department_id: string | null
@@ -2622,6 +2625,9 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          ad_object_id?: string | null
+          ad_synced_at?: string | null
+          ad_upn?: string | null
           avatar_url?: string | null
           created_at?: string | null
           department_id?: string | null
@@ -2643,6 +2649,9 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          ad_object_id?: string | null
+          ad_synced_at?: string | null
+          ad_upn?: string | null
           avatar_url?: string | null
           created_at?: string | null
           department_id?: string | null
