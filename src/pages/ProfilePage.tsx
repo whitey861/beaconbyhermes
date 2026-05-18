@@ -16,7 +16,7 @@ const TIMEZONES = [
 ];
 
 function Field({ label, value, onChange, type = "text", placeholder }: {
-  label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string;
+  label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string; readOnly?: boolean; hint?: string;
 }) {
   return (
     <div>
@@ -67,6 +67,7 @@ export default function ProfilePage() {
   const { user, profile, refreshProfile } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const adManaged = !!(profile as any)?.ad_object_id;
   const [form, setForm] = useState({
     display_name: profile?.display_name ?? "",
     phone: (profile as any)?.phone ?? "",
@@ -89,13 +90,17 @@ export default function ProfilePage() {
   const memberSince = (profile as any)?.created_at ? new Date((profile as any).created_at) : null;
 
   const saveProfile = async () => {
-    await supabase.from("profiles").update({
+    const patch: Record<string, any> = {
       display_name: form.display_name || null,
-      phone: form.phone || null,
       mobile: form.mobile || null,
-      job_title: form.job_title || null,
       timezone: form.timezone,
-    }).eq("id", user!.id);
+    };
+    // AD-sourced fields are managed by the directory; never overwrite from UI.
+    if (!adManaged) {
+      patch.phone = form.phone || null;
+      patch.job_title = form.job_title || null;
+    }
+    await supabase.from("profiles").update(patch).eq("id", user!.id);
     await refreshProfile();
     toast({ title: "Profile saved" });
   };
@@ -145,10 +150,21 @@ export default function ProfilePage() {
         {/* Left: form */}
         <div className="space-y-5 min-w-0">
           <Fieldset icon={User} title="Personal Details">
+            {adManaged && (
+              <div style={{ fontSize: 11, color: "var(--text-3)", padding: "6px 10px", background: "var(--ws-tint)", borderRadius: 8 }}>
+                Job title and phone are synced from Active Directory and cannot be edited here.
+              </div>
+            )}
             <Field label="Display Name" value={form.display_name} onChange={v => setForm({ ...form, display_name: v })} placeholder={profile?.full_name} />
-            <Field label="Job Title" value={form.job_title} onChange={v => setForm({ ...form, job_title: v })} />
+            <div>
+              <label style={{ fontSize: 11, fontWeight: 600, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>Job Title</label>
+              <Input value={form.job_title} onChange={e => setForm({ ...form, job_title: e.target.value })} disabled={adManaged} style={{ height: 36, marginTop: 4, borderRadius: 8 }} />
+            </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Phone" value={form.phone} onChange={v => setForm({ ...form, phone: v })} />
+              <div>
+                <label style={{ fontSize: 11, fontWeight: 600, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>Phone</label>
+                <Input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} disabled={adManaged} style={{ height: 36, marginTop: 4, borderRadius: 8 }} />
+              </div>
               <Field label="Mobile" value={form.mobile} onChange={v => setForm({ ...form, mobile: v })} />
             </div>
           </Fieldset>
