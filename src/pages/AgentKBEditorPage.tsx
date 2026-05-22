@@ -28,7 +28,7 @@ export default function AgentKBEditorPage() {
   const [slug, setSlug] = useState("");
   const [summary, setSummary] = useState("");
   const [content, setContent] = useState("");
-  const [categoryId, setCategoryId] = useState("");
+  const [categoryId, setCategoryId] = useState("__none__");
   const [tags, setTags] = useState("");
   const [visibility, setVisibility] = useState("agents");
   const [status, setStatus] = useState("draft");
@@ -48,7 +48,7 @@ export default function AgentKBEditorPage() {
           setSlug(data.slug ?? "");
           setSummary(data.summary ?? "");
           setContent(data.content);
-          setCategoryId(data.category_id ?? "");
+          setCategoryId(data.category_id ?? "__none__");
           setTags((data.tags ?? []).join(", "));
           setVisibility(data.visibility ?? "agents");
           setStatus(data.status ?? "draft");
@@ -69,7 +69,7 @@ export default function AgentKBEditorPage() {
     const finalStatus = publishNow ? "published" : status;
     const payload = {
       title, slug, summary, content,
-      category_id: categoryId || null,
+      category_id: categoryId && categoryId !== "__none__" ? categoryId : null,
       tags: tags.split(",").map(t => t.trim()).filter(Boolean),
       visibility, status: finalStatus,
       workspace_id: currentWorkspaceId,
@@ -164,7 +164,7 @@ export default function AgentKBEditorPage() {
                 <Select value={categoryId} onValueChange={setCategoryId}>
                   <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Select category" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="__none__">None</SelectItem>
                     {categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
