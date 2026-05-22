@@ -10,6 +10,7 @@ import { ContextualHelpPanel } from "@/components/ContextualHelpPanel";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useScheduleEngine } from "@/hooks/useScheduleEngine";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -35,7 +36,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           )}
 
           <main className="flex-1 overflow-auto p-4 md:p-6 animate-fade-in pb-20 lg:pb-6">
-            {children}
+            <ErrorBoundary>{children}</ErrorBoundary>
           </main>
         </div>
       </div>
