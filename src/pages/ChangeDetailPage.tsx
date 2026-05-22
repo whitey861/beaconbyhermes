@@ -13,10 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { ArrowLeft, CheckCircle2, XCircle, Calendar, ChevronDown, ChevronRight } from "lucide-react";
+import { ArrowLeft, CheckCircle2, XCircle, Calendar, ChevronDown, ChevronRight, Link2, Plus, Search, X } from "lucide-react";
 import { StatusPill, toneFromStatusName } from "@/components/atoms/StatusPill";
 import { AgentNotesSection } from "@/components/AgentNotesSection";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Calendar as CalendarWidget } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
@@ -62,6 +63,11 @@ export default function ChangeDetailPage() {
   const [changeNotes, setChangeNotes] = useState<any[]>([]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ description: true });
 
+  // Link request picker
+  const [linkPickerOpen, setLinkPickerOpen] = useState(false);
+  const [linkSearch, setLinkSearch] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+
   useEffect(() => { if (id) loadData(); }, [id]);
 
   const loadData = async () => {
@@ -84,16 +90,30 @@ export default function ChangeDetailPage() {
       setChangeNotes((notesData as any[]) ?? []);
     }
 
-    // Load linked requests
+    // Load linked requests — the originating request (itil_changes.request_id) plus
+    // anything connected via the itil_change_requests junction table.
     if (chRes.data?.id) {
-      const { data: reqs } = await supabase.from("requests").select("id, request_number, title").eq("parent_request_id", chRes.data.request_id).limit(20);
-      // Also get the source request
+      const linked: any[] = [];
+      const seen = new Set<string>();
+
       if (chRes.data.request_id) {
-        const { data: srcReq } = await supabase.from("requests").select("id, request_number, title").eq("id", chRes.data.request_id).single();
-        setLinkedRequests(srcReq ? [srcReq, ...(reqs ?? [])] : reqs ?? []);
-      } else {
-        setLinkedRequests(reqs ?? []);
+        const { data: srcReq } = await supabase
+          .from("requests")
+          .select("id, request_number, title")
+          .eq("id", chRes.data.request_id)
+          .maybeSingle();
+        if (srcReq) { linked.push({ ...srcReq, _origin: true }); seen.add(srcReq.id); }
       }
+
+      const { data: junctionRows } = await supabase
+        .from("itil_change_requests" as any)
+        .select("request_id, request:request_id(id, request_number, title)")
+        .eq("change_id", chRes.data.id);
+      for (const row of (junctionRows as any[]) ?? []) {
+        const r = row.request;
+        if (r && !seen.has(r.id)) { linked.push({ ...r, _origin: false }); seen.add(r.id); }
+      }
+      setLinkedRequests(linked);
     }
 
     if (currentWorkspaceId) {
@@ -109,12 +129,76 @@ export default function ChangeDetailPage() {
 
   const handleStatusChange = async (newStatus: string) => {
     if (!change || !user) return;
+
+    // Bug 2: block draft -> non-draft (other than cancelled) without valid scheduled dates.
+    // The DB trigger is the source of truth; this gives a clearer message in the UI.
+    if (change.status === "draft" && newStatus !== "draft" && newStatus !== "cancelled") {
+      const start = change.planned_start ? new Date(change.planned_start) : null;
+      const end = change.planned_end ? new Date(change.planned_end) : null;
+      if (!start || !end) {
+        toast.error("Set planned start and end dates in the Schedule panel before submitting");
+        return;
+      }
+      if (end <= start) {
+        toast.error("Planned end must be after planned start");
+        return;
+      }
+      if (start <= new Date()) {
+        toast.error("Planned start must be in the future");
+        return;
+      }
+    }
+
     const updates: any = { status: newStatus };
     if (newStatus === "in_progress" && !change.actual_start) updates.actual_start = new Date().toISOString();
     if (newStatus === "completed" || newStatus === "failed") updates.actual_end = new Date().toISOString();
     const { error } = await supabase.from("itil_changes").update(updates).eq("id", change.id);
     if (error) { toast.error(error.message); return; }
     toast.success(`Status changed to ${newStatus.replace(/_/g, " ")}`);
+    loadData();
+  };
+
+  // Search requests in the same workspace, excluding ones already linked.
+  useEffect(() => {
+    if (!linkPickerOpen || !change?.workspace_id) return;
+    const excludeIds = linkedRequests.map(r => r.id);
+    let query = supabase
+      .from("requests")
+      .select("id, request_number, title")
+      .eq("workspace_id", change.workspace_id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (excludeIds.length > 0) query = query.not("id", "in", `(${excludeIds.join(",")})`);
+    if (linkSearch.trim()) {
+      const q = linkSearch.trim().replace(/[%_]/g, "\\$&");
+      query = query.or(`title.ilike.%${q}%,request_number.ilike.%${q}%`);
+    }
+    query.then(({ data }) => setSearchResults(data ?? []));
+  }, [linkPickerOpen, linkSearch, change?.workspace_id, linkedRequests.length]);
+
+  const handleLinkRequest = async (requestId: string) => {
+    if (!change || !user) return;
+    const { error } = await supabase.from("itil_change_requests" as any).insert({
+      change_id: change.id,
+      request_id: requestId,
+      linked_by: user.id,
+    });
+    if (error) { toast.error(error.message); return; }
+    toast.success("Request linked");
+    setLinkPickerOpen(false);
+    setLinkSearch("");
+    loadData();
+  };
+
+  const handleUnlinkRequest = async (requestId: string) => {
+    if (!change) return;
+    const { error } = await supabase
+      .from("itil_change_requests" as any)
+      .delete()
+      .eq("change_id", change.id)
+      .eq("request_id", requestId);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Request unlinked");
     loadData();
   };
 
@@ -229,16 +313,76 @@ export default function ChangeDetailPage() {
 
           {/* Linked Requests */}
           <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm">Linked Requests</CardTitle></CardHeader>
+            <CardHeader className="pb-2 flex-row items-center justify-between space-y-0">
+              <CardTitle className="text-sm">Linked Requests</CardTitle>
+              <Popover open={linkPickerOpen} onOpenChange={setLinkPickerOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-7 text-xs gap-1">
+                    <Plus className="h-3 w-3" /> Link request
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80 p-0" align="end">
+                  <div className="p-2 border-b">
+                    <div className="relative">
+                      <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                      <Input
+                        value={linkSearch}
+                        onChange={e => setLinkSearch(e.target.value)}
+                        placeholder="Search request number or title..."
+                        className="h-7 pl-7 text-xs"
+                        autoFocus
+                      />
+                    </div>
+                  </div>
+                  <ScrollArea className="max-h-[240px]">
+                    {searchResults.length === 0 ? (
+                      <p className="p-3 text-xs text-muted-foreground text-center">
+                        {linkSearch ? "No matching requests" : "No requests to link"}
+                      </p>
+                    ) : (
+                      searchResults.map(r => (
+                        <button
+                          key={r.id}
+                          className="w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors border-b last:border-b-0 flex items-center gap-2"
+                          onClick={() => handleLinkRequest(r.id)}
+                        >
+                          <span className="font-mono text-muted-foreground shrink-0">{r.request_number}</span>
+                          <span className="truncate">{r.title}</span>
+                        </button>
+                      ))
+                    )}
+                  </ScrollArea>
+                </PopoverContent>
+              </Popover>
+            </CardHeader>
             <CardContent>
               {linkedRequests.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No linked requests</p>
               ) : (
                 <div className="space-y-1">
                   {linkedRequests.map(r => (
-                    <div key={r.id} className="flex items-center gap-2 p-2 rounded hover:bg-muted/50 cursor-pointer" onClick={() => navigate(`/agent/requests/${r.id}`)}>
-                      <span className="text-xs font-mono text-muted-foreground">{r.request_number}</span>
-                      <span className="text-sm truncate">{r.title}</span>
+                    <div key={r.id} className="flex items-center gap-2 p-2 rounded hover:bg-muted/50 group">
+                      <button
+                        className="flex items-center gap-2 flex-1 min-w-0 text-left"
+                        onClick={() => navigate(`/agent/requests/${r.id}`)}
+                      >
+                        <span className="text-xs font-mono text-muted-foreground shrink-0">{r.request_number}</span>
+                        <span className="text-sm truncate">{r.title}</span>
+                        {r._origin && (
+                          <Badge variant="outline" className="text-[9px] shrink-0">Origin</Badge>
+                        )}
+                      </button>
+                      {!r._origin && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
+                          onClick={(e) => { e.stopPropagation(); handleUnlinkRequest(r.id); }}
+                          title="Unlink"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -262,6 +406,11 @@ export default function ChangeDetailPage() {
                     </Button>
                   ))}
                 </div>
+              )}
+              {change.status === "draft" && (!change.planned_start || !change.planned_end) && (
+                <p className="text-xs text-muted-foreground border-l-2 border-warning/40 pl-2">
+                  Set planned start and end dates in the Schedule panel before submitting.
+                </p>
               )}
             </CardContent>
           </Card>

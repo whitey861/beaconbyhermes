@@ -20,8 +20,10 @@ import { toast } from "sonner";
 import {
   ArrowLeft, MessageSquare, Lock, Clock, User, Tag, Paperclip,
   Pause, Play, CheckCircle2, Plus, ShieldAlert, FileText, XCircle, CalendarClock, Briefcase,
-  PauseCircle, ArrowRightLeft, AlertTriangle, Flame, UserCog,
+  PauseCircle, ArrowRightLeft, AlertTriangle, Flame, UserCog, Search, X, GitBranch,
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { CannedResponsePicker } from "@/components/CannedResponsePicker";
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -50,7 +52,13 @@ export default function AgentRequestDetailPage() {
   const [agents, setAgents] = useState<any[]>([]);
   const [timeEntries, setTimeEntries] = useState<any[]>([]);
   const [approvals, setApprovals] = useState<any[]>([]);
+  const [linkedChanges, setLinkedChanges] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Link change picker
+  const [linkChangeOpen, setLinkChangeOpen] = useState(false);
+  const [linkChangeSearch, setLinkChangeSearch] = useState("");
+  const [changeSearchResults, setChangeSearchResults] = useState<any[]>([]);
 
   // Composer
   const [noteBody, setNoteBody] = useState("");
@@ -106,6 +114,26 @@ export default function AgentRequestDetailPage() {
     if (histRes.data) setHistory(histRes.data);
     if (timeRes.data) setTimeEntries(timeRes.data);
     if (approvalsRes.data) setApprovals(approvalsRes.data);
+
+    // Linked changes: itil_changes.request_id (origin FK) + itil_change_requests junction
+    const linked: any[] = [];
+    const seen = new Set<string>();
+    const { data: originChanges } = await supabase
+      .from("itil_changes")
+      .select("id, change_number, title, status")
+      .eq("request_id", id);
+    for (const c of originChanges ?? []) {
+      if (!seen.has(c.id)) { linked.push({ ...c, _origin: true }); seen.add(c.id); }
+    }
+    const { data: junctionLinks } = await supabase
+      .from("itil_change_requests" as any)
+      .select("change_id, change:change_id(id, change_number, title, status)")
+      .eq("request_id", id);
+    for (const row of (junctionLinks as any[]) ?? []) {
+      const c = row.change;
+      if (c && !seen.has(c.id)) { linked.push({ ...c, _origin: false }); seen.add(c.id); }
+    }
+    setLinkedChanges(linked);
 
     if (currentWorkspaceId) {
       const { data: agentData } = await supabase
@@ -262,6 +290,50 @@ export default function AgentRequestDetailPage() {
       request_id: request.id, changed_by: user.id, change_type: "field_change",
       field_name: "delegation_level", new_value: val,
     });
+    loadRequest();
+  };
+
+  // Search changes in the same workspace, excluding ones already linked.
+  useEffect(() => {
+    if (!linkChangeOpen || !request?.workspace_id) return;
+    const excludeIds = linkedChanges.map(c => c.id);
+    let query = supabase
+      .from("itil_changes")
+      .select("id, change_number, title, status")
+      .eq("workspace_id", request.workspace_id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (excludeIds.length > 0) query = query.not("id", "in", `(${excludeIds.join(",")})`);
+    if (linkChangeSearch.trim()) {
+      const q = linkChangeSearch.trim().replace(/[%_]/g, "\\$&");
+      query = query.or(`title.ilike.%${q}%,change_number.ilike.%${q}%`);
+    }
+    query.then(({ data }) => setChangeSearchResults(data ?? []));
+  }, [linkChangeOpen, linkChangeSearch, request?.workspace_id, linkedChanges.length]);
+
+  const handleLinkChange = async (changeId: string) => {
+    if (!request || !user) return;
+    const { error } = await supabase.from("itil_change_requests" as any).insert({
+      change_id: changeId,
+      request_id: request.id,
+      linked_by: user.id,
+    });
+    if (error) { toast.error(error.message); return; }
+    toast.success("Change linked");
+    setLinkChangeOpen(false);
+    setLinkChangeSearch("");
+    loadRequest();
+  };
+
+  const handleUnlinkChange = async (changeId: string) => {
+    if (!request) return;
+    const { error } = await supabase
+      .from("itil_change_requests" as any)
+      .delete()
+      .eq("change_id", changeId)
+      .eq("request_id", request.id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Change unlinked");
     loadRequest();
   };
 
@@ -766,6 +838,89 @@ export default function AgentRequestDetailPage() {
                     <div key={t.id} className="flex justify-between text-xs text-muted-foreground">
                       <span>{t.description || "Time logged"}</span>
                       <span>{t.minutes_spent}m</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Linked Changes */}
+          <Card>
+            <CardHeader className="pb-2 flex-row items-center justify-between space-y-0">
+              <CardTitle className="text-sm flex items-center gap-1.5">
+                <GitBranch className="h-3.5 w-3.5" /> Linked Changes
+              </CardTitle>
+              <Popover open={linkChangeOpen} onOpenChange={setLinkChangeOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-6 text-xs gap-1">
+                    <Plus className="h-3 w-3" /> Link change
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80 p-0" align="end">
+                  <div className="p-2 border-b">
+                    <div className="relative">
+                      <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                      <Input
+                        value={linkChangeSearch}
+                        onChange={e => setLinkChangeSearch(e.target.value)}
+                        placeholder="Search change number or title..."
+                        className="h-7 pl-7 text-xs"
+                        autoFocus
+                      />
+                    </div>
+                  </div>
+                  <ScrollArea className="max-h-[240px]">
+                    {changeSearchResults.length === 0 ? (
+                      <p className="p-3 text-xs text-muted-foreground text-center">
+                        {linkChangeSearch ? "No matching changes" : "No changes to link"}
+                      </p>
+                    ) : (
+                      changeSearchResults.map(c => (
+                        <button
+                          key={c.id}
+                          className="w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors border-b last:border-b-0 flex items-center gap-2"
+                          onClick={() => handleLinkChange(c.id)}
+                        >
+                          <span className="font-mono text-muted-foreground shrink-0">{c.change_number}</span>
+                          <span className="truncate flex-1">{c.title}</span>
+                          <Badge variant="outline" className="text-[9px] shrink-0 capitalize">{c.status?.replace(/_/g, " ")}</Badge>
+                        </button>
+                      ))
+                    )}
+                  </ScrollArea>
+                </PopoverContent>
+              </Popover>
+            </CardHeader>
+            <CardContent>
+              {linkedChanges.length === 0 ? (
+                <p className="text-xs text-muted-foreground">No linked changes</p>
+              ) : (
+                <div className="space-y-1">
+                  {linkedChanges.map(c => (
+                    <div key={c.id} className="flex items-center gap-2 p-1.5 rounded hover:bg-muted/50 group">
+                      <button
+                        className="flex items-center gap-2 flex-1 min-w-0 text-left"
+                        onClick={() => navigate(`/agent/changes/${c.id}`)}
+                      >
+                        <span className="text-[11px] font-mono text-muted-foreground shrink-0">{c.change_number}</span>
+                        <span className="text-xs truncate flex-1">{c.title}</span>
+                        <Badge variant="outline" className="text-[9px] shrink-0 capitalize">{c.status?.replace(/_/g, " ")}</Badge>
+                        {c._origin && (
+                          <Badge variant="outline" className="text-[9px] shrink-0">Origin</Badge>
+                        )}
+                      </button>
+                      {!c._origin && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-5 w-5 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
+                          onClick={(e) => { e.stopPropagation(); handleUnlinkChange(c.id); }}
+                          title="Unlink"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      )}
                     </div>
                   ))}
                 </div>
