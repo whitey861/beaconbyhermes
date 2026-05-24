@@ -399,7 +399,8 @@
 }
 .kb-article-body tbody tr:nth-child(even) td { background: var(--surface-2); }
 .kb-article-body img {
-  width: 100%;
+  max-width: 100%;
+  height: auto;
   border: 1px solid hsl(var(--border));
   border-radius: 8px;
   margin: 12px 0 4px;

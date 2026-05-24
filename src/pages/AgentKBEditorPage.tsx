@@ -63,6 +63,16 @@ export default function AgentKBEditorPage() {
     if (!slugManual) setSlug(slugify(val));
   };
 
+  const handleImageUpload = async (file: File): Promise<string> => {
+    if (!currentWorkspaceId) throw new Error("No workspace selected");
+    const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+    const path = `${currentWorkspaceId}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from("kb-images").upload(path, file, { contentType: file.type, upsert: false });
+    if (error) throw error;
+    const { data } = supabase.storage.from("kb-images").getPublicUrl(path);
+    return data.publicUrl;
+  };
+
   const handleSave = async (publishNow?: boolean) => {
     if (!title.trim() || !content.trim() || !currentWorkspaceId || !user) return;
     setSaving(true);
@@ -129,7 +139,7 @@ export default function AgentKBEditorPage() {
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm">Content</CardTitle></CardHeader>
             <CardContent className="p-4">
-              <RichTextEditor content={content} onChange={setContent} placeholder="Write your article content..." />
+              <RichTextEditor content={content} onChange={setContent} placeholder="Write your article content..." onImageUpload={handleImageUpload} />
             </CardContent>
           </Card>
         </div>
