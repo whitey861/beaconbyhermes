@@ -44,7 +44,7 @@ export default function KBArticlePage() {
         if (data.tags && data.tags.length > 0) {
           supabase.from("kb_articles")
             .select("id, title, workspace_id, workspaces:workspace_id(short_name, colour)")
-            .eq("status", "published").eq("visibility", "all_staff")
+            .eq("status", "published").in("visibility", ["all_staff", "public"])
             .neq("id", data.id).overlaps("tags", data.tags).limit(5)
             .then(({ data: rel }) => { if (rel) setRelated(rel); });
         }

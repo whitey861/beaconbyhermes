@@ -21,7 +21,7 @@ export default function KnowledgeBasePage() {
     Promise.all([
       supabase.from("kb_articles")
         .select("id, title, summary, views, slug, updated_at, tags, workspace_id, helpful_count, not_helpful_count, category:category_id(id, name), workspaces:workspace_id(short_name, colour, slug)")
-        .eq("status", "published").eq("visibility", "all_staff").order("views", { ascending: false }),
+        .eq("status", "published").in("visibility", ["all_staff", "public"]).order("views", { ascending: false }),
       supabase.from("kb_categories").select("id, name, workspace_id, workspaces:workspace_id(short_name, colour, slug)").eq("is_active", true),
       supabase.from("workspaces").select("id, slug, short_name, colour").eq("is_active", true).order("sort_order"),
     ]).then(([artRes, catRes, wsRes]) => {

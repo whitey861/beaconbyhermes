@@ -22,7 +22,7 @@ export default function KBCategoryPage() {
       .then(({ data }) => { if (data) setSubcategories(data); });
     supabase.from("kb_articles")
       .select("id, title, summary, views, updated_at, workspace_id, workspaces:workspace_id(short_name, colour)")
-      .eq("category_id", categoryId).eq("status", "published").eq("visibility", "all_staff").order("views", { ascending: false })
+      .eq("category_id", categoryId).eq("status", "published").in("visibility", ["all_staff", "public"]).order("views", { ascending: false })
       .then(({ data }) => { if (data) setArticles(data); });
   }, [categoryId]);
 

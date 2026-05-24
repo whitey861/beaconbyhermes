@@ -10,6 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RichTextEditor } from "@/components/RichTextEditor";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
+} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { ArrowLeft, Save, Upload } from "lucide-react";
 
@@ -35,6 +39,7 @@ export default function AgentKBEditorPage() {
   const [categories, setCategories] = useState<any[]>([]);
   const [saving, setSaving] = useState(false);
   const [slugManual, setSlugManual] = useState(false);
+  const [confirmAgentsOnly, setConfirmAgentsOnly] = useState(false);
 
   useEffect(() => {
     if (currentWorkspaceId) {
@@ -73,15 +78,27 @@ export default function AgentKBEditorPage() {
     return data.publicUrl;
   };
 
-  const handleSave = async (publishNow?: boolean) => {
+  // Publishing an agents-only article won't surface it in the staff portal, so
+  // confirm the author meant to before going ahead.
+  const handlePublish = () => {
+    if (!title.trim()) return;
+    if (visibility === "agents") {
+      setConfirmAgentsOnly(true);
+      return;
+    }
+    handleSave(true);
+  };
+
+  const handleSave = async (publishNow?: boolean, visibilityOverride?: string) => {
     if (!title.trim() || !content.trim() || !currentWorkspaceId || !user) return;
     setSaving(true);
     const finalStatus = publishNow ? "published" : status;
+    const finalVisibility = visibilityOverride ?? visibility;
     const payload = {
       title, slug, summary, content,
       category_id: categoryId && categoryId !== "__none__" ? categoryId : null,
       tags: tags.split(",").map(t => t.trim()).filter(Boolean),
-      visibility, status: finalStatus,
+      visibility: finalVisibility, status: finalStatus,
       workspace_id: currentWorkspaceId,
       author_id: user.id,
       ...(publishNow && finalStatus === "published" ? { published_at: new Date().toISOString() } : {}),
@@ -111,7 +128,7 @@ export default function AgentKBEditorPage() {
           <Button variant="outline" size="sm" disabled={saving || !title.trim()} onClick={() => handleSave(false)}>
             <Save className="h-3.5 w-3.5 mr-1" /> Save Draft
           </Button>
-          <Button size="sm" disabled={saving || !title.trim()} onClick={() => handleSave(true)}>
+          <Button size="sm" disabled={saving || !title.trim()} onClick={handlePublish}>
             <Upload className="h-3.5 w-3.5 mr-1" /> Publish
           </Button>
         </div>
@@ -187,6 +204,31 @@ export default function AgentKBEditorPage() {
           </Card>
         </div>
       </div>
+
+      <AlertDialog open={confirmAgentsOnly} onOpenChange={setConfirmAgentsOnly}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Publish to agents only?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This article's visibility is set to "Agents Only", so staff won't see it in the self-service portal. Make it visible to all staff, or publish it for agents only.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => { setConfirmAgentsOnly(false); handleSave(true); }}
+              className="bg-transparent border text-foreground hover:bg-muted"
+            >
+              Publish for agents only
+            </AlertDialogAction>
+            <AlertDialogAction
+              onClick={() => { setConfirmAgentsOnly(false); setVisibility("all_staff"); handleSave(true, "all_staff"); }}
+            >
+              Make visible to all staff
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

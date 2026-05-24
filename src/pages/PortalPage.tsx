@@ -156,7 +156,7 @@ export default function PortalPage() {
       .from("kb_articles")
       .select("id, title, summary, views, workspace_id, slug")
       .eq("status", "published")
-      .eq("visibility", "all_staff")
+      .in("visibility", ["all_staff", "public"])
       .order("views", { ascending: false })
       .limit(6)
       .then(({ data }) => { if (data) setKBArticles(data); });
@@ -192,7 +192,7 @@ export default function PortalPage() {
           .from("kb_articles")
           .select("id, title, summary, workspace_id, workspaces(short_name, colour, slug)")
           .eq("status", "published")
-          .eq("visibility", "all_staff")
+          .in("visibility", ["all_staff", "public"])
           .ilike("title", q)
           .limit(5),
       ]);
